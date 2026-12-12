@@ -1,0 +1,111 @@
+# Escape games ISCN — sources
+
+Les fichiers à donner aux élèves sont dans `../jeux/` et le portail est `../index.html`.
+Ce dossier `_sources` sert seulement à les fabriquer.
+
+## Reconstruire après une modification
+
+```
+cd "Escape games/_sources"
+node build.js
+```
+
+Chaque fichier `games/<nom>.js` devient `../jeux/<nom>.html` (un seul fichier autonome :
+moteur + jeu). Le portail `../index.html` est régénéré avec la liste des jeux.
+Les jeux écrits à la main (L'atelier en panne) sont décrits dans `portail/*.json`.
+`node build.js` lance aussi `python atelier.py`, qui refabrique les deux versions de L'atelier en panne
+à partir de l'original `Atelier en panne (2).html` (jamais modifié).
+Les polices sont intégrées dans chaque page depuis `fonts/` : les jeux marchent sans internet.
+
+## Écrire un jeu : l'objet `window.GAME`
+
+Un fichier de jeu contient uniquement `window.GAME = { ... };` (JavaScript simple, pas de module,
+jamais la chaîne `</script>`). Champs :
+
+```js
+window.GAME = {
+  id: 'fmtt-horloge',            // unique, sert au stockage local (classement)
+  title: 'La grande horloge',    // titre affiché
+  duration: '15 min',            // durée estimée affichée partout
+  portal: { tab:'fmtt'|'num'|'mix', order: 10, blurb:'2 phrases pour le portail', topics:'Engrenages · poulies', thumb:'<svg inner pour viewBox -60 -45 120 90>' },
+  theme: { acc:'#e8590c', accd:'#8a3200', acc2:'#ffe8d6' },  // couleur principale, ombre foncée, teinte claire
+  css: '...',                    // CSS propre au jeu (facultatif)
+  freeOrder: false,              // true = épreuves dans n'importe quel ordre
+  guide: {
+    name: 'Tic-Tac',
+    pitch: 1.2,                  // voix (synthèse vocale)
+    svg: '<svg viewBox="0 0 200 250">… <path id="gm" transform="translate(100 95)" d="M-12 2 H12" …/> …</svg>',
+    mouths: { sad:'…', ok:'…', happy:'…', wow:'…' }   // facultatif : chemins d de #gm (centrés en 0,0)
+  },
+  intro: { kicker:'Message urgent', title:'…', text:'…', icon:'<svg inner>', lines:[['phrase du guide','sad'|'ok'|'happy'|'wow'], …] },
+  hub: { title:'…', text:'…', doneText:'…', gauge:'Énergie', firstSay:'C\'est parti, {nom} ! …' },
+  steps: [ …épreuves… ],
+  final: { word:'ROUE', scramble:'UEOR', name:'Le coffre', title:'…', mission:'…', hint:'…', say:'…', winSay:'Bravo {nom} !', icon:'<svg inner>' },
+  diploma: { title:'Diplôme de …', titleDuo:'Diplôme de …', seal:'Tic-Tac', for:'pour avoir … en', learned:[{k:'f',t:'En FMTT, tu as découvert :',d:'…'}], foot:'…' }
+};
+```
+
+Le mot final doit avoir **autant de lettres que d'épreuves** (une lettre gagnée par épreuve).
+
+### Champs communs à chaque épreuve
+
+`{ name, title, kind:'f'|'n', icon:'<svg inner -60 -45 120 90>', mission:'consigne courte', fig:'HTML/SVG affiché au-dessus', say:'phrase du guide à l\'ouverture', hint:'indice', win:'phrase de réussite', sol:'HTML du correctif prof (sinon généré)', type, … }`
+
+### Types
+
+- `qcm` : `qs:[{ q, c:['choix',…], ok:index, bad:['explication si on clique ce choix',…], w:'phrase si juste', img:'svg', cols:200, keep:true }]` — plusieurs questions à la suite. Les choix peuvent contenir du SVG.
+- `sort` : `bins:[{id,label,sub,color,bg}]`, `items:[{t:'texte', b:'idBac', why:'explication si erreur', ic:'<svg>', ok:'phrase si juste'}]`
+- `match` : `pairs:[{a:'étiquette', b:'carte cible (texte ou svg)', bt:'texte de la cible pour le correctif', why}]`, `slot:'Dépose ici'`, `cols:200`
+- `order` : `items:['1er','2e',…]` (dans le bon ordre), `labels:['Matin',…]` (facultatif), `top:'texte'`, `bad`
+- `hotspot` : `svg:'<svg …>… <g data-h="casque">…</g> …</svg>'`, `spots:{ casque:{ok:true,msg:'…',name:'…'}, piege:{ok:false,msg:'…'} }`, `below:'html'`
+- `input` : `fields:[{label, ans:['réponse',…] ou [nombres], num:true, tol:0, unit:'cm', w:'7em', bad}]`
+- `custom` : `render(api)` — liberté totale. `api` contient :
+  `box` (le conteneur), `win(texte)`, `fail(texte, pénalité=true)`, `good(texte)` (petit son + bulle),
+  `say(texte, humeur)`, `sfx.click/ok/good/ko`, `tone(freq,durée)`, `sleep(ms)`, `shuffle(tableau)`, `esc`, `norm`,
+  `draggable(el, data)` + `onDrop((zone,data,el)=>{})` (zones = éléments `.drop`), `shake(el)`, `alive()`
+  (faux si l'élève a quitté l'épreuve), `$(sélecteur)`, `$$(sélecteur)`.
+
+Pénalités : chaque `fail` ajoute 10 s, le premier indice 20 s. Mode prof : code **2904**.
+
+## Les jeux « aventure » (dossier `aventures/`)
+
+Deux jeux utilisent un autre style, celui des escape games de maths 1re (ISCN-DicoMath) :
+cinématiques animées, chrono, Top 5, univers graphique propre à chaque jeu.
+
+- `aventures/games/fmtt-manufacture.js` : **La Manufacture des automates** (FMTT, style steampunk, guide Bielle). Code final 3 8 5 1 7 6.
+- `aventures/games/num-neon.js` : **Opération Néon** (numérique, style néon rétro, guide Kibi). Code final 2 9 4 0 7 1.
+- Moteur : `aventures/engine.js`, `engine.css`, `helpers.js` (copie du moteur des jeux de maths 1re).
+  L'objet `window.GAME` suit les règles de ce moteur, pas celles décrites plus haut : voir les deux jeux comme modèles.
+- `node build.js` les fabrique aussi (`../jeux/<nom>.html`) et ajoute leur carte au portail (champ `portal` du jeu : onglet, ordre, résumé, vignette).
+- Il fabrique aussi `../cinematiques/<nom>.html` : les 7 cinématiques du jeu à regarder sans jouer, une par une ou à la suite (menu : `aventures/film.js`).
+- Mode prof : code **2904** (passer les cinématiques, choisir un verrou, vider le Top 5).
+- Test automatique : ouvrir le jeu par un petit serveur local, puis dans la console :
+  `eval(await (await fetch('/_sources/aventures/autotest.js')).text()); __ESC.S.prof = true; await __autotest()`.
+- Différences avec les autres jeux : la police de titre (Rye, Silkscreen) vient d'internet. Sans connexion, une police de secours s'affiche et le jeu marche quand même.
+  Les résultats ne sont pas dans l'export de l'espace enseignant : seul le Top 5 du jeu les garde.
+
+## Lien avec le programme (onglet « Programme » du portail)
+
+- Les attendus du référentiel FMTTN et les cases cochées sont dans `programme.js`.
+- `items` : la liste des attendus (volet, champ, année, texte du référentiel).
+- `MAP` : pour chaque jeu (nom du fichier sans `.html`), les attendus travaillés et les épreuves qui y répondent.
+- Pour un nouveau jeu, ajoute son entrée dans `MAP`, puis relance `node build.js`. Le script signale une épreuve mal orthographiée ou un jeu sans lien.
+- Le référentiel officiel est copié dans `../programme/referentiel-FMTTN.pdf` (lien hors ligne). Le lien en ligne est dans `programme.js` (`link`).
+
+## Résultats des élèves
+
+- Chaque jeu enregistre, sur l'ordinateur où il est joué, les parties terminées et les épreuves réussies.
+- Mode prof d'un jeu (code habituel) : classement à projeter, statistiques, **⬇ Exporter les résultats (Excel)** et **🖨 Fiche enseignant** (programme, missions, réponses, indices ; à imprimer).
+- Portail, en bas de page : **🔒 Espace enseignant** (même code). Il rassemble les résultats de tous les jeux de cet ordinateur et les exporte en un seul fichier CSV (séparateur `;`, s'ouvre directement avec Excel).
+- Les résultats restent dans le navigateur de chaque PC : pour toute la classe, fais l'export sur chaque PC puis rassemble les fichiers.
+- Une partie non terminée est gardée 14 jours sur le PC : l'élève clique sur « ▶ Reprendre la partie » à l'accueil du jeu.
+
+## Mettre le site en ligne
+
+Le site est fait de fichiers simples (pas de serveur, pas de base de données).
+
+1. Garde ensemble `index.html`, le dossier `jeux/` et le dossier `programme/`. Le dossier `_sources/` n'est pas nécessaire en ligne.
+2. Dépose ces fichiers chez un hébergeur de sites statiques gratuit (par exemple GitHub Pages ou Netlify), ou sur l'espace web de l'école. Il suffit d'envoyer le dossier tel quel.
+3. Ouvre le site depuis son adresse internet, puis clique sur **📱 QR code du site** en bas du portail : le QR code est fabriqué pour cette adresse. Imprime-le ou projette-le ; les élèves le scannent avec une tablette.
+
+Sans hébergement, le dossier fonctionne aussi sur une clé USB ou un disque réseau : ouvre `index.html`.

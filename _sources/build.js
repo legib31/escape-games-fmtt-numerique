@@ -1,0 +1,134 @@
+/* Construit les escape games autonomes (un seul fichier HTML chacun) et le portail.
+   Utilisation :  node build.js     (depuis le dossier _sources)
+   - lit engine.css, engine.js et chaque fichier games/*.js
+   - écrit ../jeux/<nom>.html et ../index.html */
+const fs=require('fs'),path=require('path'),vm=require('vm'),cp=require('child_process');
+/* Les deux versions de « L'atelier en panne » sont fabriquées par atelier.py */
+try{cp.execSync('python atelier.py',{cwd:__dirname,stdio:'inherit'})}catch(e){console.warn('ATTENTION : python atelier.py a échoué, les ateliers ne sont pas mis à jour.')}
+const PROG=require('./programme.js');
+/* Liens avec le programme d'un jeu, pour la fiche enseignant */
+const linksFor=id=>Object.entries(PROG.MAP[id]||{}).map(([it,st])=>{const i=PROG.items.find(x=>x.id===it),c=PROG.champs.find(x=>x.id===i.c);return {an:i.an,ch:(c.chap?c.chap+' · ':'')+c.nom,t:i.t,st}}).sort((a,b)=>PROG.items.findIndex(x=>x.t===a.t)-PROG.items.findIndex(x=>x.t===b.t));
+const SRC=__dirname,OUT=path.join(SRC,'..','jeux');
+fs.mkdirSync(OUT,{recursive:true});
+const css=fs.readFileSync(path.join(SRC,'engine.css'),'utf8');
+const js=fs.readFileSync(path.join(SRC,'engine.js'),'utf8');
+/* Polices intégrées dans chaque page (alphabet latin), pour que tout marche aussi sans internet */
+const FONTS=(()=>{const L=JSON.parse(fs.readFileSync(path.join(SRC,'fonts','fonts.json'),'utf8')),by={};
+  for(const f of L){const k=f.family+'|'+f.file;(by[k]=by[k]||{...f,w:[]}).w.push(+f.weight)}
+  return '<style>'+Object.values(by).map(f=>`@font-face{font-family:'${f.family}';font-style:normal;font-display:swap;font-weight:${Math.min(...f.w)===Math.max(...f.w)?f.w[0]:Math.min(...f.w)+' '+Math.max(...f.w)};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(SRC,'fonts',f.file)).toString('base64')}) format('woff2');unicode-range:${f.range}}`).join('')+'</style>'})();
+const GFONTS=/<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\s*<link href="https:\/\/fonts\.googleapis\.com\/css2[^"]*" rel="stylesheet">/;
+
+const cards=[];
+for(const f of fs.readdirSync(path.join(SRC,'games')).filter(f=>f.endsWith('.js')).sort()){
+  const code=fs.readFileSync(path.join(SRC,'games',f),'utf8');
+  /* lecture des métadonnées du jeu (sans navigateur) */
+  const sb={window:{},console};vm.createContext(sb);
+  try{vm.runInContext(code,sb)}catch(e){console.error('ERREUR dans',f,':',e.message);process.exitCode=1;continue}
+  const G=sb.window.GAME;if(!G){console.error('Pas de window.GAME dans',f);continue}
+  const name=f.replace(/\.js$/,'');
+  if(G.final.word.length!==G.steps.length)console.warn(`ATTENTION ${f} : mot final de ${G.final.word.length} lettres pour ${G.steps.length} épreuves`);
+  const html=`<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${G.title}</title>
+${FONTS}
+<style>
+${css}
+${G.css||''}
+</style>
+</head>
+<body>
+<script>window.PROG_LINKS=${JSON.stringify(linksFor(name))};</script>
+<script>
+${code}
+</script>
+<script>
+${js}
+</script>
+</body>
+</html>
+`;
+  fs.writeFileSync(path.join(OUT,name+'.html'),html);
+  console.log('OK',name+'.html',`(${G.steps.length} épreuves, ${Math.round(html.length/1024)} Ko)`);
+  if(G.portal)cards.push({file:'jeux/'+name+'.html',title:G.title,duration:G.duration,n:G.steps.length,guide:G.guide.name,steps:G.steps.map(x=>x.name),store:'eg_'+G.id+'_',...G.portal,acc:(G.theme||{}).acc});
+}
+/* Escape games « aventures » : moteur des escape games de maths 1re (copié dans aventures/ : engine.js, engine.css, helpers.js).
+   Chaque fichier aventures/games/<nom>.js devient ../jeux/<nom>.html, et ../cinematiques/<nom>.html (ses cinématiques à regarder). Voir LISEZMOI.md. */
+const AV=path.join(SRC,'aventures');
+if(fs.existsSync(path.join(AV,'games'))){
+  const rd=f=>fs.readFileSync(path.join(AV,f),'utf8');
+  const avH=rd('helpers.js'),avCss=rd('engine.css'),avJs=rd('engine.js'),avFilm=rd('film.js');
+  const FILM=path.join(OUT,'..','cinematiques');if(!fs.existsSync(FILM))fs.mkdirSync(FILM);
+  for(const f of fs.readdirSync(path.join(AV,'games')).filter(f=>f.endsWith('.js')).sort()){
+    const code=fs.readFileSync(path.join(AV,'games',f),'utf8');
+    if(code.includes('</script')){console.error('ERREUR aventures/'+f+' : contient « </script » (interdit)');process.exitCode=1;continue}
+    const sb={window:{},console,Math,Date,JSON};vm.createContext(sb);
+    try{vm.runInContext(avH,sb);vm.runInContext(code,sb)}catch(e){console.error('ERREUR dans aventures/'+f,':',e.message);process.exitCode=1;continue}
+    const G=sb.window.GAME;if(!G){console.error('Pas de window.GAME dans aventures/'+f);continue}
+    const warn=m=>console.warn('ATTENTION aventures/'+f+' :',m);
+    G.steps.forEach((s,i)=>{const w=`verrou ${i+1} (${s.title})`;
+      if(s.code==null)warn(w+' sans chiffre « code »');if(!s.hint)warn(w+' sans indice');
+      if(s.type==='qcm')s.qs.forEach((q,j)=>{const oks=[].concat(q.ok);if(!oks.length||!oks.every(o=>o>=0&&o<q.c.length))warn(`${w}, question ${j+1} : « ok » hors des choix`)});
+      if(s.type==='sort'){const ids=s.bins.map(b=>b.id);s.items.forEach(it=>[].concat(it.b).forEach(b=>{if(!ids.includes(b))warn(`${w} : bac inconnu « ${b} »`)}))}
+      if(s.type==='hotspot'){const keys=[...s.svg.matchAll(/data-h="([^"]+)"/g)].map(m=>m[1]);Object.keys(s.spots).forEach(k=>{if(!keys.includes(k))warn(`${w} : zone « ${k} » absente du dessin`)})}
+      if(s.type==='custom'&&typeof s.render!=='function')warn(w+' : type custom sans render()')});
+    const name=f.replace(/\.js$/,''),th=G.theme||{};
+    const page=extra=>`<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="${(th.vars||{})['--bg1']||'#070b1f'}">
+<title>${G.title}</title>
+${FONTS}
+${th.fonts?`<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?${th.fonts}&display=swap" rel="stylesheet">`:''}
+<style>
+${avCss}
+${G.css||''}
+</style>
+</head>
+<body>
+<noscript>Ce jeu a besoin de JavaScript.</noscript>
+<script>
+${avH}
+</script>
+<script>
+${code}
+</script>
+<script>
+${avJs}
+</script>${extra?`
+<script>
+${extra}
+</script>`:''}
+</body>
+</html>
+`;
+    const html=page('');
+    fs.writeFileSync(path.join(OUT,name+'.html'),html);
+    console.log('OK',name+'.html',`(aventure, ${G.steps.length} verrous, ${Math.round(html.length/1024)} Ko)`);
+    /* Page pour regarder les cinématiques du jeu sans y jouer : ../cinematiques/<nom>.html */
+    fs.writeFileSync(path.join(FILM,name+'.html'),page(avFilm));
+    if(G.portal)cards.push({file:'jeux/'+name+'.html',title:G.title,duration:(G.duration||15)+' min',n:G.steps.length,guide:G.guide.name,steps:G.steps.map(x=>x.title),...G.portal,acc:(th.vars||{})['--acc']});
+  }
+}
+/* Jeux écrits à la main (hors moteur) */
+for(const f of fs.readdirSync(path.join(SRC,'portail')).filter(f=>f.endsWith('.json')))cards.push(JSON.parse(fs.readFileSync(path.join(SRC,'portail',f),'utf8')));
+const tpl=fs.readFileSync(path.join(SRC,'portail.html'),'utf8');
+cards.sort((a,b)=>(a.order||50)-(b.order||50));
+for(const c of cards)c.id=path.basename(c.file,'.html');
+/* Ateliers : liens avec le programme pour la fiche enseignant */
+for(const c of cards.filter(c=>c.store&&c.store.startsWith('atelier'))){const f=path.join(SRC,'..',c.file);let h=fs.readFileSync(f,'utf8');
+  if(h.includes('/*PROGLINKS*/[]'))h=h.replace('/*PROGLINKS*/[]',JSON.stringify(linksFor(c.id)));else console.warn('PROGRAMME : repère absent dans',c.file);
+  if(GFONTS.test(h))h=h.replace(GFONTS,()=>FONTS);else console.warn('POLICES : lien Google Fonts absent dans',c.file);
+  fs.writeFileSync(f,h)}
+/* Lien avec le programme : vérifie que chaque épreuve citée existe bien dans le jeu */
+const norm=s=>s.replace(/[’']/g,"'");
+for(const [id,m] of Object.entries(PROG.MAP)){const c=cards.find(x=>x.id===id);if(!c){console.warn('PROGRAMME : jeu inconnu',id);continue}
+  for(const [it,st] of Object.entries(m)){if(!PROG.items.some(x=>x.id===it))console.warn('PROGRAMME : attendu inconnu',it,'dans',id);
+    for(const s of st)if(!c.steps.some(x=>norm(x)===norm(s)))console.warn('PROGRAMME : épreuve introuvable «'+s+'» dans',id)}}
+for(const c of cards)if(!PROG.MAP[c.id])console.warn('PROGRAMME : aucun lien pour',c.id);
+fs.writeFileSync(path.join(SRC,'..','index.html'),tpl.replace('/*CARDS*/[]',JSON.stringify(cards,null,1)).replace('/*PROG*/null',JSON.stringify(PROG)).replace('/*QRJS*/',fs.readFileSync(path.join(SRC,'qr.js'),'utf8').replace(/^if\(typeof module.*$/m,'')).replace('/*FONTS*/',()=>FONTS));
+console.log('OK index.html ('+cards.length+' jeux)');
