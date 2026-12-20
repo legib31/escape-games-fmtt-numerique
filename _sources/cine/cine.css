@@ -1,0 +1,99 @@
+/* Cinématiques des escape games « 10 min » (voir cine.js). Les couleurs viennent du jeu : --acc. */
+#cinema{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#000;cursor:pointer;animation:cnIn .45s both}
+#cinema.out{animation:cnOut .42s both}
+@keyframes cnIn{from{opacity:0}}@keyframes cnOut{to{opacity:0}}
+html.cine-on,html.cine-on body{overflow:hidden}
+.cn-stage{position:relative;width:min(100vw,calc(88vh * 16 / 9),1400px);aspect-ratio:16/9;overflow:hidden;background:#000;container-type:inline-size}
+.cn-art,.cn-art>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cn-stage::before,.cn-stage::after{content:"";position:absolute;left:0;right:0;height:12%;background:#000;z-index:3;animation:cnBars .8s cubic-bezier(.2,.8,.2,1) both}
+.cn-stage::before{top:0;transform-origin:top}.cn-stage::after{bottom:0;transform-origin:bottom}
+@keyframes cnBars{from{transform:scaleY(0)}}
+.cn-vig{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 58%,rgba(0,0,0,.5) 100%)}
+.cn-title{position:absolute;left:0;right:0;bottom:0;height:12%;z-index:4;display:flex;align-items:center;justify-content:center;gap:1.6cqw;padding:0 3cqw;
+  white-space:nowrap;opacity:0;animation:cnTitle .8s cubic-bezier(.2,.8,.2,1) var(--tt) both}
+.cn-title small{font:900 max(9px,1.3cqw)/1 Nunito,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--hl,#ffd400);padding-right:1.6cqw;border-right:2px solid rgba(255,255,255,.35)}
+.cn-title b{font:800 max(15px,3cqw)/1 "Baloo 2",Nunito,sans-serif;color:#fff}
+@keyframes cnTitle{from{opacity:0;transform:translateY(40%)}to{opacity:1;transform:none}}
+.cn-bar{position:absolute;left:0;right:0;top:0;height:3px;z-index:5;background:rgba(255,255,255,.08)}
+.cn-bar i{display:block;height:100%;background:var(--hl,#ffd400);transform-origin:0 50%;animation:cnBar var(--dur) linear both}
+@keyframes cnBar{from{transform:scaleX(0)}}
+.cn-skip{position:absolute;right:2%;top:6%;transform:translateY(-50%);z-index:5;display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border:0;border-radius:99px;
+  background:rgba(255,255,255,.16);color:#fff;font:800 max(12px,1.15cqw) Nunito,sans-serif;cursor:pointer}
+.cn-skip svg{width:16px;height:16px}
+.cn-skip:hover,.cn-skip:focus-visible{background:rgba(255,255,255,.3);outline:2px solid #fff;outline-offset:2px}
+@media (orientation:portrait){.cn-stage{width:100vw}.cn-skip{position:fixed;top:16px;right:16px;transform:none;font-size:15px;padding:9px 16px}}
+
+/* Petites animations réutilisables dans les scènes (délai : --d, durée : --dd).
+   Attention : une animation CSS remplace l'attribut transform du même élément.
+   Toujours imbriquer : <g transform="translate(…)"><g class="pop">…</g></g> */
+.cine .tx{font-family:"Baloo 2",Nunito,sans-serif;font-weight:800}
+.cine .draw{stroke-dasharray:1;animation:cnDraw var(--dd,.7s) ease-out var(--d,0s) both}
+@keyframes cnDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.cine .pop,.cine .wob,.cine .mv,.cine .fall,.cine .flash,.cine .spin,.cine .swing,.cine .bob,.cine .shk,.cine .grow{transform-box:fill-box}
+.cine .pop{transform-origin:50% 50%;animation:cnPop .5s cubic-bezier(.3,1.6,.5,1) var(--d,0s) both}
+@keyframes cnPop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
+.cine .fadein{animation:cnFade var(--dd,.6s) ease var(--d,0s) both}
+@keyframes cnFade{from{opacity:0}to{opacity:1}}
+.cine .out{animation:cnFadeOut .35s ease var(--o,0s) both}
+@keyframes cnFadeOut{to{opacity:0}}
+/* déplacement depuis --fx --fy (rotation --fr, échelle --fs) jusqu'à la place normale */
+.cine .mv{transform-origin:50% 50%;animation:cnMv var(--dd,.8s) cubic-bezier(.25,.9,.35,1) var(--d,0s) both}
+@keyframes cnMv{from{opacity:0;transform:translate(var(--fx,0px),var(--fy,0px)) rotate(var(--fr,0deg)) scale(var(--fs,1))}25%{opacity:1}to{opacity:1;transform:none}}
+/* départ normal puis déplacement vers --tx --ty (rotation --tr) */
+.cine .go{transform-box:fill-box;transform-origin:50% 50%;animation:cnGo var(--dd,.8s) cubic-bezier(.45,0,.55,1) var(--d,0s) both}
+@keyframes cnGo{from{transform:none}to{transform:translate(var(--tx,0px),var(--ty,0px)) rotate(var(--tr,0deg)) scale(var(--ts,1))}}
+.cine .fall{transform-origin:50% 50%;animation:cnFall var(--dd,.7s) linear var(--d,0s) both}
+@keyframes cnFall{0%{opacity:0;transform:translateY(var(--fy,-340px)) rotate(var(--fr,0deg));animation-timing-function:cubic-bezier(.5,0,.9,.6)}8%{opacity:1}70%{transform:none;animation-timing-function:ease-out}84%{transform:translateY(-12px)}100%{opacity:1;transform:none}}
+.cine .wob{transform-origin:50% 100%;animation:cnWob .7s ease-in-out var(--d,0s) both}
+@keyframes cnWob{25%{transform:rotate(-9deg)}55%{transform:rotate(7deg)}80%{transform:rotate(-3deg)}}
+.cine .flash{transform-origin:50% 50%;animation:cnFlash .7s ease-out var(--d,0s) both}
+@keyframes cnFlash{0%{opacity:0;transform:scale(.4)}15%{opacity:1}100%{opacity:0;transform:scale(1.8)}}
+.cine .spin{transform-origin:50% 50%;animation:cnSpin var(--dd,1.2s) linear var(--d,0s) infinite}
+@keyframes cnSpin{to{transform:rotate(360deg)}}
+.cine .spin.rev{animation-direction:reverse}
+.cine .swing{transform-origin:50% 0;animation:cnSwing var(--dd,1.6s) ease-in-out var(--d,0s) infinite alternate}
+@keyframes cnSwing{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.cine .bob{animation:cnBob var(--dd,1.8s) ease-in-out var(--d,0s) infinite alternate}
+@keyframes cnBob{to{transform:translateY(-10px)}}
+.cine .shk{animation:cnShk .45s linear var(--d,0s) both}
+@keyframes cnShk{15%{transform:translate(-7px,3px)}30%{transform:translate(6px,-4px)}45%{transform:translate(-4px,-2px)}60%{transform:translate(4px,3px)}80%{transform:translate(-2px,1px)}100%{transform:none}}
+.cine .grow{transform-origin:50% 100%;animation:cnGrow var(--dd,.6s) cubic-bezier(.3,1.4,.5,1) var(--d,0s) both}
+@keyframes cnGrow{from{transform:scaleY(0)}}
+.cine .blink{animation:cnBlink var(--dd,.9s) steps(2,jump-none) var(--d,0s) infinite}
+@keyframes cnBlink{50%{opacity:.15}}
+.cine .alarm{opacity:0;animation:cnAlarm 1s ease-in-out var(--d,0s) infinite}
+@keyframes cnAlarm{50%{opacity:var(--ao,.2)}}
+.cine .dark{opacity:0;animation:cnDark var(--dd,.6s) ease var(--d,0s) both}
+@keyframes cnDark{to{opacity:var(--to,.6)}}
+.cine .light{animation:cnLight var(--dd,.6s) ease var(--d,0s) both}
+@keyframes cnLight{to{opacity:0}}
+.cine .belt{animation:cnBelt var(--dd,.8s) linear var(--d,0s) infinite}
+@keyframes cnBelt{to{stroke-dashoffset:var(--bo,-40)}}
+.cine .puff{transform-box:fill-box;transform-origin:50% 50%;opacity:0;animation:cnPuff var(--dd,2.2s) ease-out var(--d,0s) infinite}
+@keyframes cnPuff{0%{opacity:.75;transform:translateY(0) scale(.5)}100%{opacity:0;transform:translateY(-70px) scale(1.6)}}
+.cine .spark{transform-box:fill-box;transform-origin:50% 50%;opacity:0;animation:cnSpark .5s ease-out var(--d,0s) both}
+@keyframes cnSpark{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--sx,20px),var(--sy,-20px)) scale(.3)}}
+.cine .conf{transform-box:fill-box;transform-origin:50% 50%;animation:cnConf var(--dd,2.6s) linear var(--d,0s) both}
+@keyframes cnConf{0%{opacity:0;transform:translateY(-60px) rotate(0)}10%{opacity:1}100%{opacity:1;transform:translateY(var(--cy,560px)) rotate(var(--cr,540deg))}}
+
+/* Menu des cinématiques (page ../cinematiques/<jeu>.html) */
+#film{position:fixed;inset:0;z-index:150;overflow:auto;display:grid;place-items:center;padding:24px 16px;background:#0b1024 radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--acc,#2346d6) 55%,#0b1024),#0b1024 70%) fixed;color:#fff}
+#film .fm{width:min(900px,100%);display:grid;gap:18px;text-align:center}
+#film .fm-kick{margin:0;font:900 13px Nunito,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--hl,#ffd400)}
+#film h1{margin:0;font:800 clamp(30px,5vw,56px)/1.05 "Baloo 2",Nunito,sans-serif;color:#fff}
+#film .fm-sub{margin:0;color:#c8d0ee;font:700 16px Nunito,sans-serif}
+#film .fm-all{justify-self:center;display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border:0;border-radius:99px;cursor:pointer;background:var(--hl,#ffd400);color:#141a33;font:900 19px/1 Nunito,sans-serif;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+#film .fm-all:hover{filter:brightness(1.07);transform:translateY(-1px)}
+#film .fm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+#film .fm-card{display:grid;gap:8px;padding:10px 10px 12px;border-radius:16px;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;text-align:left;font:inherit;transition:transform .15s,border-color .15s}
+#film .fm-card:hover,#film .fm-card:focus-visible{border-color:var(--hl,#ffd400);transform:translateY(-2px);outline:none}
+#film .fm-thumb{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}
+#film .fm-thumb svg{position:absolute;inset:0;width:100%;height:100%}
+#film .fm-play{position:absolute;inset:0;display:grid;place-items:center}
+#film .fm-play span{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#fff;font-size:20px;padding-left:4px}
+#film .fm-card small{font:900 11px Nunito,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--hl,#ffd400)}
+#film .fm-card b{font:800 17px/1.2 "Baloo 2",Nunito,sans-serif}
+#film .fm-note{margin:0;color:#c8d0ee;font:700 13px Nunito,sans-serif}
+#film .fm-links a{color:#fff;font:800 14px Nunito,sans-serif}
+
+@media (prefers-reduced-motion:reduce){#cinema{display:none}}

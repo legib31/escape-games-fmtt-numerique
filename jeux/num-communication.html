@@ -255,6 +255,7 @@ body.lisible .mission p,body.lisible .bubble,body.lisible .pick,body.lisible .ch
 @media print{.top,.bot,.noprint,#idle,.lfly{display:none!important}body{background:#fff!important}.layout{display:block!important;padding:0!important;max-width:none!important}.scene{box-shadow:none!important;border:0!important;padding:0!important;animation:none!important}.fiche{font-size:12.5px}.fst{padding:6px 10px}}
 
 
+
 .cx-mail{border:3px solid #141a33;border-radius:16px;overflow:hidden;background:var(--card);color:var(--ink)}
 .cx-top{background:#141a33;color:#fff;padding:8px 14px;font-weight:800;font-size:14px;display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
 .cx-z{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;width:100%;text-align:left;border:0;border-bottom:2px solid var(--line);background:transparent;color:var(--ink);padding:10px 14px;font-size:16px;min-height:48px;transition:background .15s;word-break:break-word}
@@ -652,7 +653,7 @@ const Store={
 let SET={voice:false,font:false,ini:false};try{Object.assign(SET,JSON.parse(localStorage.getItem(KEY+'set')||'{}'))}catch(e){}
 const saveSet=()=>{try{localStorage.setItem(KEY+'set',JSON.stringify(SET))}catch(e){}};
 
-const S={name:'',duo:false,t0:0,timer:0,pen:0,found:[],err:0,hints:0,st:0,prof:false,corr:false,sound:true,over:false,sv:0};
+const S={name:'',duo:false,t0:0,timer:0,pen:0,found:[],err:0,hints:0,st:0,prof:false,corr:false,sound:true,over:false,sv:0,seen:{}};
 /* Partie en cours : sauvegardée sur ce PC pour pouvoir la reprendre (14 jours maximum) */
 const Run={
   get(){try{const r=JSON.parse(localStorage.getItem(KEY+'run')||'null');return r&&Array.isArray(r.f)&&Date.now()-r.ts<14*864e5?r:null}catch(e){return null}},
@@ -673,6 +674,12 @@ document.body.insertAdjacentHTML('afterbegin',`
 <div class="tools"><a class="snd home" id="home" href="../index.html" title="Retour à l’accueil des escape games">🏠<span class="hl"> Accueil</span></a><div class="clock" id="clock">00:00</div><div class="clock pen" id="pen" hidden></div><button class="snd" id="mp" hidden>Menu prof</button><button class="snd" id="vx" aria-pressed="false">Voix : non</button><button class="snd" id="snd" aria-pressed="true">Son : oui</button></div></header>
 <div class="layout"><aside class="bot"><div class="bubble" id="bubble" aria-live="polite"></div><div class="gwrap"><div id="guide">${G.guide.svg}</div><p class="gname">${esc(G.guide.name)}</p></div></aside><main id="stage"></main></div>`);
 const stage=$('#stage');
+if(G.look)document.body.classList.add(...G.look.split(' '));
+if(G.decor)document.body.insertAdjacentHTML('afterbegin',`<div id="decor" aria-hidden="true">${G.decor}</div>`);
+/* Cinématiques (facultatives : G.intro.scene, step.scene, G.final.scene, G.final.winScene) — voir cine/cine.js.
+   Jouées une seule fois par partie, jamais en mode prof ; le chrono est en pause pendant la scène. */
+const CN=window.CINE;if(CN)CN.muted=()=>!S.sound;
+function cine(key,sc,where,title){if(!CN||!sc||S.prof||S.seen[key])return null;S.seen[key]=1;return CN.timed(d=>{if(S.t0)S.t0+=d},sc,where,title)}
 $('#home').onclick=()=>Run.save();$('#home').title='Retour à l’accueil des escape games (ta partie est gardée : tu pourras la reprendre)';
 
 /* Sons et voix */
@@ -739,13 +746,14 @@ async function home(){
   $$('.mdb').forEach(b=>b.onclick=()=>{duo=b.dataset.d==='1';sfx.click();dm();(duo?$('#nm2'):$('#nm')).focus()});
   $('#fnt').onclick=()=>{SET.font=!SET.font;saveSet();document.body.classList.toggle('lisible',SET.font);$('#fnt').textContent='Police plus facile à lire : '+(SET.font?'oui':'non')};
   const start=()=>{const n1=$('#nm').value.trim(),n2=$('#nm2').value.trim();if(!n1){shakeEl($('#nm'));$('#nm').focus();return}if(duo&&!n2){shakeEl($('#nm2'));$('#nm2').focus();return}
-    S.duo=duo;S.name=duo?n1+' & '+n2:n1;S.found=[];bat();penReset();S.over=false;S.t0=Date.now();clearInterval(S.timer);S.timer=setInterval(tick,500);Run.save();sfx.ok();hub(true)};
+    S.duo=duo;S.name=duo?n1+' & '+n2:n1;S.found=[];S.seen={};bat();penReset();S.over=false;S.t0=Date.now();clearInterval(S.timer);S.timer=setInterval(tick,500);Run.save();sfx.ok();
+    const ci=cine('intro',I.scene,I.place||I.kicker,I.title);if(ci)ci.then(()=>hub(true));else hub(true)};
   $('#start').onclick=start;['#nm','#nm2'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();start()}}));
   setTimeout(()=>{if(my===SCN)$('#nm').focus({preventScroll:true})},50);
   for(const [t,m] of I.lines){if(my!==SCN)return;await say(t,m);if(my!==SCN)return;await sleep(SET.voice?Math.max(1600,t.length*55):1800)}
 }
 
-function resume(R){S.duo=!!R.du;S.name=R.n;S.found=G.steps.map((_,k)=>!!R.f[k]);
+function resume(R){S.duo=!!R.du;S.name=R.n;S.seen={intro:1};S.found=G.steps.map((_,k)=>!!R.f[k]);
   if(R.dg&&R.dg.length===N&&[...R.dg].sort().join('')===[...WORD].sort().join(''))DIG=R.dg.split('');
   bat();penReset();if(R.pe){S.pen=R.pe;const p=$('#pen');p.hidden=false;p.textContent='+'+S.pen+' s'}
   S.over=false;S.t0=Date.now()-R.el;clearInterval(S.timer);S.timer=setInterval(tick,500);tick();sfx.ok();hub(true,true)}
@@ -787,7 +795,9 @@ function hub(first,back){
 const LOCK=`<circle r="40" fill="#fff4c2"/><path d="M-16 -4 V-16 a16 16 0 0 1 32 0 V-4" stroke="#868e96" stroke-width="7" fill="none"/><rect x="-28" y="-6" width="56" height="42" rx="8" fill="#ffd400" stroke="#c9a600" stroke-width="3"/><circle cy="10" r="6" fill="#141a33"/><rect x="-3" y="12" width="6" height="12" rx="2" fill="#141a33"/>`;
 
 /* Épreuve */
-function go(k){if(k>=N)return final();const st=G.steps[k];const my=newScn();onDrop=()=>{};picked=null;S.err=0;S.hints=0;S.st=Date.now();window.scrollTo({top:0,behavior:'smooth'});
+function go(k){if(k>=N)return final();const st=G.steps[k];
+  const cs=cine(k,st.scene,st.place||`Épreuve ${k+1} / ${N}`,st.title||st.name);if(cs){cs.then(()=>go(k));return}
+  const my=newScn();onDrop=()=>{};picked=null;S.err=0;S.hints=0;S.st=Date.now();window.scrollTo({top:0,behavior:'smooth'});
   stage.innerHTML=frame(st.icon,`Épreuve ${k+1} / ${N} · ${KINDS[st.kind]||''}`,st.kind||'m',st.title||st.name,
    `${profNav(k)}<div class="mission"><b>MISSION</b><p>${st.mission}</p></div>${corrBox(k)}${st.fig?`<div class="fig">${st.fig}</div>`:''}<div id="play"></div><div class="row" id="foot"><button class="btn sec" id="hint">💡 Un indice ? (+20 s)</button></div>`,true,progBar(k));
   $('#toHub').onclick=()=>hub();bindNav(k);
@@ -881,6 +891,7 @@ const TYPES={
 
 /* ---- Code final ---- */
 function final(){
+  const cf=cine('final',G.final.scene,G.final.place||'Dernière étape',G.final.title||'Le code final');if(cf){cf.then(final);return}
   const my=newScn();onDrop=()=>{};window.scrollTo({top:0,behavior:'smooth'});
   const W=WORD,L=W.length,tiles=[...DIG],slot=Array(L).fill(null),lock=Array(L).fill(false);let done=false,h=0;const F=G.final;
   stage.innerHTML=frame(F.icon||LOCK,'Dernière étape','m',F.title||'Le code final',`${profNav(N)}<div class="mission"><b>MISSION</b><p>${F.mission||`Remets les ${L} lettres gagnées dans le bon ordre pour former le mot secret !`}</p></div>${corrBox(N)}
@@ -909,6 +920,7 @@ function final(){
   async function openIt(){done=true;S.over=true;Run.clear();clearInterval(S.timer);const raw=Math.floor((Date.now()-S.t0)/1000),secs=raw+S.pen;let rk='';
    if(!S.prof){Store.add('scores',{n:S.name.slice(0,44),t:secs,r:raw,pe:S.pen,du:S.duo?1:0,d:today()});const sc=Store.list('scores').filter(r=>r.d===today());const pos=sc.filter(r=>r.t<secs).length+1;rk=`<p style="font:800 22px 'Baloo 2',sans-serif;margin:10px 0 0">${pos===1?'Meilleur temps de la journée !':`Tu es ${pos}e sur ${sc.length} aujourd'hui.`}</p>`}
    sfx.ok();anim('jump');say(F.winSay?F.winSay.replace('{nom}',S.name):`Bravo ${S.name}, mission accomplie !`,'happy');await sleep(700);if(my!==SCN)return;
+   if(CN&&F.winScene&&!S.prof){await CN.play(F.winScene,F.winPlace||'Mission accomplie',F.winTitle||G.title);if(my!==SCN)return}
    const conf=Array.from({length:60},(_,i)=>`<i style="position:fixed;top:-20px;left:${Math.random()*100}vw;width:10px;height:16px;background:${['#ffd400','#2346d6','#14a05a','#e64980','#4dabf7'][i%5]};animation:fall ${2+Math.random()*2}s ${Math.random()}s linear forwards;z-index:60"></i>`).join('');
    const D=G.diploma||{},dt=new Date().toLocaleDateString('fr-BE',{day:'numeric',month:'long',year:'numeric'}),star=Array.from({length:32},(_,i)=>{const r=i%2?47:57,an=i*Math.PI/16;return `${(r*Math.sin(an)).toFixed(1)},${(-r*Math.cos(an)).toFixed(1)}`}).join(' ');
    stage.innerHTML=`${conf}<section class="scene" style="padding:clamp(8px,1.6vw,16px);border:4px solid #141a33;background:#141a33"><div class="dip">

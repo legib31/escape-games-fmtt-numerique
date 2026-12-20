@@ -75,6 +75,10 @@ main{max-width:1200px;margin:0 auto;padding:clamp(30px,4vw,44px) max(4vw,18px) 5
 .dur{position:absolute;top:12px;left:12px;background:var(--yel);color:#141a33;font:900 16px Nunito,sans-serif;padding:5px 14px;border-radius:99px;box-shadow:0 3px 0 #b88a00}
 .dur.short{background:#14a05a;color:#fff;box-shadow:0 3px 0 #0b6b3b}
 .dur.long{background:#141a33;color:#fff;box-shadow:0 3px 0 #000}
+.plus{position:absolute;left:12px;bottom:12px;background:#141a33;color:#ffd400;font:900 13px Nunito,sans-serif;padding:5px 12px;border-radius:99px;box-shadow:0 3px 0 #000;letter-spacing:.02em}
+.card.soin{border-color:color-mix(in srgb,var(--a) 55%,#ffd400)}
+.film{align-self:flex-start;font-weight:900;font-size:14px;color:color-mix(in srgb,var(--a) 85%,#000);text-decoration:none;border-bottom:2px solid currentColor}
+.soinnote{display:flex;gap:10px;align-items:center;background:#141a33;color:#fff;border-radius:16px;padding:10px 16px;margin:-8px 0 20px;font-weight:800;font-size:15px}.soinnote b{color:#ffd400}
 .nb{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.92);color:#141a33;font:900 14px Nunito,sans-serif;padding:5px 12px;border-radius:99px}
 .cb{padding:16px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
 .tp{font-weight:900;font-size:13px;color:color-mix(in srgb,var(--a) 85%,#000);letter-spacing:.03em;text-transform:uppercase}
@@ -197,10 +201,11 @@ document.getElementById('collage').innerHTML=TABS.map(t=>CARDS.find(c=>c.tab===t
 
 function card(c,T){const d=mins(c),cls=d<=10?'short':d>=20?'long':'';const st=c.steps||[],show=st.slice(0,5);
   const pg=progOf(c);
-  return `<div class="card" style="--a:${c.acc||T.color}"><a class="cv" href="${esc(c.file)}" tabindex="-1"><div class="th">${c.thumb?`<svg viewBox="-60 -45 120 90" aria-hidden="true">${c.thumb}</svg>`:''}<span class="dur ${cls}">⏱ ${esc(c.duration)}</span><span class="nb">${c.n} épreuves</span></div></a>
+  return `<div class="card${c.plus?' soin':''}" style="--a:${c.acc||T.color}"><a class="cv" href="${esc(c.file)}" tabindex="-1"><div class="th">${c.thumb?`<svg viewBox="-60 -45 120 90" aria-hidden="true">${c.thumb}</svg>`:''}<span class="dur ${cls}">⏱ ${esc(c.duration)}</span><span class="nb">${c.n} épreuves</span>${c.plus?`<span class="plus">✨ ${esc(c.plus)}</span>`:''}</div></a>
   <div class="cb"><span class="tp">${esc(c.topics||'')}</span><h3>${esc(c.title)}</h3><p>${c.blurb||''}</p>
   ${st.length?`<ul class="steps" aria-label="Les épreuves">${show.map(s=>`<li>${esc(s)}</li>`).join('')}${st.length>show.length?`<li class="more">+ ${st.length-show.length}</li>`:''}</ul>`:''}
   ${pg.length?`<details class="pg"><summary>📘 Au programme <span class="n">${pg.length} attendus</span></summary><ul>${pg.map(({i,st})=>{const ch=CH[i.c];return `<li><span class="an ${ch.v}">${i.an}</span><span>${esc(i.t)}</span><small>${esc((ch.chap?ch.chap+' · ':'')+ch.nom)} — ${esc(st.join(', '))}</small></li>`}).join('')}</ul><a href="#programme">Voir le tableau complet →</a></details>`:''}
+  ${c.film?`<a class="film" href="${esc(c.film)}">🎬 Voir les cinématiques</a>`:''}
   <div class="cf"><a class="go" href="${esc(c.file)}">Jouer →</a><span class="who">${c.guide?`Avec ${esc(c.guide)} · `:''}seul ou en duo</span></div></div></div>`}
 function draw(){
   document.getElementById('tabs').innerHTML=TABS.map(t=>`<button class="cat" role="tab" aria-selected="${t.id===cur}" data-t="${t.id}" style="--c:${t.color}"><span class="ic">${ICONS[t.id]}</span><h2>${t.label}${t.id==='programme'?'':`<span class="c">${CARDS.filter(c=>c.tab===t.id).length}</span>`}</h2><p>${t.text.split(':')[0].split('.')[0]}</p></button>`).join('');
@@ -213,6 +218,7 @@ function draw(){
    else out.push(card(c,T))}
   document.getElementById('panel').style.setProperty('--tc',T.color);
   document.getElementById('panel').innerHTML=`<div class="bar"><div><h2>${T.title}</h2><p>${T.text}</p></div><div class="flt" role="group" aria-label="Filtrer par durée"><b>Durée</b>${DUR.map(([k,l])=>`<button aria-pressed="${k===dur}" data-d="${k}">${l}</button>`).join('')}</div></div>
+  ${list.some(c=>c.plus)?`<p class="soinnote"><span aria-hidden="true">✨</span><span><b>Version soignée</b> : les jeux de 10 min marqués ainsi ont été plus travaillés que les autres (nouveau décor, nouvelle interface et cinématiques animées).</span></p>`:''}
   <div class="grid">${out.join('')||'<p class="empty">Aucun jeu de cette durée dans cette catégorie.</p>'}</div>`;
   document.querySelectorAll('.flt button').forEach(b=>b.onclick=()=>{dur=b.dataset.d;draw()});
 }

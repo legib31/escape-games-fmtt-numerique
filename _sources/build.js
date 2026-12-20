@@ -12,6 +12,9 @@ const SRC=__dirname,OUT=path.join(SRC,'..','jeux');
 fs.mkdirSync(OUT,{recursive:true});
 const css=fs.readFileSync(path.join(SRC,'engine.css'),'utf8');
 const js=fs.readFileSync(path.join(SRC,'engine.js'),'utf8');
+/* Cinématiques des jeux « 10 min » (cine/) : ajoutées seulement aux jeux qui utilisent window.CINE */
+const cineJs=fs.readFileSync(path.join(SRC,'cine','cine.js'),'utf8'),cineCss=fs.readFileSync(path.join(SRC,'cine','cine.css'),'utf8');
+const FILMDIR=path.join(SRC,'..','cinematiques');fs.mkdirSync(FILMDIR,{recursive:true});
 /* Polices intégrées dans chaque page (alphabet latin), pour que tout marche aussi sans internet */
 const FONTS=(()=>{const L=JSON.parse(fs.readFileSync(path.join(SRC,'fonts','fonts.json'),'utf8')),by={};
   for(const f of L){const k=f.family+'|'+f.file;(by[k]=by[k]||{...f,w:[]}).w.push(+f.weight)}
@@ -23,7 +26,8 @@ for(const f of fs.readdirSync(path.join(SRC,'games')).filter(f=>f.endsWith('.js'
   const code=fs.readFileSync(path.join(SRC,'games',f),'utf8');
   /* lecture des métadonnées du jeu (sans navigateur) */
   const sb={window:{},console};vm.createContext(sb);
-  try{vm.runInContext(code,sb)}catch(e){console.error('ERREUR dans',f,':',e.message);process.exitCode=1;continue}
+  const usesCine=/\bCINE\b/.test(code);
+  try{if(usesCine)vm.runInContext(cineJs,sb);vm.runInContext(code,sb)}catch(e){console.error('ERREUR dans',f,':',e.message);process.exitCode=1;continue}
   const G=sb.window.GAME;if(!G){console.error('Pas de window.GAME dans',f);continue}
   const name=f.replace(/\.js$/,'');
   if(G.final.word.length!==G.steps.length)console.warn(`ATTENTION ${f} : mot final de ${G.final.word.length} lettres pour ${G.steps.length} épreuves`);
@@ -36,11 +40,15 @@ for(const f of fs.readdirSync(path.join(SRC,'games')).filter(f=>f.endsWith('.js'
 ${FONTS}
 <style>
 ${css}
+${usesCine?cineCss:''}
 ${G.css||''}
 </style>
 </head>
 <body>
-<script>window.PROG_LINKS=${JSON.stringify(linksFor(name))};</script>
+<script>window.PROG_LINKS=${JSON.stringify(linksFor(name))};</script>${usesCine?`
+<script>
+${cineJs}
+</script>`:''}
 <script>
 ${code}
 </script>
@@ -52,6 +60,40 @@ ${js}
 `;
   fs.writeFileSync(path.join(OUT,name+'.html'),html);
   console.log('OK',name+'.html',`(${G.steps.length} épreuves, ${Math.round(html.length/1024)} Ko)`);
+  /* Page des cinématiques du jeu, à regarder sans jouer : ../cinematiques/<nom>.html */
+  if(usesCine){const th=G.theme||{};
+    fs.writeFileSync(path.join(FILMDIR,name+'.html'),`<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinématiques — ${G.title}</title>
+${FONTS}
+<style>
+:root{--acc:${th.acc||'#2346d6'};--accd:${th.accd||'#13287f'};--hl:${th.hl||'#ffd400'}}
+body{margin:0;background:#0b1024;font-family:Nunito,sans-serif}
+${cineCss}
+${G.css||''}
+</style>
+</head>
+<body>
+<script>
+${cineJs}
+</script>
+<script>
+${code}
+</script>
+<script>
+(function(){const G=window.GAME,I=G.intro||{},F=G.final||{};
+CINE.film([{sc:I.scene,where:I.place||I.kicker,title:I.title,label:'Introduction'}]
+  .concat(G.steps.map((s,k)=>({sc:s.scene,where:(s.place||'').replace(/^Épreuve \d+ · /,''),title:s.title||s.name,label:'Épreuve '+(k+1)})))
+  .concat([{sc:F.scene,where:F.place,title:F.title,label:'Final'},{sc:F.winScene,where:F.winPlace,title:F.winTitle||'Mission accomplie !',label:'Victoire'}]),
+  {kicker:${JSON.stringify((G.portal&&{f:'FMTT',n:'Numérique',mix:'Mélange'}[G.portal.tab])||'Escape game')},title:G.title+(G.duration?' · '+G.duration:''),back:'../jeux/${name}.html'});
+document.title='Cinématiques — '+G.title;})();
+</script>
+</body>
+</html>
+`);console.log('OK cinematiques/'+name+'.html')}
   if(G.portal)cards.push({file:'jeux/'+name+'.html',title:G.title,duration:G.duration,n:G.steps.length,guide:G.guide.name,steps:G.steps.map(x=>x.name),store:'eg_'+G.id+'_',...G.portal,acc:(G.theme||{}).acc});
 }
 /* Escape games « aventures » : moteur des escape games de maths 1re (copié dans aventures/ : engine.js, engine.css, helpers.js).

@@ -84,6 +84,38 @@ cinématiques animées, chrono, Top 5, univers graphique propre à chaque jeu.
 - Différences avec les autres jeux : la police de titre (Rye, Silkscreen) vient d'internet. Sans connexion, une police de secours s'affiche et le jeu marche quand même.
   Les résultats ne sont pas dans l'export de l'espace enseignant : seul le Top 5 du jeu les garde.
 
+## Les versions 10 min : plus travaillées que les autres
+
+Les versions courtes (10 min) ont reçu plus de soin que les autres jeux :
+nouveau décor, nouvelle interface et cinématiques animées.
+Sur le portail, leur carte porte la mention **✨ Version soignée** et un lien vers leurs cinématiques.
+Une note l'explique aussi en haut de l'onglet Mélange.
+
+| Jeu | État |
+|---|---|
+| **Le robot trieur · version courte** (`games/mix-tri-10min.js`) | Fait : 7 cinématiques, décor du centre de tri, barre « pupitre », plan en tapis roulant, Tritou sur son socle. |
+| **L'atelier en panne · version courte** (`atelier.py`, partie 10 min) | À faire : cinématiques et design. La mention « Version soignée » n'apparaîtra qu'une fois ce travail fini. |
+
+Les autres jeux (dont les versions 25 min) n'ont pas changé.
+
+Comment ça marche, pour reprendre ce travail :
+
+- **Lecteur de cinématiques** : `cine/cine.js` (`window.CINE`) et `cine/cine.css`.
+  - Scène 960 × 540 en SVG. Le contenu important reste entre y = 80 et y = 460 (bandes noires du cinéma).
+  - Une animation CSS remplace l'attribut `transform` du même élément : écrire `<g transform="…"><g class="pop">…</g></g>`.
+  - Outils de dessin : `CINE.h`. Sons : `sfx: [[ms, 'nom'], …]` (liste des noms dans `cine.js`).
+- **Ce que le moteur accepte en plus** (`engine.js`, sans effet sur les jeux qui ne s'en servent pas) :
+  - `intro.scene`, `steps[k].scene` et `final.scene` : la cinématique se joue la première fois, et le chrono s'arrête pendant ce temps.
+  - `final.winScene` : la cinématique de victoire, juste avant le diplôme.
+  - `place` et `winPlace` / `winTitle` : le petit texte du titre de la cinématique.
+  - `look` : classes ajoutées au `<body>`, pour un CSS propre au jeu.
+  - `decor` : un dessin SVG plein écran derrière le jeu.
+  - Les cinématiques ne se jouent jamais en mode prof.
+- **Fabrication** : `node build.js` ajoute le lecteur dans tout jeu qui utilise `CINE`.
+  Il fabrique aussi `../cinematiques/<nom>.html`, la page pour regarder les cinématiques sans jouer.
+- **Portail** : dans `portal`, mettre `plus: 'Version soignée'` (la mention) et `film: 'cinematiques/<nom>.html'` (le lien).
+  Pour l'atelier, ces deux champs vont dans `portail/atelier-10.json`.
+
 ## Lien avec le programme (onglet « Programme » du portail)
 
 - Les attendus du référentiel FMTTN et les cases cochées sont dans `programme.js`.
