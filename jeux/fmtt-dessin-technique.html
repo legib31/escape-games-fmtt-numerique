@@ -254,6 +254,105 @@ body.lisible .mission p,body.lisible .bubble,body.lisible .pick,body.lisible .ch
 .fst{border:2px solid var(--line);border-radius:14px;padding:10px 16px;margin:10px 0;break-inside:avoid}.fst h4{font:800 20px "Baloo 2",sans-serif;margin:0 0 4px}.fst p{margin:4px 0}.fst .kind{font-size:12px;vertical-align:middle}
 @media print{.top,.bot,.noprint,#idle,.lfly{display:none!important}body{background:#fff!important}.layout{display:block!important;padding:0!important;max-width:none!important}.scene{box-shadow:none!important;border:0!important;padding:0!important;animation:none!important}.fiche{font-size:12.5px}.fst{padding:6px 10px}}
 
+/* Cinématiques des escape games « 10 min » (voir cine.js). Les couleurs viennent du jeu : --acc. */
+#cinema{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#000;cursor:pointer;animation:cnIn .45s both}
+#cinema.out{animation:cnOut .42s both}
+@keyframes cnIn{from{opacity:0}}@keyframes cnOut{to{opacity:0}}
+html.cine-on,html.cine-on body{overflow:hidden}
+.cn-stage{position:relative;width:min(100vw,calc(88vh * 16 / 9),1400px);aspect-ratio:16/9;overflow:hidden;background:#000;container-type:inline-size}
+.cn-art,.cn-art>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cn-stage::before,.cn-stage::after{content:"";position:absolute;left:0;right:0;height:12%;background:#000;z-index:3;animation:cnBars .8s cubic-bezier(.2,.8,.2,1) both}
+.cn-stage::before{top:0;transform-origin:top}.cn-stage::after{bottom:0;transform-origin:bottom}
+@keyframes cnBars{from{transform:scaleY(0)}}
+.cn-vig{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 58%,rgba(0,0,0,.5) 100%)}
+.cn-title{position:absolute;left:0;right:0;bottom:0;height:12%;z-index:4;display:flex;align-items:center;justify-content:center;gap:1.6cqw;padding:0 3cqw;
+  white-space:nowrap;opacity:0;animation:cnTitle .8s cubic-bezier(.2,.8,.2,1) var(--tt) both}
+.cn-title small{font:900 max(9px,1.3cqw)/1 Nunito,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--hl,#ffd400);padding-right:1.6cqw;border-right:2px solid rgba(255,255,255,.35)}
+.cn-title b{font:800 max(15px,3cqw)/1 "Baloo 2",Nunito,sans-serif;color:#fff}
+@keyframes cnTitle{from{opacity:0;transform:translateY(40%)}to{opacity:1;transform:none}}
+.cn-bar{position:absolute;left:0;right:0;top:0;height:3px;z-index:5;background:rgba(255,255,255,.08)}
+.cn-bar i{display:block;height:100%;background:var(--hl,#ffd400);transform-origin:0 50%;animation:cnBar var(--dur) linear both}
+@keyframes cnBar{from{transform:scaleX(0)}}
+.cn-skip{position:absolute;right:2%;top:6%;transform:translateY(-50%);z-index:5;display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border:0;border-radius:99px;
+  background:rgba(255,255,255,.16);color:#fff;font:800 max(12px,1.15cqw) Nunito,sans-serif;cursor:pointer}
+.cn-skip svg{width:16px;height:16px}
+.cn-skip:hover,.cn-skip:focus-visible{background:rgba(255,255,255,.3);outline:2px solid #fff;outline-offset:2px}
+@media (orientation:portrait){.cn-stage{width:100vw}.cn-skip{position:fixed;top:16px;right:16px;transform:none;font-size:15px;padding:9px 16px}}
+
+/* Petites animations réutilisables dans les scènes (délai : --d, durée : --dd).
+   Attention : une animation CSS remplace l'attribut transform du même élément.
+   Toujours imbriquer : <g transform="translate(…)"><g class="pop">…</g></g> */
+.cine .tx{font-family:"Baloo 2",Nunito,sans-serif;font-weight:800}
+.cine .draw{stroke-dasharray:1;animation:cnDraw var(--dd,.7s) ease-out var(--d,0s) both}
+@keyframes cnDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.cine .pop,.cine .wob,.cine .mv,.cine .fall,.cine .flash,.cine .spin,.cine .swing,.cine .bob,.cine .shk,.cine .grow{transform-box:fill-box}
+.cine .pop{transform-origin:50% 50%;animation:cnPop .5s cubic-bezier(.3,1.6,.5,1) var(--d,0s) both}
+@keyframes cnPop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
+.cine .fadein{animation:cnFade var(--dd,.6s) ease var(--d,0s) both}
+@keyframes cnFade{from{opacity:0}to{opacity:1}}
+.cine .out{animation:cnFadeOut .35s ease var(--o,0s) both}
+@keyframes cnFadeOut{to{opacity:0}}
+/* déplacement depuis --fx --fy (rotation --fr, échelle --fs) jusqu'à la place normale */
+.cine .mv{transform-origin:50% 50%;animation:cnMv var(--dd,.8s) cubic-bezier(.25,.9,.35,1) var(--d,0s) both}
+@keyframes cnMv{from{opacity:0;transform:translate(var(--fx,0px),var(--fy,0px)) rotate(var(--fr,0deg)) scale(var(--fs,1))}25%{opacity:1}to{opacity:1;transform:none}}
+/* départ normal puis déplacement vers --tx --ty (rotation --tr) */
+.cine .go{transform-box:fill-box;transform-origin:50% 50%;animation:cnGo var(--dd,.8s) cubic-bezier(.45,0,.55,1) var(--d,0s) both}
+@keyframes cnGo{from{transform:none}to{transform:translate(var(--tx,0px),var(--ty,0px)) rotate(var(--tr,0deg)) scale(var(--ts,1))}}
+.cine .fall{transform-origin:50% 50%;animation:cnFall var(--dd,.7s) linear var(--d,0s) both}
+@keyframes cnFall{0%{opacity:0;transform:translateY(var(--fy,-340px)) rotate(var(--fr,0deg));animation-timing-function:cubic-bezier(.5,0,.9,.6)}8%{opacity:1}70%{transform:none;animation-timing-function:ease-out}84%{transform:translateY(-12px)}100%{opacity:1;transform:none}}
+.cine .wob{transform-origin:50% 100%;animation:cnWob .7s ease-in-out var(--d,0s) both}
+@keyframes cnWob{25%{transform:rotate(-9deg)}55%{transform:rotate(7deg)}80%{transform:rotate(-3deg)}}
+.cine .flash{transform-origin:50% 50%;animation:cnFlash .7s ease-out var(--d,0s) both}
+@keyframes cnFlash{0%{opacity:0;transform:scale(.4)}15%{opacity:1}100%{opacity:0;transform:scale(1.8)}}
+.cine .spin{transform-origin:50% 50%;animation:cnSpin var(--dd,1.2s) linear var(--d,0s) infinite}
+@keyframes cnSpin{to{transform:rotate(360deg)}}
+.cine .spin.rev{animation-direction:reverse}
+.cine .swing{transform-origin:50% 0;animation:cnSwing var(--dd,1.6s) ease-in-out var(--d,0s) infinite alternate}
+@keyframes cnSwing{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.cine .bob{animation:cnBob var(--dd,1.8s) ease-in-out var(--d,0s) infinite alternate}
+@keyframes cnBob{to{transform:translateY(-10px)}}
+.cine .shk{animation:cnShk .45s linear var(--d,0s) both}
+@keyframes cnShk{15%{transform:translate(-7px,3px)}30%{transform:translate(6px,-4px)}45%{transform:translate(-4px,-2px)}60%{transform:translate(4px,3px)}80%{transform:translate(-2px,1px)}100%{transform:none}}
+.cine .grow{transform-origin:50% 100%;animation:cnGrow var(--dd,.6s) cubic-bezier(.3,1.4,.5,1) var(--d,0s) both}
+@keyframes cnGrow{from{transform:scaleY(0)}}
+.cine .blink{animation:cnBlink var(--dd,.9s) steps(2,jump-none) var(--d,0s) infinite}
+@keyframes cnBlink{50%{opacity:.15}}
+.cine .alarm{opacity:0;animation:cnAlarm 1s ease-in-out var(--d,0s) infinite}
+@keyframes cnAlarm{50%{opacity:var(--ao,.2)}}
+.cine .dark{opacity:0;animation:cnDark var(--dd,.6s) ease var(--d,0s) both}
+@keyframes cnDark{to{opacity:var(--to,.6)}}
+.cine .light{animation:cnLight var(--dd,.6s) ease var(--d,0s) both}
+@keyframes cnLight{to{opacity:0}}
+.cine .belt{animation:cnBelt var(--dd,.8s) linear var(--d,0s) infinite}
+@keyframes cnBelt{to{stroke-dashoffset:var(--bo,-40)}}
+.cine .puff{transform-box:fill-box;transform-origin:50% 50%;opacity:0;animation:cnPuff var(--dd,2.2s) ease-out var(--d,0s) infinite}
+@keyframes cnPuff{0%{opacity:.75;transform:translateY(0) scale(.5)}100%{opacity:0;transform:translateY(-70px) scale(1.6)}}
+.cine .spark{transform-box:fill-box;transform-origin:50% 50%;opacity:0;animation:cnSpark .5s ease-out var(--d,0s) both}
+@keyframes cnSpark{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--sx,20px),var(--sy,-20px)) scale(.3)}}
+.cine .conf{transform-box:fill-box;transform-origin:50% 50%;animation:cnConf var(--dd,2.6s) linear var(--d,0s) both}
+@keyframes cnConf{0%{opacity:0;transform:translateY(-60px) rotate(0)}10%{opacity:1}100%{opacity:1;transform:translateY(var(--cy,560px)) rotate(var(--cr,540deg))}}
+
+/* Menu des cinématiques (page ../cinematiques/<jeu>.html) */
+#film{position:fixed;inset:0;z-index:150;overflow:auto;display:grid;place-items:center;padding:24px 16px;background:#0b1024 radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--acc,#2346d6) 55%,#0b1024),#0b1024 70%) fixed;color:#fff}
+#film .fm{width:min(900px,100%);display:grid;gap:18px;text-align:center}
+#film .fm-kick{margin:0;font:900 13px Nunito,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--hl,#ffd400)}
+#film h1{margin:0;font:800 clamp(30px,5vw,56px)/1.05 "Baloo 2",Nunito,sans-serif;color:#fff}
+#film .fm-sub{margin:0;color:#c8d0ee;font:700 16px Nunito,sans-serif}
+#film .fm-all{justify-self:center;display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border:0;border-radius:99px;cursor:pointer;background:var(--hl,#ffd400);color:#141a33;font:900 19px/1 Nunito,sans-serif;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+#film .fm-all:hover{filter:brightness(1.07);transform:translateY(-1px)}
+#film .fm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+#film .fm-card{display:grid;gap:8px;padding:10px 10px 12px;border-radius:16px;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;text-align:left;font:inherit;transition:transform .15s,border-color .15s}
+#film .fm-card:hover,#film .fm-card:focus-visible{border-color:var(--hl,#ffd400);transform:translateY(-2px);outline:none}
+#film .fm-thumb{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}
+#film .fm-thumb svg{position:absolute;inset:0;width:100%;height:100%}
+#film .fm-play{position:absolute;inset:0;display:grid;place-items:center}
+#film .fm-play span{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#fff;font-size:20px;padding-left:4px}
+#film .fm-card small{font:900 11px Nunito,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--hl,#ffd400)}
+#film .fm-card b{font:800 17px/1.2 "Baloo 2",Nunito,sans-serif}
+#film .fm-note{margin:0;color:#c8d0ee;font:700 13px Nunito,sans-serif}
+#film .fm-links a{color:#fff;font:800 14px Nunito,sans-serif}
+
+@media (prefers-reduced-motion:reduce){#cinema{display:none}}
 
 .dt-paper{background:#fff;border-radius:16px;border:3px solid #a5d8ff;padding:8px;box-shadow:0 4px 0 #d0ebff;color:#0b3954}
 .dt-svg{display:block;width:100%;height:auto;max-height:min(60vh,460px);margin:0 auto;user-select:none;-webkit-user-select:none}
@@ -281,10 +380,306 @@ body.lisible .mission p,body.lisible .bubble,body.lisible .pick,body.lisible .ch
 .dt-dz{cursor:pointer}.dt-dz.hot rect{stroke:#ffd400;stroke-width:5}
 .dt-num{font:800 24px 'Baloo 2',sans-serif;min-width:64px;justify-content:center}
 @media(max-width:600px){.dt-goal{font-size:16px}#dtPool .dt-card{width:96px}.dt-slot,.dt-card{min-height:76px}}
+body.plan15{background:#0a2a42;--hl:#ffd400}
+#decor{position:fixed;inset:0;z-index:-1;pointer-events:none}
+#decor svg{width:100%;height:100%;display:block}
+#decor::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 35%,rgba(0,0,0,.1),rgba(0,0,0,.5))}
+body.plan15 .top{background:linear-gradient(180deg,#14507a,#0a2a42);box-shadow:0 8px 24px rgba(0,0,0,.35),inset 0 -1px 0 rgba(255,255,255,.08)}
+body.plan15 .top h1::before{content:"";width:34px;height:34px;flex:none;border-radius:10px;background:#339af0 url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-12%20-12%2024%2024%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M-8%208%20l1.5%20-5.5%20l10%20-10%20l4%204%20l-10%2010%20z%20M-6.5%202.5%20l4%204%22%2F%3E%3Cpath%20d%3D%22M1%209%20h8%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/26px no-repeat;box-shadow:0 3px 0 #061c2d}
+body.plan15 .bat{background:#061c2d;box-shadow:inset 0 0 0 2px #1f5f8a,inset 0 3px 8px rgba(0,0,0,.6);padding:6px 8px;border-radius:14px}
+body.plan15 .cell{border:2px solid #1f5f8a;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 3px,transparent 3px 6px),#061c2d;color:#a5d8ff;font-size:21px}
+body.plan15 .cell.on{background:linear-gradient(#fff3a3,#ffd400 60%,#f5b800);border-color:#fff;color:#141a33;box-shadow:0 3px 0 #b88a00,0 0 18px rgba(255,212,0,.75)}
+body.plan15 .clock{background:#061c2d;color:#a5d8ff;box-shadow:inset 0 0 0 2px #1f5f8a;text-shadow:0 0 8px rgba(116,192,252,.5)}
+body.plan15 .clock.pen{background:#c92a2a;color:#fff;text-shadow:none;box-shadow:none}
+body.plan15 .clock[hidden]{display:none}
+body.plan15 .snd{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22)}
+body.plan15 .snd.home{background:#ffd400;color:#141a33;border-color:#ffd400}
+body.plan15 .gwrap{position:relative;padding-bottom:8px}
+body.plan15 .gwrap::before{content:"";position:absolute;left:50%;bottom:30px;width:190px;height:44px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(116,192,252,.5),transparent 70%);z-index:-1}
+body.plan15 .gwrap::after{content:"";position:absolute;left:50%;bottom:34px;width:170px;height:16px;transform:translateX(-50%);border-radius:50%;background:#061c2d;box-shadow:0 0 0 3px #339af0,0 6px 0 rgba(0,0,0,.35);z-index:-1}
+body.plan15 .gname{display:inline-block;margin-top:4px;background:#061c2d;color:#a5d8ff;border:2px solid #339af0;border-radius:99px;padding:2px 16px;font-size:16px;letter-spacing:.04em}
+body.plan15 .bubble{border-color:#061c2d;border-radius:20px;box-shadow:0 6px 0 rgba(0,0,0,.28),0 14px 28px rgba(0,0,0,.3)}
+body.plan15 .bubble::after{border-top-color:#061c2d}
+body.plan15 .scene{box-shadow:0 8px 0 rgba(0,0,0,.25),0 22px 44px rgba(0,0,0,.35)}
+body.plan15 .scene.dev{border:4px solid #061c2d;animation:plan15In .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes plan15In{from{opacity:0;transform:translateX(26px) scale(.985)}}
+body.plan15 .devh,body.plan15 .hubh,body.plan15 .homeh{background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 14px,transparent 14px 28px),radial-gradient(circle at 12% 0,#1c6ea4,#0a2a42 72%)}
+body.plan15 .devi{background:radial-gradient(circle at 50% 30%,#fff,#e7f5ff);box-shadow:inset 0 0 0 3px #339af0,0 0 0 4px rgba(116,192,252,.5)}
+body.plan15 .devt h2,body.plan15 .hubh h2{text-shadow:0 2px 0 rgba(0,0,0,.25)}
+body.plan15 .mission{box-shadow:0 6px 0 #061c2d,inset 0 1px 0 rgba(255,255,255,.18);position:relative;overflow:hidden}
+body.plan15 .mission::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);animation:plan15Shine 1.1s .4s ease-out both;pointer-events:none}
+@keyframes plan15Shine{to{left:120%}}
+body.plan15 .btn.go{background:linear-gradient(#1fc06f,#14a05a);box-shadow:0 5px 0 #0b6b3b,0 10px 18px rgba(20,160,90,.3)}
+body.plan15 .btn:not(:disabled):hover{transform:translateY(-2px)}
+body.plan15 .btn:not(:disabled):active{transform:translateY(3px)}
+body.plan15 .board{background:linear-gradient(180deg,#eef6fc,#dcebf7);overflow:visible}
+body.plan15 .road .rb{stroke:#1c6ea4;stroke-width:40;filter:drop-shadow(0 6px 0 rgba(0,0,0,.18))}
+body.plan15 .road .rd{stroke:rgba(255,255,255,.55);stroke-width:6;stroke-dasharray:18 14;stroke-linecap:butt;animation:plan15Road 1.4s linear infinite}
+@keyframes plan15Road{to{stroke-dashoffset:-32}}
+body.plan15 .road .rp{stroke:#40c057;stroke-width:10;opacity:.9;filter:drop-shadow(0 0 6px #40c057)}
+body.plan15 .nd{width:clamp(96px,10vw,150px)}
+body.plan15 .nd .md{border-color:#adb5bd;box-shadow:0 0 0 4px #fff,0 8px 0 rgba(0,0,0,.18),0 14px 24px rgba(0,0,0,.15)}
+body.plan15 .nd.ok .md{border-color:#40c057;box-shadow:0 0 0 4px #fff,0 0 0 9px rgba(64,192,87,.35),0 8px 0 rgba(0,0,0,.18)}
+body.plan15 .nd.av .md{border-color:#ffd400}
+body.plan15 .nd .nl{font-size:clamp(12px,1.25vw,15px);line-height:1.12;padding:5px 10px;box-shadow:0 3px 0 rgba(0,0,0,.12);border:2px solid #bcdcf2;text-wrap:balance}
+body.plan15 .nd .nb{background:#0b6e99}
+body.plan15 .nd .flag{z-index:3}
+body.plan15 .gbar i{background:repeating-linear-gradient(45deg,#8ce99a 0 8px,#40c057 8px 16px);box-shadow:0 0 12px #40c057}
+body.plan15 .homeart{transform:rotate(-3deg);box-shadow:0 10px 0 rgba(0,0,0,.25),0 0 0 6px rgba(255,255,255,.12)}
+body.plan15 .homeh h2{text-shadow:0 3px 0 rgba(0,0,0,.25),0 0 30px rgba(116,192,252,.5)}
+body.plan15 .startbox{background:linear-gradient(light-dark(#fff,#1d2340),light-dark(#e7f5ff,#161b33));border-color:#bcdcf2}
+body.plan15 .startbox .btn.go{min-height:62px;font-size:23px;padding:10px 44px}
+body.plan15 .ws{border-color:#339af0}
+body.plan15 .dip{box-shadow:inset 0 0 0 8px #fff,inset 0 0 0 11px #339af0}
+@media(max-width:860px){body.plan15 .gwrap::before,body.plan15 .gwrap::after{display:none}}
+@media (prefers-reduced-motion:reduce){body.plan15 .road .rd,body.plan15 .mission::after{animation:none}}
+body.plan15 .devh,body.plan15 .hubh,body.plan15 .homeh{background-image:linear-gradient(rgba(208,235,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(208,235,255,.09) 1px,transparent 1px),radial-gradient(circle at 12% 0,#1c6ea4,#0a2a42 72%);background-size:22px 22px,22px 22px,auto}
 </style>
 </head>
 <body>
 <script>window.PROG_LINKS=[{"an":"P6","ch":"Matières et matériaux","t":"Reconnaitre un dessin de vues, de perspective","st":["Les vues"]},{"an":"S2","ch":"Matières et matériaux","t":"Vocabulaire du dessin technique","st":["Les traits","Les vues","L’échelle","Les cotes"]},{"an":"S2","ch":"Matières et matériaux","t":"Lire un dessin technique","st":["L’échelle","Les cotes","Le plan de l’apprenti"]}];</script>
+<script>
+/* Lecteur de cinématiques des escape games « 10 min » (window.CINE).
+   Inspiré du lecteur des jeux aventure (aventures/engine.js), mais autonome : il marche dans le moteur
+   des jeux classiques (engine.js) et dans « L'atelier en panne ». Chargé AVANT le fichier du jeu.
+
+   Une scène : { svg:'<svg viewBox="0 0 960 540">…</svg>' (ou une fonction qui le renvoie), dur: ms,
+                 title: ms où le titre apparaît, sfx:[[ms,'nom'],…] }
+   CINE.play(scène, 'Lieu', 'Titre') → Promise (résolue à la fin, ou quand on clique « Passer »).
+   Le jeu peut brancher : CINE.muted = () => true/false (bouton Son du jeu).
+   Les animations des dessins sont dans cine.css (.pop, .draw, .fadein, .mv, .fall, .wob, .flash, .out…). */
+(function () {
+'use strict';
+const CINE = window.CINE = {};
+const r1 = n => +(+n).toFixed(1);
+const P2 = (cx, cy, r, a) => [r1(cx + r * Math.cos(a * Math.PI / 180)), r1(cy - r * Math.sin(a * Math.PI / 180))];
+const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+
+/* ---------- Aides de dessin (mêmes noms que dans les jeux aventure) ---------- */
+CINE.h = {
+  r1, P2,
+  SVG0: '<svg viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice" aria-hidden="true">',
+  D: s => `style="--d:${s}s"`,
+  rnd: seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647,
+  seg: (x1, y1, x2, y2, extra = '') => `<path d="M${x1} ${y1} L${x2} ${y2}" pathLength="1" ${extra}/>`,
+  path: (d, extra = '') => `<path d="${d}" pathLength="1" ${extra}/>`,
+  arcQ: (cx, cy, r, a1, a2, extra = '') => {
+    const [x1, y1] = P2(cx, cy, r, a1), [x2, y2] = P2(cx, cy, r, a2);
+    return `<path d="M${x1} ${y1} A${r} ${r} 0 ${a2 - a1 > 180 ? 1 : 0} 0 ${x2} ${y2}" pathLength="1" fill="none" ${extra}/>`;
+  },
+  /* insère un SVG (ex. le guide) à la position x, y avec la largeur w */
+  nest: (svg, x, y, w, cls = '') => `<g class="${cls}">` + svg.replace(/^\s*<svg[^>]*viewBox="([^"]+)"[^>]*>/, (m, vb) => {
+    const v = vb.split(/[\s,]+/).map(Number);
+    return `<svg x="${x}" y="${y}" width="${w}" height="${r1(w * v[3] / v[2])}" viewBox="${vb}" overflow="visible">`;
+  }) + '</g>',
+  glow: (id, sd = 4) => `<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${sd}" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`,
+  blur: (id, sd = 7) => `<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${sd}"/></filter>`,
+  /* texte de scène (police d'affichage du jeu) */
+  T: (x, y, s, size = 34, fill = '#fff', extra = '') => `<text x="${x}" y="${y}" class="tx" font-size="${size}" fill="${fill}" text-anchor="middle" ${extra}>${s}</text>`,
+  /* étiquette arrondie qui apparaît (pop) au temps d */
+  tag: (x, y, s, d, bg = '#ffd400', fg = '#141a33', size = 22, w = 0) => {
+    const W = w || Math.round(s.replace(/<[^>]+>/g, '').length * size * .58 + 34);
+    return `<g transform="translate(${x} ${y})"><g class="pop" style="--d:${d}s"><rect x="${-W / 2}" y="-23" width="${W}" height="46" rx="23" fill="${bg}" stroke="#141a33" stroke-width="3"/><text y="${r1(size * .36)}" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="${size}" fill="${fg}">${s}</text></g></g>`;
+  },
+  check: (x, y, d, r = 22) => `<g transform="translate(${x} ${y})"><g class="pop" style="--d:${d}s"><circle r="${r}" fill="#14a05a" stroke="#fff" stroke-width="4"/><path d="M${-r * .45} 0 L${-r * .1} ${r * .36} L${r * .5} ${-r * .38}" fill="none" stroke="#fff" stroke-width="${r * .26}" stroke-linecap="round" stroke-linejoin="round"/></g></g>`,
+  cross: (x, y, d, r = 22) => `<g transform="translate(${x} ${y})"><g class="pop" style="--d:${d}s"><circle r="${r}" fill="#e03131" stroke="#fff" stroke-width="4"/><path d="M${-r * .38} ${-r * .38} L${r * .38} ${r * .38} M${r * .38} ${-r * .38} L${-r * .38} ${r * .38}" stroke="#fff" stroke-width="${r * .26}" stroke-linecap="round"/></g></g>`,
+};
+
+/* ---------- Sons (synthèse, rien à télécharger) ---------- */
+CINE.muted = () => false;
+let AC = null;
+function tone(fq, d = .12, type = 'sine', v = .08, delay = 0, f2) {
+  if (CINE.muted()) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(fq, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .03);
+  } catch (e) {}
+}
+const sfx = CINE.sfx = {
+  click: () => tone(620, .06, 'triangle', .05),
+  good: () => { tone(784, .1, 'triangle', .07); tone(1175, .16, 'triangle', .07, .08); },
+  bad: () => { tone(220, .16, 'square', .035); tone(165, .22, 'square', .035, .1); },
+  unlock: () => [523, 659, 784, 1047].forEach((q, i) => tone(q, .2, 'triangle', .08, i * .085)),
+  win: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((q, i) => tone(q, .28, 'triangle', .08, i * .11)),
+  tick: () => tone(1250, .04, 'square', .02),
+  rumble: () => { tone(55, .9, 'sawtooth', .05); tone(41, 1.1, 'sawtooth', .045, .08); tone(70, .6, 'square', .02, .15); },
+  chime: () => { tone(1568, .5, 'sine', .05); tone(2093, .7, 'sine', .035, .06); },
+  rise: () => [392, 494, 587, 784].forEach((q, i) => tone(q, .35, 'sine', .045, i * .12)),
+  flap: () => { tone(900, .03, 'triangle', .02); tone(700, .03, 'triangle', .02, .07); },
+  bubble: () => [480, 640, 560, 820].forEach((q, i) => tone(q, .07, 'sine', .035, i * .07)),
+  ping: () => { tone(1480, .9, 'sine', .05); tone(1480, .7, 'sine', .015, .35); },
+  /* sons ajoutés pour les ateliers et le centre de tri */
+  zap: () => { tone(1800, .08, 'sawtooth', .03, 0, 300); tone(2400, .06, 'square', .02, .07, 500); tone(900, .1, 'sawtooth', .025, .14, 200); },
+  alarm: () => [0, .36, .72].forEach(t => { tone(880, .17, 'square', .03, t); tone(660, .17, 'square', .03, t + .18); }),
+  clank: () => { tone(320, .09, 'square', .045); tone(1900, .14, 'triangle', .03, .01); tone(130, .18, 'triangle', .04, .02); },
+  whoosh: () => { tone(220, .35, 'sawtooth', .018, 0, 900); tone(660, .3, 'triangle', .015, .05, 240); },
+  powerup: () => { tone(110, .9, 'sawtooth', .035, 0, 880); tone(220, .9, 'triangle', .03, .05, 1320); },
+  powerdown: () => { tone(880, 1, 'sawtooth', .03, 0, 70); tone(660, 1.1, 'triangle', .025, .05, 50); },
+  motor: () => { tone(90, 1.2, 'sawtooth', .025, 0, 140); tone(180, 1.2, 'square', .012, .02, 280); },
+  beep: () => tone(1046, .09, 'square', .03),
+  magnet: () => { tone(140, .5, 'sine', .06, 0, 220); tone(2600, .06, 'triangle', .03, .45); },
+  pop: () => tone(520, .08, 'sine', .06, 0, 900),
+  fanfare: () => [523, 523, 659, 784, 659, 784, 1047].forEach((q, i) => tone(q, i === 6 ? .6 : .18, 'triangle', .07, [0, .14, .28, .42, .62, .76, .94][i])),
+};
+
+/* ---------- Lecteur ---------- */
+const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const escH = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let busy = null;
+CINE.playing = () => !!busy;
+CINE.play = function (sc, where, title) {
+  if (!sc || reduced()) return Promise.resolve();
+  if (busy) return busy;
+  const dur = sc.dur || 5500;
+  const svg = typeof sc.svg === 'function' ? sc.svg() : sc.svg;
+  try { speechSynthesis.cancel(); } catch (e) {}
+  const back = document.activeElement;
+  const ov = document.createElement('div');
+  ov.id = 'cinema'; ov.className = 'cine';
+  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', (where ? where + ' — ' : '') + (title || 'Cinématique'));
+  ov.innerHTML = `<div class="cn-stage" style="--dur:${dur}ms;--tt:${sc.title || dur - 1600}ms">
+      <div class="cn-art">${svg}</div><div class="cn-vig"></div>
+      <div class="cn-title">${where ? `<small>${escH(where)}</small>` : ''}<b>${escH(title || '')}</b></div>
+      <div class="cn-bar" aria-hidden="true"><i></i></div>
+      <button type="button" class="cn-skip">Passer ${ARROW}</button>
+    </div>`;
+  document.body.append(ov);
+  document.documentElement.classList.add('cine-on');
+  const timers = (sc.sfx || []).map(([t, n]) => setTimeout(() => sfx[n] && sfx[n](), t));
+  const skip = ov.querySelector('.cn-skip');
+  try { skip.focus({ preventScroll: true }); } catch (e) {}
+  busy = new Promise(res => {
+    let done = false;
+    const end = () => {
+      if (done) return; done = true; timers.forEach(clearTimeout);
+      removeEventListener('keydown', key, true);
+      ov.classList.add('out');
+      setTimeout(() => { ov.remove(); document.documentElement.classList.remove('cine-on'); busy = null; try { back && back.focus && back.focus({ preventScroll: true }); } catch (e) {} res(); }, 420);
+    };
+    const key = e => { if (['Escape', 'Enter', ' ', 'ArrowRight'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); end(); } };
+    addEventListener('keydown', key, true);
+    ov.addEventListener('click', end);
+    setTimeout(end, dur);
+  });
+  return busy;
+};
+
+/* Chrono en pause pendant la cinématique : le jeu donne une fonction qui décale son départ. */
+CINE.timed = async function (shift, sc, where, title) {
+  const t = Date.now();
+  await CINE.play(sc, where, title);
+  try { shift(Date.now() - t); } catch (e) {}
+};
+
+/* Page « cinématiques » : un menu pour regarder toutes les scènes d'un jeu, une par une ou à la suite.
+   list = [{ sc, where, title, label }], o = { kicker, title, back:'lien du jeu' } */
+CINE.film = function (list, o = {}) {
+  list = list.filter(x => x && x.sc);
+  const m = document.createElement('div');
+  m.id = 'film';
+  m.innerHTML = `<div class="fm">
+    <p class="fm-kick">${escH(o.kicker || 'Escape game')} · Les cinématiques</p>
+    <h1>${escH(o.title || document.title)}</h1>
+    <p class="fm-sub">${list.length} cinématiques, dans l'ordre du jeu. Monte le son !</p>
+    <button type="button" class="fm-all">▶ Tout regarder à la suite</button>
+    <div class="fm-grid">${list.map((x, i) => `<button type="button" class="fm-card" data-i="${i}">
+      <div class="fm-thumb cine">${typeof x.sc.svg === 'function' ? x.sc.svg() : x.sc.svg}<div class="fm-play"><span>▶</span></div></div>
+      <small>${escH(x.label || '')}${x.where ? ' · ' + escH(x.where) : ''}</small><b>${escH(x.title || '')}</b></button>`).join('')}</div>
+    <p class="fm-note">Un clic sur la cinématique passe à la suivante. Touche Échap : retour à ce menu.</p>
+    ${o.back ? `<p class="fm-links"><a href="${o.back}">Jouer au jeu →</a> · <a href="../index.html">Tous les escape games</a></p>` : ''}</div>`;
+  document.body.append(m);
+  /* vignettes figées à l'instant où la scène est complète (juste avant le titre) */
+  requestAnimationFrame(() => m.querySelectorAll('.fm-thumb').forEach((th, i) => {
+    const sc = list[i].sc, t = sc.title || (sc.dur || 5500) - 1600;
+    th.getAnimations({ subtree: true }).forEach(a => { try { a.pause(); a.currentTime = t; } catch (e) {} });
+  }));
+  let stop = false, on = false;
+  async function run(from, all) {
+    if (on) return; on = true; stop = false; m.style.visibility = 'hidden';
+    for (let i = from; i < list.length && !stop; i++) {
+      await CINE.play(list[i].sc, list[i].where, list[i].title);
+      if (!all) break;
+      await new Promise(r => setTimeout(r, 300));
+    }
+    m.style.visibility = ''; on = false;
+  }
+  m.querySelector('.fm-all').onclick = () => run(0, true);
+  m.querySelectorAll('.fm-card').forEach(b => b.onclick = () => run(+b.dataset.i, false));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && on) stop = true; }, true);
+};
+
+/* ---------- Habillage « version soignée » des jeux du moteur classique (engine.js) ----------
+   CINE.skin('cls', couleurs) renvoie le CSS du nouveau design, limité à body.cls :
+   décor plein écran (#decor), barre du haut, batteries, guide sur son socle, cartes, plan, diplôme.
+   Couleurs : bg (fond), top:[haut, bas], deep (très foncé), line (bordures), acc (accent vif), txt (texte clair),
+   glow (halo rgba), icon (data:image/svg+xml… blanc), head:[centre, bord] (en-têtes des cartes),
+   board:[haut, bas] (fond du plan), road (chemin), done (chemin parcouru), light (panneaux clairs), edge (bord clair). */
+CINE.skin = (k, c) => {
+  const b = 'body.' + k;
+  return `
+${b}{background:${c.bg};--hl:${c.hl || '#ffd400'}}
+#decor{position:fixed;inset:0;z-index:-1;pointer-events:none}
+#decor svg{width:100%;height:100%;display:block}
+#decor::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 35%,${c.vig || 'rgba(0,0,0,.1)'},rgba(0,0,0,.5))}
+${b} .top{background:linear-gradient(180deg,${c.top[0]},${c.top[1]});box-shadow:0 8px 24px rgba(0,0,0,.35),inset 0 -1px 0 rgba(255,255,255,.08)}
+${b} .top h1::before{content:"";width:34px;height:34px;flex:none;border-radius:10px;background:${c.acc} url("${c.icon}") center/26px no-repeat;box-shadow:0 3px 0 ${c.deep}}
+${b} .bat{background:${c.deep};box-shadow:inset 0 0 0 2px ${c.line},inset 0 3px 8px rgba(0,0,0,.6);padding:6px 8px;border-radius:14px}
+${b} .cell{border:2px solid ${c.line};background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 3px,transparent 3px 6px),${c.deep};color:${c.txt};font-size:21px}
+${b} .cell.on{background:linear-gradient(#fff3a3,#ffd400 60%,#f5b800);border-color:#fff;color:#141a33;box-shadow:0 3px 0 #b88a00,0 0 18px rgba(255,212,0,.75)}
+${b} .clock{background:${c.deep};color:${c.txt};box-shadow:inset 0 0 0 2px ${c.line};text-shadow:0 0 8px ${c.glow}}
+${b} .clock.pen{background:#c92a2a;color:#fff;text-shadow:none;box-shadow:none}
+${b} .clock[hidden]{display:none}
+${b} .snd{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22)}
+${b} .snd.home{background:#ffd400;color:#141a33;border-color:#ffd400}
+${b} .gwrap{position:relative;padding-bottom:8px}
+${b} .gwrap::before{content:"";position:absolute;left:50%;bottom:30px;width:190px;height:44px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,${c.glow},transparent 70%);z-index:-1}
+${b} .gwrap::after{content:"";position:absolute;left:50%;bottom:34px;width:170px;height:16px;transform:translateX(-50%);border-radius:50%;background:${c.deep};box-shadow:0 0 0 3px ${c.acc},0 6px 0 rgba(0,0,0,.35);z-index:-1}
+${b} .gname{display:inline-block;margin-top:4px;background:${c.deep};color:${c.txt};border:2px solid ${c.acc};border-radius:99px;padding:2px 16px;font-size:16px;letter-spacing:.04em}
+${b} .bubble{border-color:${c.deep};border-radius:20px;box-shadow:0 6px 0 rgba(0,0,0,.28),0 14px 28px rgba(0,0,0,.3)}
+${b} .bubble::after{border-top-color:${c.deep}}
+${b} .scene{box-shadow:0 8px 0 rgba(0,0,0,.25),0 22px 44px rgba(0,0,0,.35)}
+${b} .scene.dev{border:4px solid ${c.deep};animation:${k}In .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes ${k}In{from{opacity:0;transform:translateX(26px) scale(.985)}}
+${b} .devh,${b} .hubh,${b} .homeh{background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 14px,transparent 14px 28px),radial-gradient(circle at 12% 0,${c.head[0]},${c.head[1]} 72%)}
+${b} .devi{background:radial-gradient(circle at 50% 30%,#fff,${c.light});box-shadow:inset 0 0 0 3px ${c.acc},0 0 0 4px ${c.glow}}
+${b} .devt h2,${b} .hubh h2{text-shadow:0 2px 0 rgba(0,0,0,.25)}
+${b} .mission{box-shadow:0 6px 0 ${c.deep},inset 0 1px 0 rgba(255,255,255,.18);position:relative;overflow:hidden}
+${b} .mission::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);animation:${k}Shine 1.1s .4s ease-out both;pointer-events:none}
+@keyframes ${k}Shine{to{left:120%}}
+${b} .btn.go{background:linear-gradient(#1fc06f,#14a05a);box-shadow:0 5px 0 #0b6b3b,0 10px 18px rgba(20,160,90,.3)}
+${b} .btn:not(:disabled):hover{transform:translateY(-2px)}
+${b} .btn:not(:disabled):active{transform:translateY(3px)}
+${b} .board{background:linear-gradient(180deg,${c.board[0]},${c.board[1]});overflow:visible}
+${b} .road .rb{stroke:${c.road};stroke-width:40;filter:drop-shadow(0 6px 0 rgba(0,0,0,.18))}
+${b} .road .rd{stroke:${c.dash || 'rgba(255,255,255,.55)'};stroke-width:6;stroke-dasharray:18 14;stroke-linecap:butt;animation:${k}Road 1.4s linear infinite}
+@keyframes ${k}Road{to{stroke-dashoffset:-32}}
+${b} .road .rp{stroke:${c.done};stroke-width:10;opacity:.9;filter:drop-shadow(0 0 6px ${c.done})}
+${b} .nd{width:clamp(96px,10vw,150px)}
+${b} .nd .md{border-color:#adb5bd;box-shadow:0 0 0 4px #fff,0 8px 0 rgba(0,0,0,.18),0 14px 24px rgba(0,0,0,.15)}
+${b} .nd.ok .md{border-color:#40c057;box-shadow:0 0 0 4px #fff,0 0 0 9px rgba(64,192,87,.35),0 8px 0 rgba(0,0,0,.18)}
+${b} .nd.av .md{border-color:#ffd400}
+${b} .nd .nl{font-size:clamp(12px,1.25vw,15px);line-height:1.12;padding:5px 10px;box-shadow:0 3px 0 rgba(0,0,0,.12);border:2px solid ${c.edge};text-wrap:balance}
+${b} .nd .nb{background:${c.acc2 || c.line}}
+${b} .nd .flag{z-index:3}
+${b} .gbar i{background:repeating-linear-gradient(45deg,#8ce99a 0 8px,#40c057 8px 16px);box-shadow:0 0 12px #40c057}
+${b} .homeart{transform:rotate(-3deg);box-shadow:0 10px 0 rgba(0,0,0,.25),0 0 0 6px rgba(255,255,255,.12)}
+${b} .homeh h2{text-shadow:0 3px 0 rgba(0,0,0,.25),0 0 30px ${c.glow}}
+${b} .startbox{background:linear-gradient(light-dark(#fff,#1d2340),light-dark(${c.light},#161b33));border-color:${c.edge}}
+${b} .startbox .btn.go{min-height:62px;font-size:23px;padding:10px 44px}
+${b} .ws{border-color:${c.acc}}
+${b} .dip{box-shadow:inset 0 0 0 8px #fff,inset 0 0 0 11px ${c.acc}}
+@media(max-width:860px){${b} .gwrap::before,${b} .gwrap::after{display:none}}
+@media (prefers-reduced-motion:reduce){${b} .road .rd,${b} .mission::after{animation:none}}
+`;
+};
+})();
+
+</script>
 <script>
 /* Escape game FMTT : « Le plan de l'inventeuse » (dessin technique).
    Types de traits, vues (méthode européenne), échelle, cotation, cartouche.
@@ -675,6 +1070,231 @@ window.GAME={
       {k:'f',t:'Les cotes',d:'Elles donnent les vraies mesures, en millimètres. Une cote manquante peut se calculer avec les autres.'}],
     foot:'En FMTT, tu dessineras toi-même les plans de tes objets avant de les fabriquer !'}
 };
+/* =====================================================================
+   VERSION SOIGNÉE : cinématiques, décor et nouveau style.
+   Lecteur : cine/cine.js (window.CINE). Scène 960 × 540, contenu important entre y = 80 et y = 460.
+   Règle : une animation CSS remplace l'attribut transform du même élément,
+   donc toujours <g transform="…"><g class="pop">…</g></g>.
+   ===================================================================== */
+const CN=window.CINE;
+if(CN){
+const G=window.GAME,{r1,SVG0,nest,glow,blur,tag}=CN.h;
+const MOUTHS={happy:'M-16 -2 Q0 14 16 -2',wow:'M-7 2 a7 6 0 1 0 14 0 a7 6 0 1 0 -14 0',sad:'M-14 6 Q0 -4 14 6',ok:'M-12 2 H12'};
+const GR=(m='happy')=>GRAPHITO.replace(/<path id="gm"([^>]*?) d="[^"]*"/,(a,b)=>`<path${b} d="${MOUTHS[m]}"`);
+/* groupe placé en x, y, avec une animation (classe + variables) */
+const W=(x,y,cls,st,inner)=>`<g transform="translate(${x} ${y})"><g class="${cls}" style="${st}">${inner}</g></g>`;
+const TXT=(x,y,s,size,fill,extra='')=>`<text x="${x}" y="${y}" font-family="Nunito,sans-serif" font-weight="900" font-size="${size}" fill="${fill}" ${/text-anchor/.test(extra)?'':'text-anchor="middle"'} ${extra}>${s}</text>`;
+const HAND=(x,y,s,size,fill)=>`<text x="${x}" y="${y}" font-family="'Baloo 2',cursive" font-weight="700" font-size="${size}" fill="${fill}">${s}</text>`;
+const confetti=(n,d0)=>{const cols=['#ffd400','#12b886','#e64980','#4dabf7','#ff922b'];let s='';
+ for(let i=0;i<n;i++){const x=r1(20+((i*97)%920)),y=r1(-20-((i*53)%120));s+=`<rect x="${x}" y="${y}" width="10" height="16" rx="2" fill="${cols[i%5]}" class="conf" style="--d:${r1(d0+(i%10)*.12)}s;--dd:${r1(2.2+(i%4)*.4)}s;--cr:${(i%2?1:-1)*(360+i*23)}deg"/>`}return s};
+
+/* plans punaisés au mur (papier bleu, dessins blancs) */
+const SHEET=k=>{const s='stroke="#e7f5ff" fill="none" stroke-width="2.2"';
+ return `<rect x="-62" y="-46" width="124" height="92" fill="#1c6ea4" stroke="#d0ebff" stroke-width="2"/><path d="M-62 -24 H62 M-62 -2 H62 M-62 20 H62 M-40 -46 V46 M-18 -46 V46 M4 -46 V46 M26 -46 V46 M48 -46 V46" stroke="#3d8bc4" stroke-width="1"/>`+[
+ `<rect x="-38" y="-24" width="76" height="44" ${s}/><circle cy="-2" r="11" ${s}/><path d="M0 -32 V28 M-46 -2 H46" stroke="#e7f5ff" stroke-width="1.2" stroke-dasharray="8 3 2 3"/>`,
+ `<circle r="26" fill="none" stroke="#e7f5ff" stroke-width="7" stroke-dasharray="5 4"/><circle r="17" ${s}/><circle r="5" ${s}/>`,
+ `<path d="M-40 -30 H40 V30 H-40Z M-40 0 H0 V30 M10 -30 V-6" ${s}/><path d="M0 0 A18 18 0 0 1 18 18" stroke="#e7f5ff" stroke-width="1.4" fill="none"/>`,
+ `<path d="M-30 14 Q-10 -26 26 -20 L38 -8 L26 4 Q-6 6 -30 14Z M0 -12 L-14 -34 M8 -4 L-6 26" ${s}/><circle cx="20" cy="-8" r="4" ${s}/>`][k]
+ +`<circle cy="-40" r="5" fill="#e03131" stroke="#7a1710" stroke-width="1.5"/>`};
+const PIN=(x,y,r,k,s=1)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${SHEET(k)}</g>`;
+/* l'atelier de Mamie Ada : mur quadrillé, plans punaisés, lampes, parquet */
+const STUDIO=(p,o={})=>`<defs>
+ <linearGradient id="${p}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#08233a"/><stop offset="1" stop-color="#134a6e"/></linearGradient>
+ <linearGradient id="${p}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6a3a"/><stop offset="1" stop-color="#5a3414"/></linearGradient>
+ <linearGradient id="${p}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3bf" stop-opacity=".26"/><stop offset="1" stop-color="#fff3bf" stop-opacity="0"/></linearGradient>
+ ${glow(p+'g',6)}${blur(p+'b',10)}</defs>
+ <rect width="960" height="540" fill="url(#${p}w)"/>
+ <g stroke="#2a6f9c" stroke-width="1" opacity=".3">${Array.from({length:25},(_,i)=>`<path d="M${i*40} 40 V404"/>`).join('')}${Array.from({length:10},(_,i)=>`<path d="M0 ${44+i*40} H960"/>`).join('')}</g>
+ ${o.pins===false?'':PIN(84,150,-6,0,.95)+PIN(876,140,5,1,.95)+PIN(70,300,4,2,.8)+PIN(890,296,-5,3,.8)}
+ ${[240,720].map(x=>`<path d="M${x} 40 V96" stroke="#041523" stroke-width="4"/><path d="M${x-30} 118 L${x-14} 96 H${x+14} L${x+30} 118Z" fill="#2b3036"/><ellipse cx="${x}" cy="118" rx="30" ry="6" fill="#fff6c8"/><path d="M${x-30} 118 L${x-190} 404 H${x+190} L${x+30} 118Z" fill="url(#${p}c)"/>`).join('')}
+ <rect y="404" width="960" height="136" fill="url(#${p}f)"/><path d="M0 404 H960" stroke="#3b1f08" stroke-width="5"/>
+ <g stroke="#5a3414" stroke-width="2" opacity=".6"><path d="M0 440 H960 M0 480 H960 M0 520 H960"/>${[120,330,560,790].map(x=>`<path d="M${x} 404 V440 M${x+100} 440 V480 M${x-60} 480 V520"/>`).join('')}</g>`;
+
+/* le coffre de Mamie Ada (origine : milieu du bas) */
+const LID=`<path d="M-124 -96 V-118 Q0 -172 124 -118 V-96 Z" fill="#a9733c" stroke="#3b1f08" stroke-width="5" stroke-linejoin="round"/><path d="M-84 -96 V-132 M84 -96 V-132" stroke="#d4a72c" stroke-width="16"/><path d="M-104 -114 Q0 -158 104 -114" fill="none" stroke="#c08552" stroke-width="4" opacity=".8"/>`;
+const CHEST=lid=>`<ellipse cx="0" cy="4" rx="140" ry="12" fill="#000" opacity=".25"/>
+ <rect x="-120" y="-96" width="240" height="96" rx="6" fill="#8a5a2b" stroke="#3b1f08" stroke-width="5"/>
+ <path d="M-116 -64 H116 M-116 -32 H116" stroke="#6b4220" stroke-width="3"/>
+ <rect x="-92" y="-96" width="16" height="96" fill="#d4a72c" stroke="#3b1f08" stroke-width="3"/><rect x="76" y="-96" width="16" height="96" fill="#d4a72c" stroke="#3b1f08" stroke-width="3"/>
+ ${lid===undefined?LID:lid}`;
+/* cadenas à 5 lettres, posé sur le devant du coffre */
+const LOCK5=(L,d0=0)=>`<rect x="-80" y="-74" width="160" height="46" rx="10" fill="#343a40" stroke="#141a33" stroke-width="3"/>`
+ +L.map((c,i)=>W(-56+i*28,-51,'pop',`--d:${r1(d0+i*.14)}s`,`<rect x="-11" y="-16" width="22" height="32" rx="4" fill="#fff3bf" stroke="#141a33" stroke-width="2"/>${TXT(0,8,c,20,'#141a33')}`)).join('');
+const TILE=c=>`<rect x="-28" y="-30" width="56" height="64" rx="10" fill="#b88a00"/><rect x="-28" y="-34" width="56" height="64" rx="10" fill="#fff3bf" stroke="#e67700" stroke-width="3"/>${TXT(0,12,c,36,'#7a4b00')}`;
+/* une flèche qui pointe vers l'origine, dans la direction ang */
+const ARW=(x,y,ang,c,d)=>`<g transform="translate(${x} ${y}) rotate(${ang})"><g class="pop" style="--d:${d}s"><path d="M-56 0 H-14" stroke="${c}" stroke-width="8" stroke-linecap="round"/><path d="M-18 -13 L4 0 L-18 13Z" fill="${c}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/></g></g>`;
+/* Léo, l'apprenti (pieds en 0,0) */
+const LEO=`<ellipse cy="3" rx="44" ry="7" fill="#000" opacity=".25"/>
+ <rect x="-19" y="-66" width="15" height="66" rx="6" fill="#364fc7"/><rect x="4" y="-66" width="15" height="66" rx="6" fill="#364fc7"/>
+ <ellipse cx="-13" cy="-2" rx="15" ry="7" fill="#212529"/><ellipse cx="13" cy="-2" rx="15" ry="7" fill="#212529"/>
+ <path d="M-30 -60 Q-30 -132 0 -132 Q30 -132 30 -60 Z" fill="#f08c00" stroke="#a85d00" stroke-width="3"/>
+ <path d="M-27 -118 Q-52 -96 -40 -72" stroke="#f08c00" stroke-width="15" fill="none" stroke-linecap="round"/><circle cx="-40" cy="-70" r="9" fill="#f1c27d"/>
+ <path d="M27 -118 Q50 -110 46 -150" stroke="#f08c00" stroke-width="15" fill="none" stroke-linecap="round"/><circle cx="46" cy="-154" r="9" fill="#f1c27d"/>
+ <circle cy="-162" r="30" fill="#f1c27d" stroke="#c98d4a" stroke-width="2"/>
+ <path d="M-31 -168 Q-30 -200 0 -199 Q30 -200 31 -168 Q16 -180 -2 -176 Q-20 -180 -31 -168Z" fill="#7c4a1e"/>
+ <circle cx="-11" cy="-160" r="4" fill="#212529"/><circle cx="11" cy="-160" r="4" fill="#212529"/>
+ <path d="M-9 -144 Q0 -150 9 -144" stroke="#212529" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <path d="M38 -186 q5 9 0 13 q-5 -4 0 -13z" fill="#74c0fc"/>`;
+/* la fusée de Mamie Ada (centre en 0,0) */
+const ROCKET=`<g class="blink" style="--dd:.25s"><path d="M-20 70 Q0 128 20 70Z" fill="#ff922b"/><path d="M-10 70 Q0 104 10 70Z" fill="#ffd43b"/></g>
+ <path d="M-30 40 L-58 78 L-26 70Z M30 40 L58 78 L26 70Z" fill="#e03131" stroke="#7a1710" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M0 -86 Q36 -52 32 30 L26 72 H-26 L-32 30 Q-36 -52 0 -86Z" fill="#f1f3f5" stroke="#343a40" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M0 -86 Q22 -66 27 -42 H-27 Q-22 -66 0 -86Z" fill="#e03131" stroke="#343a40" stroke-width="4" stroke-linejoin="round"/>
+ <circle cy="-6" r="16" fill="#74c0fc" stroke="#1c6ea4" stroke-width="5"/><path d="M-7 -12 a9 9 0 0 1 9 -5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+ <path d="M-12 40 V70 M12 40 V70" stroke="#ced4da" stroke-width="3"/>`;
+const SPARK=(x,y,d,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="flash" style="--d:${d}s"><path d="M0 -22 L5 -5 L22 0 L5 5 L0 22 L-5 5 L-22 0 L-5 -5Z" fill="#ffe066"/></g></g>`;
+
+/* 0. Introduction — Mamie Ada est partie, le coffre est fermé */
+const SC_INTRO=(()=>{const p='pi';
+ return {dur:7400,title:5800,sfx:[[300,'whoosh'],[1700,'clank'],[2450,'tick'],[2590,'tick'],[2730,'tick'],[2870,'tick'],[3010,'tick'],[3300,'chime'],[3700,'whoosh'],[4400,'pop']],svg:`${SVG0}${STUDIO(p)}
+ ${W(236,214,'mv','--d:.2s;--dd:1s;--fy:-330px;--fr:-40deg',`<g transform="rotate(-6)"><rect x="-128" y="-82" width="256" height="164" rx="6" fill="#fff9e6" stroke="#c9a227" stroke-width="3"/>
+   <rect x="72" y="4" width="44" height="56" fill="#e7f5ff" stroke="#1c6ea4" stroke-width="2"/><path d="M80 46 l8 -14 l8 8 l11 -18" stroke="#1c6ea4" stroke-width="2.4" fill="none"/>
+   ${HAND(-108,-42,'Partie en voyage !',23,'#0b3954')}${HAND(-108,-10,'Mon invention est',19,'#0b3954')}${HAND(-108,16,'dans le coffre…',19,'#0b3954')}${HAND(-108,58,'Mamie Ada',22,'#e03131')}</g>`)}
+ <g transform="translate(570 404) scale(1.1)"><g class="fall" style="--d:1.2s;--dd:.7s">${CHEST()}${LOCK5(['?','?','?','?','?'],2.3)}</g></g>
+ ${SPARK(500,300,3.2)}${SPARK(650,330,3.35,.7)}
+ <g class="mv" style="--d:3.5s;--dd:.9s;--fx:320px">${nest(GR('wow'),770,228,140,'')}</g>
+ ${tag(480,100,'Le coffre ne s’ouvre qu’avec un mot secret !',4.3,'#ffd400','#141a33',24)}
+ </svg>`};
+})();
+
+/* 1. Les traits — chaque trait a un sens */
+const SC_TRAITS=(()=>{const p='p1',C={v:'#0b3954',c:'#1971c2',a:'#e03131',t:'#2f9e44'};
+ const row=(y,d,st,c,w,word)=>W(836,y,'pop',`--d:${d}s`,`<path d="M-72 0 H-14" stroke="${c}" stroke-width="${w}" stroke-dasharray="${st}"/>${TXT(-4,8,word,21,'#0b3954','text-anchor="start"')}`);
+ return {dur:6800,title:5200,sfx:[[400,'whoosh'],[700,'click'],[1700,'click'],[2500,'click'],[3300,'click'],[4300,'chime']],svg:`${SVG0}${STUDIO(p,{pins:false})}
+ <rect x="236" y="100" width="488" height="300" rx="10" fill="#c8945a" stroke="#4a2a0e" stroke-width="5"/>
+ <rect x="252" y="116" width="456" height="268" fill="#fff"/><g stroke="#e7f5ff" stroke-width="1">${Array.from({length:22},(_,i)=>`<path d="M${252+i*21} 116 V384"/>`).join('')}${Array.from({length:12},(_,i)=>`<path d="M252 ${116+i*24} H708"/>`).join('')}</g>
+ <path d="M330 170 H630 V320 H330 Z" fill="#e7f5ff" stroke="${C.v}" stroke-width="5" stroke-linejoin="round" pathLength="1" class="draw" style="--d:.6s;--dd:1s"/>
+ <g class="fadein" style="--d:1.6s"><path d="M450 170 V320 M510 170 V320" stroke="${C.c}" stroke-width="2.6" stroke-dasharray="11 7"/></g>
+ <g class="fadein" style="--d:2.4s"><path d="M480 148 V342" stroke="${C.a}" stroke-width="2" stroke-dasharray="22 5 3 5"/></g>
+ <g class="fadein" style="--d:3.2s"><path d="M330 326 V368 M630 326 V368 M346 358 H614" stroke="${C.t}" stroke-width="1.8"/><path d="M332 358 l16 -6 v12Z M628 358 l-16 -6 v12Z" fill="${C.t}"/>${TXT(480,350,'120',20,C.t)}</g>
+ <rect x="748" y="128" width="178" height="246" rx="14" fill="#fff" stroke="#0b3954" stroke-width="3"/>${TXT(837,158,'LÉGENDE',16,'#0b6e99','letter-spacing="2"')}
+ ${row(196,.8,'none',C.v,6,'visible')}${row(248,1.8,'11 7',C.c,3,'caché')}${row(300,2.6,'22 5 3 5',C.a,2.4,'axe')}${row(352,3.4,'none',C.t,2,'cote')}
+ <g class="mv" style="--d:.2s;--dd:.8s;--fx:-260px">${nest(GR('happy'),52,232,140,'')}</g>
+ ${tag(480,100,'Chaque trait a un sens !',4.3,'#ffd400','#141a33',26)}
+ </svg>`};
+})();
+
+/* 2. Les vues — où placer la vue de dessus et la vue de gauche ? */
+const SC_VUES=(()=>{const p='p2',I=iso(30),OX=215,OY=390;
+ const frame=(x,y,c,d,inner,label,lx,ly,anc)=>W(x,y,'pop',`--d:${d}s`,`<rect x="-68" y="-68" width="136" height="136" rx="10" fill="#fff" stroke="${c}" stroke-width="4" ${inner?'':'stroke-dasharray="12 8"'}/>${inner||TXT(0,22,'?',64,c)}`)+TXT(lx,ly,label,18,c,`text-anchor="${anc}" letter-spacing="1"`);
+ return {dur:7000,title:5400,sfx:[[400,'whoosh'],[900,'pop'],[1300,'whoosh'],[1900,'pop'],[2500,'pop'],[3100,'pop'],[4300,'chime']],svg:`${SVG0}${STUDIO(p,{pins:false})}
+ <ellipse cx="${OX}" cy="${OY+6}" rx="120" ry="16" fill="#041523" opacity=".55"/>
+ ${W(OX,OY,'pop','--d:.3s',I.svg)}
+ ${ARW(292,360,210,'#e03131',.8)}${ARW(OX,186,90,'#2f9e44',1.4)}${ARW(138,360,-30,'#1971c2',2)}
+ <g transform="translate(628 196)"><g class="mv" style="--d:1.1s;--dd:.9s;--fx:-400px;--fy:120px;--fs:.3">${frame(0,0,'#e03131',0,nest(viewSVG(VIEW.face(),44),-60,-60,120,''),'',0,0,'start')}</g></g>
+ ${TXT(546,203,'FACE',18,'#e03131','text-anchor="end" letter-spacing="1"')}
+ ${frame(628,346,'#2f9e44',1.9,'','DESSUS',546,353,'end')}
+ ${frame(780,196,'#1971c2',2.5,'','GAUCHE',780,290,'middle')}
+ <g class="mv" style="--d:3.1s;--dd:.8s;--fx:160px">${nest(GR('wow'),852,300,104,'')}</g>
+ ${tag(480,100,'Où placer la vue de dessus et la vue de gauche ?',3.9,'#ffd400','#141a33',22)}
+ </svg>`};
+})();
+
+/* 3. L'échelle — 1 cm sur le plan = 50 cm en vrai */
+const SC_ECHELLE=(()=>{const p='p3';
+ let ticks='';for(let i=0;i<=40;i++)ticks+=`M${i*5} 0 V${i%10===0?12:i%5===0?8:5}`;
+ const BENCH=`<rect x="-140" y="-118" width="280" height="22" rx="4" fill="#c8945a" stroke="#4a2a0e" stroke-width="4"/><rect x="-126" y="-96" width="20" height="96" fill="#a9743a" stroke="#4a2a0e" stroke-width="4"/><rect x="106" y="-96" width="20" height="96" fill="#a9743a" stroke="#4a2a0e" stroke-width="4"/><rect x="-106" y="-44" width="212" height="14" fill="#a9743a" stroke="#4a2a0e" stroke-width="3"/>
+  <g transform="translate(-70 -132) rotate(-8)"><rect x="-6" y="-24" width="12" height="30" rx="3" fill="#495057"/><rect x="-22" y="-32" width="44" height="12" rx="3" fill="#868e96"/></g><g transform="translate(60 -126)"><rect x="-28" y="-8" width="56" height="10" rx="3" fill="#e03131"/><rect x="-6" y="-16" width="40" height="8" fill="#adb5bd"/></g>`;
+ return {dur:7000,title:5400,sfx:[[400,'whoosh'],[1300,'whoosh'],[2100,'tick'],[2700,'pop'],[3300,'rise'],[4300,'chime']],svg:`${SVG0}${STUDIO(p,{pins:false})}
+ <g class="pop" style="--d:.3s"><rect x="104" y="124" width="452" height="276" fill="#fff" stroke="#0b3954" stroke-width="3"/>
+ <g stroke="#d0ebff" stroke-width="1">${Array.from({length:22},(_,i)=>`<path d="M${104+i*20.5} 124 V400"/>`).join('')}${Array.from({length:13},(_,i)=>`<path d="M104 ${124+i*21.2} H556"/>`).join('')}</g>
+ <rect x="134" y="148" width="390" height="190" fill="none" stroke="#0b3954" stroke-width="8"/><rect x="440" y="333" width="56" height="10" fill="#fff"/><path d="M440 338 V284 M496 338 A56 56 0 0 0 440 282" fill="none" stroke="#0b3954" stroke-width="2"/>
+ <rect x="160" y="152" width="170" height="44" fill="#ffe8cc" stroke="#0b3954" stroke-width="3"/>${TXT(245,181,'Établi',17,'#0b3954')}
+ <g transform="translate(400 250)"><circle r="26" fill="#fff5f5" stroke="#0b3954" stroke-width="3"/><path d="M0 -16 L9 7 L0 3 L-9 7Z" fill="#e03131"/></g>
+ <rect x="366" y="352" width="182" height="40" fill="#fff" stroke="#0b3954" stroke-width="2.5"/>${TXT(457,379,'ÉCHELLE 1:50',19,'#e03131')}</g>
+ ${W(160,200,'mv','--d:1.2s;--dd:.9s;--fx:420px;--fy:120px;--fr:20deg',`<rect x="-6" y="0" width="212" height="28" rx="3" fill="#ffe066" stroke="#e67700" stroke-width="2.5"/><path d="${ticks}" transform="translate(0 0)" stroke="#7a4b00" stroke-width="1.4"/>`)}
+ ${W(245,246,'pop','--d:2.1s',`<rect x="-46" y="-18" width="92" height="36" rx="18" fill="#0b3954"/>${TXT(0,8,'? cm',20,'#ffe066')}`)}
+ <g class="fadein" style="--d:2.6s"><path d="M572 262 H648" stroke="#ffd400" stroke-width="10" stroke-linecap="round"/><path d="M644 246 L672 262 L644 278Z" fill="#ffd400"/></g>
+ ${W(616,226,'pop','--d:2.7s',`<rect x="-46" y="-22" width="92" height="44" rx="22" fill="#ffd400" stroke="#141a33" stroke-width="3"/>${TXT(0,9,'× 50',24,'#141a33')}`)}
+ ${W(808,404,'grow','--d:3.2s;--dd:.7s',BENCH)}
+ ${W(808,232,'pop','--d:3.8s',`<rect x="-52" y="-20" width="104" height="40" rx="20" fill="#fff" stroke="#0b3954" stroke-width="3"/>${TXT(0,8,'en vrai',20,'#0b3954')}`)}
+ ${tag(480,100,'1 cm sur le plan = 50 cm en vrai !',4.3,'#ffd400','#141a33',24)}
+ </svg>`};
+})();
+
+/* 4. Les cotes — les cotes ont été effacées */
+const SC_COTES=(()=>{const p='p4',ink='#0b3954';
+ const box=(x,y,w,h,d)=>W(x,y,'pop',`--d:${d}s`,`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="5" fill="#fff3bf" stroke="#e67700" stroke-width="2.5" stroke-dasharray="6 4"/>${TXT(0,8,'?',22,'#e67700')}`);
+ const chip=(x,y,c,d)=>W(x,y,'pop',`--d:${d}s`,`<g class="bob" style="--d:${d}s;--dd:${r1(1.4+(x%3)*.2)}s"><rect x="-38" y="-26" width="76" height="52" rx="12" fill="#e7f5ff" stroke="#1c6ea4" stroke-width="3"/>${TXT(0,11,c,30,'#0b3954')}</g>`);
+ return {dur:6800,title:5200,sfx:[[400,'whoosh'],[1100,'pop'],[1300,'pop'],[1500,'pop'],[1700,'pop'],[2500,'bubble'],[3100,'ping'],[3300,'ping'],[3500,'ping'],[3700,'ping'],[4300,'chime']],svg:`${SVG0}${STUDIO(p,{pins:false})}
+ <g class="pop" style="--d:.2s"><rect x="110" y="120" width="540" height="280" fill="#fff" stroke="#0b3954" stroke-width="3"/>
+ <g stroke="#e7f5ff" stroke-width="1">${Array.from({length:26},(_,i)=>`<path d="M${110+i*21.6} 120 V400"/>`).join('')}${Array.from({length:13},(_,i)=>`<path d="M110 ${120+i*23.3} H650"/>`).join('')}</g></g>
+ <path d="M240 330 V200 H400 V284 H560 V330 Z" fill="#e7f5ff" stroke="${ink}" stroke-width="5" stroke-linejoin="round" pathLength="1" class="draw" style="--d:.5s;--dd:.9s"/>
+ <g class="fadein" style="--d:1s" stroke="${ink}" stroke-width="1.6"><path d="M240 336 V378 M560 336 V378 M252 370 H548 M234 200 H190 M234 330 H190 M198 212 V318 M240 194 V152 M400 194 V152 M252 160 H388 M566 284 H612 M566 330 H612 M604 296 V318"/></g>
+ <g fill="${ink}"><path d="M242 370 l14 -5 v10Z M558 370 l-14 -5 v10Z M198 202 l-5 14 h10Z M198 328 l-5 -14 h10Z M242 160 l14 -5 v10Z M398 160 l-14 -5 v10Z M604 286 l-5 12 h10Z M604 328 l-5 -12 h10Z" class="fadein" style="--d:1s"/></g>
+ ${box(400,356,58,30,1.1)}${box(178,265,30,58,1.3)}${box(320,146,58,30,1.5)}${box(626,307,30,46,1.7)}
+ ${W(470,236,'pop','--d:2.4s',`<path d="M-44 -8 Q-50 -40 -14 -42 Q4 -62 26 -40 Q56 -40 50 -10 Q66 8 44 26 Q40 50 10 44 Q-14 62 -32 40 Q-62 34 -50 12 Q-64 0 -44 -8Z" fill="#1d2a4d"/><circle cx="62" cy="-34" r="7" fill="#1d2a4d"/><circle cx="-60" cy="40" r="9" fill="#1d2a4d"/><circle cx="70" cy="30" r="5" fill="#1d2a4d"/><path d="M-12 44 q-2 18 4 30" stroke="#1d2a4d" stroke-width="8" stroke-linecap="round"/>`)}
+ ${chip(730,180,'80',3)}${chip(860,206,'40',3.2)}${chip(748,290,'30',3.4)}${chip(876,320,'15',3.6)}
+ ${tag(480,100,'Les cotes ont été effacées !',4.3,'#ffd400','#141a33',26)}
+ </svg>`};
+})();
+
+/* 5. Le plan de l'apprenti — Léo a fait 4 erreurs */
+const SC_ERREURS=(()=>{const p='p5';
+ const LOUPE=`<circle r="46" fill="#e7f5ff" fill-opacity=".35" stroke="#343a40" stroke-width="10"/><path d="M-20 -24 a30 30 0 0 1 26 -8" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M34 34 L72 72" stroke="#343a40" stroke-width="16" stroke-linecap="round"/><path d="M34 34 L72 72" stroke="#868e96" stroke-width="6" stroke-linecap="round"/>`;
+ return {dur:7000,title:5400,sfx:[[300,'whoosh'],[900,'pop'],[1700,'whoosh'],[2600,'ping'],[3400,'ping'],[4400,'chime']],svg:`${SVG0}${STUDIO(p,{pins:false})}
+ <g class="pop" style="--d:.2s"><rect x="290" y="114" width="430" height="290" fill="#fff" stroke="#0b3954" stroke-width="3"/>${nest(ERR_SVG,300,122,410,'')}</g>
+ <g class="mv" style="--d:.5s;--dd:.8s;--fx:-260px">${W(150,404,'','',LEO)}</g>
+ ${W(186,196,'pop','--d:1s',`<rect x="-66" y="-24" width="132" height="48" rx="16" fill="#fff" stroke="#141a33" stroke-width="3"/><path d="M-6 22 L-16 40 L8 22Z" fill="#fff" stroke="#141a33" stroke-width="3" stroke-linejoin="round"/><rect x="-10" y="18" width="22" height="6" fill="#fff"/>${HAND(-50,8,'Mon plan !',22,'#141a33')}`)}
+ <g transform="translate(400 230)"><g class="go" style="--d:1.6s;--dd:2.4s;--tx:220px;--ty:90px">${LOUPE}</g></g>
+ ${W(840,170,'pop','--d:2.5s',`<rect x="-80" y="-28" width="160" height="56" rx="16" fill="#e03131" stroke="#fff" stroke-width="3"/>${TXT(0,10,'4 erreurs',26,'#fff')}`)}
+ <g class="mv" style="--d:3s;--dd:.8s;--fx:200px">${nest(GR('wow'),770,244,130,'')}</g>
+ ${tag(480,100,'Léo s’est trompé : trouve ses erreurs !',4.2,'#ffd400','#141a33',24)}
+ </svg>`};
+})();
+
+/* 6. Le final — les 5 lettres pour le cadenas du coffre */
+const SC_FINAL=(()=>{const p='p6',L=G.final.scramble.split(''),X=[340,410,480,550,620],from=[[-300,-160,-40],[-220,200,30],[0,-260,-20],[240,220,35],[320,-140,25]];
+ return {dur:6400,title:4800,sfx:[[300,'whoosh'],[600,'whoosh'],[900,'whoosh'],[1200,'whoosh'],[1500,'whoosh'],[1900,'ping'],[2600,'tick'],[3400,'chime']],svg:`${SVG0}${STUDIO(p)}
+ <g transform="translate(480 404) scale(1.05)">${CHEST()}${LOCK5(['?','?','?','?','?'],0)}</g>
+ ${L.map((c,i)=>W(X[i],196,'mv',`--d:${r1(.3+i*.3)}s;--dd:.8s;--fx:${from[i][0]}px;--fy:${from[i][1]}px;--fr:${from[i][2]}deg`,TILE(c))).join('')}
+ ${SPARK(330,150,1.9,.8)}${SPARK(640,150,2,.8)}
+ <g class="mv" style="--d:2.2s;--dd:.8s;--fx:-240px">${nest(GR('happy'),40,232,140,'')}</g>
+ ${tag(480,100,'Remets les lettres dans l’ordre !',3,'#ffd400','#141a33',26)}
+ </svg>`};
+})();
+
+/* 7. Victoire — le coffre s'ouvre : la fusée de Mamie Ada décolle */
+const SC_WIN=(()=>{const p='p7';
+ const rays=`<g opacity=".16">${Array.from({length:12},(_,i)=>`<path d="M0 0 L${r1(560*Math.cos(i*Math.PI/6-.13))} ${r1(560*Math.sin(i*Math.PI/6-.13))} L${r1(560*Math.cos(i*Math.PI/6+.13))} ${r1(560*Math.sin(i*Math.PI/6+.13))}Z" fill="#fff3bf"/>`).join('')}</g>`;
+ const lid=`<g transform="translate(-124 -96)"><g class="go" style="--d:.7s;--dd:.55s;--tr:-36deg;transform-origin:0% 100%"><g transform="translate(124 96)">${LID}</g></g></g>`;
+ return {dur:7400,title:5800,sfx:[[500,'unlock'],[800,'clank'],[1200,'powerup'],[1900,'whoosh'],[2400,'fanfare'],[3000,'pop']],svg:`${SVG0}${STUDIO(p)}
+ <g transform="translate(480 300)"><g class="fadein" style="--d:1s"><g class="spin" style="--dd:24s">${rays}</g></g></g>
+ <ellipse cx="480" cy="300" rx="150" ry="40" fill="#ffe066" opacity=".55" filter="url(#${p}b)" class="fadein" style="--d:.9s"/>
+ <g transform="translate(480 404) scale(1.05)">${CHEST(lid)}</g>
+ <g transform="translate(480 190)"><g class="mv" style="--d:1.2s;--dd:1.3s;--fy:150px;--fs:.4"><g class="bob" style="--d:2.5s;--dd:1.4s">${ROCKET}</g></g></g>
+ ${SPARK(330,200,2.4)}${SPARK(640,170,2.6)}${SPARK(380,320,2.8,.7)}${SPARK(600,300,3,.7)}
+ <g class="mv" style="--d:1.6s;--dd:.8s;--fx:-240px">${nest(GR('happy'),60,230,140,'bob')}</g>
+ ${confetti(46,2.2)}
+ ${tag(480,100,'Le coffre est ouvert !',2.4,'#ffd400','#141a33',28)}
+ </svg>`};
+})();
+
+/* décor plein écran derrière le jeu */
+const DECOR=`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs>
+ <linearGradient id="pdw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#08233a"/><stop offset="1" stop-color="#134a6e"/></linearGradient>
+ <linearGradient id="pdf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a2b"/><stop offset="1" stop-color="#4a2a0e"/></linearGradient>
+ <linearGradient id="pdc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3bf" stop-opacity=".2"/><stop offset="1" stop-color="#fff3bf" stop-opacity="0"/></linearGradient></defs>
+ <rect width="1600" height="900" fill="url(#pdw)"/>
+ <g stroke="#2a6f9c" stroke-width="1.4" opacity=".28">${Array.from({length:33},(_,i)=>`<path d="M${i*50} 60 V760"/>`).join('')}${Array.from({length:15},(_,i)=>`<path d="M0 ${60+i*50} H1600"/>`).join('')}</g>
+ ${PIN(170,260,-6,0,1.6)+PIN(470,190,4,2,1.4)+PIN(1150,200,-4,1,1.4)+PIN(1440,280,6,3,1.6)+PIN(250,520,-3,3,1.3)+PIN(1350,540,5,0,1.3)}
+ ${[400,1200].map(x=>`<path d="M${x} 60 V140" stroke="#041523" stroke-width="6"/><path d="M${x-42} 168 L${x-20} 140 H${x+20} L${x+42} 168Z" fill="#2b3036"/><ellipse cx="${x}" cy="168" rx="42" ry="8" fill="#fff6c8"/><path d="M${x-42} 168 L${x-300} 760 H${x+300} L${x+42} 168Z" fill="url(#pdc)"/>`).join('')}
+ <g opacity=".7"><path d="M120 760 L170 620 H470 L520 760Z" fill="#6b4220"/><path d="M170 620 L230 560 H430 L470 620Z" fill="#e7f5ff" opacity=".85"/><g transform="translate(1330 760) scale(1.1)">${CHEST()}</g></g>
+ <rect y="760" width="1600" height="140" fill="url(#pdf)"/><path d="M0 760 H1600" stroke="#3b1f08" stroke-width="8"/>
+ <g stroke="#3b1f08" stroke-width="3" opacity=".45"><path d="M0 806 H1600 M0 852 H1600"/>${Array.from({length:9},(_,i)=>`<path d="M${i*190+60} 760 V806 M${i*190+150} 806 V852 M${i*190+20} 852 V900"/>`).join('')}</g></svg>`;
+
+const ICON='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 24 24"><g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M-8 8 l1.5 -5.5 l10 -10 l4 4 l-10 10 z M-6.5 2.5 l4 4"/><path d="M1 9 h8"/></g></svg>`);
+G.look='x15 plan15';
+G.decor=DECOR;
+G.css=(G.css||'')+CN.skin('plan15',{bg:'#0a2a42',top:['#14507a','#0a2a42'],deep:'#061c2d',line:'#1f5f8a',acc:'#339af0',acc2:'#0b6e99',txt:'#a5d8ff',glow:'rgba(116,192,252,.5)',icon:ICON,
+  head:['#1c6ea4','#0a2a42'],board:['#eef6fc','#dcebf7'],road:'#1c6ea4',done:'#40c057',light:'#e7f5ff',edge:'#bcdcf2'})
+ +`body.plan15 .devh,body.plan15 .hubh,body.plan15 .homeh{background-image:linear-gradient(rgba(208,235,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(208,235,255,.09) 1px,transparent 1px),radial-gradient(circle at 12% 0,#1c6ea4,#0a2a42 72%);background-size:22px 22px,22px 22px,auto}`;
+Object.assign(G.portal,{plus:'Version soignée',film:'cinematiques/fmtt-dessin-technique.html'});
+Object.assign(G.intro,{scene:SC_INTRO,place:'Atelier de Mamie Ada · 9 h 00'});
+const LIEU=['Le tableau des traits','La table à dessin','Le plan de l’atelier','La pièce cotée','Le bureau de Léo'];
+[SC_TRAITS,SC_VUES,SC_ECHELLE,SC_COTES,SC_ERREURS].forEach((sc,i)=>Object.assign(G.steps[i],{scene:sc,place:`Épreuve ${i+1} · ${LIEU[i]}`}));
+Object.assign(G.final,{scene:SC_FINAL,place:'Dernière étape',winScene:SC_WIN,winPlace:'Atelier de Mamie Ada · 16 h 00',winTitle:'Le coffre est ouvert !'});
+}
 })();
 
 </script>

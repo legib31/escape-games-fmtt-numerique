@@ -412,4 +412,206 @@ window.GAME={
       {k:'f',t:'Pignon et crémaillère',d:'Ils transforment une rotation (le pignon tourne) en translation (mouvement en ligne droite).'}],
     foot:'En FMTT, tu construiras toi-même des objets qui transmettent le mouvement !'}
 };
+/* =====================================================================
+   VERSION SOIGNÉE : cinématiques, décor et nouveau style.
+   Lecteur : cine/cine.js (window.CINE). Scène 960 × 540, contenu important entre y = 80 et y = 460.
+   Règle : une animation CSS remplace l'attribut transform du même élément,
+   donc toujours <g transform="…"><g class="pop">…</g></g>.
+   Les cinématiques posent le défi de l'épreuve sans en donner la réponse.
+   ===================================================================== */
+const CN=window.CINE;
+if(CN){
+const G=window.GAME,{r1,SVG0,nest,glow,blur,tag}=CN.h;
+const MOUTHS={happy:'M-16 -2 Q0 14 16 -2',wow:'M-7 2 a7 6 0 1 0 14 0 a7 6 0 1 0 -14 0',sad:'M-14 6 Q0 -4 14 6',ok:'M-12 2 H12'};
+const LU=(m='happy')=>LULU.replace(/<path id="gm"([^>]*?) d="[^"]*"/,(a,b)=>`<path${b} d="${MOUTHS[m]}"`);
+const W=(x,y,cls,st,inner)=>`<g transform="translate(${x} ${y})"><g class="${cls}" style="${st}">${inner}</g></g>`;
+const TXT=(x,y,s,size,fill,extra='')=>`<text x="${x}" y="${y}" font-family="Nunito,sans-serif" font-weight="900" font-size="${size}" fill="${fill}" ${/text-anchor/.test(extra)?'':'text-anchor="middle"'} ${extra}>${s}</text>`;
+const confetti=(n,d0)=>{const cols=['#ffd400','#12b886','#e64980','#4dabf7','#ff922b'];let s='';
+ for(let i=0;i<n;i++){const x=r1(20+((i*97)%920)),y=r1(-20-((i*53)%120));s+=`<rect x="${x}" y="${y}" width="10" height="16" rx="2" fill="${cols[i%5]}" class="conf" style="--d:${r1(d0+(i%10)*.12)}s;--dd:${r1(2.2+(i%4)*.4)}s;--cr:${(i%2?1:-1)*(360+i*23)}deg"/>`}return s};
+const Q=(x,y,d,c='#ffd400')=>W(x,y,'pop',`--d:${d}s`,`<circle r="20" fill="${c}" stroke="#141a33" stroke-width="3"/>${TXT(0,9,'?',26,'#141a33')}`);
+/* une roue dentée posée en x, y (décalage d'une demi-dent possible), qui tourne si T est donné */
+const GEAR=(x,y,z,m,col,off=0,T=0,rev=false,st='')=>`<g transform="translate(${x} ${y})"><g ${T?`class="spin${rev?' rev':''}" style="--dd:${T}s;${st}"`:''}><g transform="rotate(${off})">${gear(z,m,col,2.5)}</g></g></g>`;
+
+/* guirlandes d'ampoules entre des mâts ; etat : 'on', 'off' ou un temps (elles s'éteignent à ce moment) */
+const LIGHTS=(y0,etat,p)=>{let wire='',bulbs='';const X=[-20,240,480,720,980];
+ for(let k=0;k<4;k++){const a=X[k],b=X[k+1],s=34;wire+=`M${a} ${y0} Q${(a+b)/2} ${y0+2*s} ${b} ${y0}`;
+  for(let i=1;i<8;i++){const t=i/8,x=r1(a+(b-a)*t),y=r1(y0+4*s*t*(1-t));bulbs+=`<circle cx="${x}" cy="${y+5}" r="6"/>`}}
+ const on=`<g fill="#ffe066" filter="url(#${p}g)">${bulbs}</g>`;
+ return `<path d="${wire}" fill="none" stroke="#141a33" stroke-width="2.5"/><g fill="#5c4a5e">${bulbs}</g>`+(etat==='off'?'':etat==='on'?on:`<g class="out" style="--o:${etat}s">${on}</g>`)};
+/* la fête foraine au crépuscule */
+const FAIR=(p,o={})=>`<defs>
+ <linearGradient id="${p}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1040"/><stop offset=".55" stop-color="#5a2466"/><stop offset="1" stop-color="#d9480f"/></linearGradient>
+ <linearGradient id="${p}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2a2a"/><stop offset="1" stop-color="#22121e"/></linearGradient>
+ ${glow(p+'g',5)}${blur(p+'b',10)}</defs>
+ <rect width="960" height="540" fill="url(#${p}s)"/>
+ <g fill="#fff" opacity=".8">${Array.from({length:28},(_,i)=>`<circle cx="${(i*137)%960}" cy="${50+((i*61)%170)}" r="${i%3?1.4:2.2}"/>`).join('')}</g>
+ <circle cx="830" cy="100" r="26" fill="#fff3bf" opacity=".9"/>
+ <g fill="#2a1633" opacity=".85"><path d="M0 404 V330 Q60 300 120 330 T240 320 T380 336 T520 318 T680 334 T820 316 T960 330 V404Z"/>
+  <path d="M600 404 V300 L660 250 L720 300 V404Z M640 250 L660 226 L680 250Z"/></g>
+ ${o.lights===undefined?LIGHTS(54,'on',p):o.lights===false?'':LIGHTS(54,o.lights,p)}
+ <rect y="404" width="960" height="136" fill="url(#${p}f)"/><path d="M0 404 H960" stroke="#141a33" stroke-width="5"/>
+ <g fill="#ffd43b" opacity=".18">${Array.from({length:12},(_,i)=>`<circle cx="${40+i*80}" cy="${470+(i%2)*30}" r="5"/>`).join('')}</g>`;
+/* grande roue (cabines qui restent droites si elle tourne) */
+const FERRIS=(R,T=0)=>{const n=8,c4=['#e03131','#ffd43b','#4dabf7','#40c057'];let cab='',sp='';
+ for(let i=0;i<n;i++){const a=i*Math.PI*2/n,x=r1(R*Math.cos(a)),y=r1(R*Math.sin(a));sp+=`M0 0 L${x} ${y}`;
+  cab+=`<g transform="translate(${x} ${y})"><g ${T?`class="spin rev" style="--dd:${T}s"`:''}><circle r="34" fill="none"/><path d="M0 0 V10" stroke="#495057" stroke-width="3"/><path d="M-16 10 H16 L12 32 H-12Z" fill="${c4[i%4]}" stroke="#141a33" stroke-width="2.5" stroke-linejoin="round"/></g></g>`}
+ const wheel=`<circle r="${R}" fill="none" stroke="#f1f3f5" stroke-width="6"/><circle r="${r1(R*.7)}" fill="none" stroke="#f1f3f5" stroke-width="2.5"/><path d="${sp}" stroke="#f1f3f5" stroke-width="3"/><circle r="12" fill="#ffd43b" stroke="#141a33" stroke-width="3"/>${cab}`;
+ return `<path d="M${r1(-R*.6)} ${R+44} L0 0 L${r1(R*.6)} ${R+44}" fill="none" stroke="#ced4da" stroke-width="10" stroke-linejoin="round"/>`+(T?`<g class="spin" style="--dd:${T}s">${wheel}</g>`:wheel)};
+/* carrousel (origine : milieu du plancher) */
+const HORSE=c=>`<path d="M-20 4 Q-22 -12 -4 -12 H10 L16 -24 Q24 -26 26 -18 L22 -10 Q24 2 14 4 Z" fill="${c}" stroke="#141a33" stroke-width="2.5" stroke-linejoin="round"/><path d="M-14 4 L-18 18 M-4 4 L-2 18 M8 4 L6 18 M14 4 L18 18" stroke="#141a33" stroke-width="3" stroke-linecap="round"/><path d="M-20 -6 Q-30 -4 -28 8" stroke="#141a33" stroke-width="3" fill="none"/>`;
+const CAROUSEL=(bob)=>{const bs=typeof bob==='string'?bob:'';const xs=[-120,-60,0,60,120],hc=['#fff','#ffd8a8','#fff','#d0ebff','#fff'];
+ let stripes='';for(let i=0;i<8;i++){const a=-180+i*45,b=a+45;stripes+=`<path d="M0 -136 L${a} -72 L${b} -72Z" fill="${i%2?'#fff':'#e03131'}"/>`}
+ return `${stripes}<path d="M0 -136 L-180 -72 H180Z" fill="none" stroke="#141a33" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M-180 -72 ${Array.from({length:9},(_,i)=>`q20 18 40 0`).join(' ')}" fill="#ffd43b" stroke="#141a33" stroke-width="2.5"/>
+ ${xs.map((x,i)=>`<path d="M${x} -66 V-4" stroke="#ffd43b" stroke-width="4"/><g transform="translate(${x} -30)"><g ${bob?`class="bob" style="--d:${r1(i*.25)}s;--dd:.7s;${bs}"`:''}>${HORSE(hc[i])}</g></g>`).join('')}
+ <rect x="-190" y="-4" width="380" height="16" rx="4" fill="#c2410c" stroke="#141a33" stroke-width="3"/>`};
+/* l'enseigne de la foire */
+const SIGN=(lit,d=0)=>{let b='';for(let i=0;i<14;i++){b+=`<circle cx="${-224+i*34.5}" cy="-56" r="6"/><circle cx="${-224+i*34.5}" cy="56" r="6"/>`}
+ const off=`<rect x="-240" y="-72" width="480" height="144" rx="18" fill="#3d1426" stroke="#141a33" stroke-width="5"/><g fill="#5c4a5e">${b}</g>${TXT(0,18,'FÊTE FORAINE',52,'#6b4a5a','letter-spacing="2"')}`;
+ const on=`<g fill="#ffe066" filter="url(#sgg)">${b}</g>${TXT(0,18,'FÊTE FORAINE',52,'#ffd43b','letter-spacing="2" filter="url(#sgg)"')}`;
+ return `<defs>${glow('sgg',4)}</defs>`+off+(lit?`<g class="fadein" style="--d:${d}s;--dd:.3s">${on}</g>`:'')};
+const TILE=c=>`<rect x="-28" y="-30" width="56" height="64" rx="10" fill="#7c2d12"/><rect x="-28" y="-34" width="56" height="64" rx="10" fill="#ffe8cc" stroke="#c2410c" stroke-width="3"/>${TXT(0,12,c,36,'#7c2d12')}`;
+
+/* 0. Introduction — la foire s'éteint, les manèges se bloquent */
+const SC_INTRO=(()=>{const p='fi';
+ return {dur:7400,title:5800,sfx:[[300,'chime'],[1500,'powerdown'],[2100,'clank'],[2400,'clank'],[3300,'whoosh'],[4200,'pop']],svg:`${SVG0}${FAIR(p,{lights:1.5})}
+ <g transform="translate(200 236)">${FERRIS(118)}</g>
+ <g transform="translate(750 388)">${CAROUSEL('animation-iteration-count:2')}</g>
+ ${[[176,250],[730,290]].map(([x,y],i)=>`<g transform="translate(${x} ${y})"><circle r="16" fill="#adb5bd" class="puff" style="--d:${r1(2.2+i*.3)}s;--dd:1.8s"/></g>`).join('')}
+ <rect width="960" height="540" fill="#0b0518" class="dark" style="--d:1.6s;--dd:.8s;--to:.45"/>
+ <g class="mv" style="--d:3.1s;--dd:.9s;--fy:200px">${nest(LU('sad'),402,214,156,'')}</g>
+ ${tag(480,440,'Tous les manèges sont bloqués !',4.1,'#ffd400','#141a33',26)}
+ </svg>`};
+})();
+
+/* 1. Le carrousel — dans quel sens tournent les roues ? */
+const SC_SENS=(()=>{const p='f1',X=[320,400,480,560,640],Y=350;
+ return {dur:6800,title:5200,sfx:[[300,'whoosh'],[1100,'motor'],[1400,'clank'],[1900,'pop'],[2100,'pop'],[2300,'pop'],[2500,'pop'],[4100,'chime']],svg:`${SVG0}${FAIR(p)}
+ <g transform="translate(480 246)">${CAROUSEL(false)}</g>
+ <rect x="228" y="262" width="504" height="142" rx="8" fill="#22121e" stroke="#141a33" stroke-width="4"/>
+ <g fill="#5c4a5e">${[244,716].map(x=>[278,388].map(y=>`<circle cx="${x}" cy="${y}" r="4"/>`).join('')).join('')}</g>
+ ${X.map((x,i)=>GEAR(x,Y,10,8,i?'#ffc078':'#ff922b',i%2?18:0)).join('')}
+ ${W(X[0],Y,'pop','--d:1.1s',arcArrow(62,-150,-30,1,'#40c057',7))}
+ ${X.slice(1).map((x,i)=>Q(x,286,1.8+i*.2)).join('')}
+ ${W(X[0],286,'pop','--d:1s',`<circle r="16" fill="#40c057" stroke="#141a33" stroke-width="3"/>${TXT(0,7,'A',20,'#fff')}`)}
+ <g class="mv" style="--d:2.6s;--dd:.8s;--fx:200px">${nest(LU('ok'),790,226,140,'')}</g>
+ ${tag(480,100,'Dans quel sens tourne chaque roue ?',3.9,'#ffd400','#141a33',24)}
+ </svg>`};
+})();
+
+/* 2. Le train fou — plus vite ou moins vite ? */
+const SC_VITESSE=(()=>{const p='f2',AX=330,AY=280;
+ const CAR=`<rect x="-70" y="-62" width="140" height="58" rx="12" fill="#4dabf7" stroke="#141a33" stroke-width="3.5"/><rect x="-56" y="-52" width="34" height="26" rx="5" fill="#e7f5ff"/><rect x="-14" y="-52" width="34" height="26" rx="5" fill="#e7f5ff"/><path d="M28 -52 h28 v26 h-28z" fill="#e7f5ff"/>
+  <path d="M-80 -62 Q0 -96 80 -62" fill="#e03131" stroke="#141a33" stroke-width="3.5"/>
+  ${[-42,42].map(x=>`<g transform="translate(${x} 2)"><g class="spin" style="--d:1s;--dd:.45s"><circle r="15" fill="#343a40" stroke="#141a33" stroke-width="3"/><path d="M-11 0 H11 M0 -11 V11" stroke="#adb5bd" stroke-width="3"/></g></g>`).join('')}`;
+ return {dur:6800,title:5200,sfx:[[300,'whoosh'],[1000,'motor'],[1600,'whoosh'],[2200,'whoosh'],[2800,'whoosh'],[4100,'chime']],svg:`${SVG0}${FAIR(p)}
+ <path d="M0 404 H960" stroke="#868e96" stroke-width="6"/><g stroke="#5c3b1e" stroke-width="6">${Array.from({length:20},(_,i)=>`<path d="M${i*50+10} 398 v12"/>`).join('')}</g>
+ <rect x="${AX-96}" y="${AY-96}" width="292" height="200" rx="14" fill="#22121e" opacity=".85" stroke="#141a33" stroke-width="4"/>
+ ${GEAR(AX,AY,30,5,'#ff922b',0,6,false,'--d:1s')}
+ <g transform="translate(${AX} ${AY})"><g class="spin" style="--d:1s;--dd:6s"><circle r="64" fill="none"/><path d="M0 0 L52 -30" stroke="#495057" stroke-width="9" stroke-linecap="round"/><circle cx="52" cy="-30" r="11" fill="#e03131" stroke="#141a33" stroke-width="3"/></g></g>
+ ${GEAR(AX+100,AY,10,5,'#74c0fc',18,2,true,'--d:1s')}
+ ${TXT(AX,AY+122,'30 dents',18,'#ffd8a8')}${TXT(AX+100,AY+122,'? dents',18,'#a5d8ff')}
+ <g transform="translate(740 392)"><g class="mv" style="--d:1.2s;--dd:1.4s;--fx:300px">${CAR}<g class="fadein" style="--d:1.6s" stroke="#ffd8a8" stroke-width="4" stroke-linecap="round"><path d="M86 -50 h40 M90 -30 h56 M86 -12 h34"/></g></g></g>
+ ${W(740,250,'pop','--d:2.8s',`<rect x="-104" y="-26" width="208" height="52" rx="26" fill="#fff" stroke="#141a33" stroke-width="3"/>${TXT(0,9,'Trop lent ? Trop vite ?',20,'#141a33')}`)}
+ ${tag(480,100,'Quelle roue donne la bonne vitesse ?',3.8,'#ffd400','#141a33',24)}
+ </svg>`};
+})();
+
+/* 3. La grande roue — poulies et courroie */
+const SC_POULIE=(()=>{const p='f3',M={x:250,y:344,r:24},B={x:690,y:250,r:56};
+ return {dur:6800,title:5200,sfx:[[300,'whoosh'],[1000,'motor'],[1800,'pop'],[2500,'pop'],[3200,'pop'],[4100,'chime']],svg:`${SVG0}${FAIR(p)}
+ <g transform="translate(690 250)">${FERRIS(116)}</g>
+ <g transform="translate(${B.x} ${B.y})">${pulley(B.r)}</g>
+ <path d="${beltPath(M,B,false)}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="14 10" opacity=".75" class="fadein" style="--d:1.8s"/>
+ <rect x="${M.x-56}" y="${M.y-36}" width="80" height="72" rx="10" fill="#495057" stroke="#141a33" stroke-width="4"/>${TXT(M.x-16,M.y+12,'M',34,'#ffd43b')}
+ <g transform="translate(${M.x} ${M.y})"><g class="spin" style="--d:1s;--dd:1.2s">${pulley(M.r)}</g></g>
+ ${W(M.x,M.y,'pop','--d:1.2s',arcArrow(44,-150,-30,1,'#40c057',6))}
+ ${Q(470,292,2.5)}
+ ${W(B.x,B.y,'pop','--d:3.1s',arcArrow(84,-150,-30,-1,'#ff8787',7))}
+ ${W(140,190,'pop','--d:2.4s',`<path d="M0 30 V140" stroke="#868e96" stroke-width="8"/><rect x="-104" y="-44" width="208" height="88" rx="12" fill="#ffd43b" stroke="#141a33" stroke-width="4"/>${TXT(0,-10,'AUTRE SENS',22,'#141a33')}${TXT(0,22,'LENTEMENT',22,'#e03131')}`)}
+ ${tag(480,100,'Courroie droite ou croisée ?',3.8,'#ffd400','#141a33',26)}
+ </svg>`};
+})();
+
+/* 4. Le coffre du forain — le levier */
+const SC_LEVIER=(()=>{const p='f4';
+ return {dur:6800,title:5200,sfx:[[300,'whoosh'],[1200,'clank'],[1700,'flap'],[2200,'flap'],[2700,'bad'],[3300,'pop'],[4100,'chime']],svg:`${SVG0}${FAIR(p)}
+ <g transform="translate(480 372)"><g transform="rotate(-9)"><rect x="-260" y="-8" width="520" height="16" rx="5" fill="#c8945a" stroke="#4a2a0e" stroke-width="3.5"/>
+  <g transform="translate(-206 -8) scale(1.9)">${CHEST}</g>
+  <g transform="translate(220 -8) scale(1.3)"><g class="bob" style="--d:1.4s;--dd:.25s">${MONKEY}</g></g></g></g>
+ <g transform="translate(560 404)"><path d="M-30 0 L0 -40 L30 0Z" fill="#c2410c" stroke="#141a33" stroke-width="3.5" stroke-linejoin="round"/></g>
+ ${W(560,440,'pop','--d:2.9s',`<path d="M-80 0 H80 M-80 0 l14 -10 v20Z M80 0 l-14 -10 v20Z" stroke="#ffd43b" stroke-width="6" fill="#ffd43b" stroke-linejoin="round"/>`)}
+ ${Q(560,318,3.1)}
+ <g transform="translate(20 404) scale(.9)" class="fadein" style="--d:3.4s"><path d="M0 -40 L150 -60 L160 -46 L10 -24Z" fill="#868e96" stroke="#141a33" stroke-width="3"/><path d="M20 -36 Q40 -80 110 -66 L120 -40Z" fill="#40c057" stroke="#141a33" stroke-width="3"/><circle cx="20" cy="-18" r="18" fill="#343a40" stroke="#141a33" stroke-width="3"/></g>
+ ${Q(90,330,3.6,'#a5d8ff')}
+ ${tag(480,100,'Où placer le point d’appui ?',3.9,'#ffd400','#141a33',26)}
+ </svg>`};
+})();
+
+/* 5. Le train de la montagne — pignon et crémaillère */
+const SC_CREM=(()=>{const p='f5',A=-19;
+ let teeth='';for(let x=0;x<=700;x+=20)teeth+=`M${x-7} 0 L${x-3} -10 L${x+3} -10 L${x+7} 0`;
+ const TRAIN=`<g class="spin" style="animation:cnSpin .8s linear 1.2s 3 both"><g transform="translate(0 0)">${gear(8,5,'#ff922b',2.5)}</g></g>`;
+ return {dur:7000,title:5400,sfx:[[300,'whoosh'],[1200,'motor'],[1500,'tick'],[1900,'tick'],[2300,'tick'],[2700,'tick'],[3400,'pop'],[4300,'chime']],svg:`${SVG0}${FAIR(p,{lights:false})}
+ <path d="M120 404 L790 173 L960 173 V404Z" fill="#2f6b3a" stroke="#1d4425" stroke-width="4"/>
+ <g transform="translate(150 394) rotate(${A})">
+  <rect x="0" y="0" width="700" height="12" fill="#495057"/><path d="${teeth}" fill="#868e96" stroke="#343a40" stroke-width="1.5"/>
+  <g transform="translate(70 -26)"><g class="go" style="--d:1.2s;--dd:2.4s;--tx:190px">
+   <g transform="rotate(${-A})"><rect x="-56" y="-78" width="112" height="58" rx="10" fill="#e03131" stroke="#141a33" stroke-width="3.5"/><rect x="-44" y="-68" width="36" height="26" rx="5" fill="#fff3bf"/><rect x="6" y="-68" width="36" height="26" rx="5" fill="#fff3bf"/><path d="M-64 -78 H64" stroke="#141a33" stroke-width="6" stroke-linecap="round"/></g>
+   ${TRAIN}</g></g></g>
+ <g transform="translate(860 173)"><rect x="-70" y="-62" width="120" height="62" fill="#ffe8cc" stroke="#141a33" stroke-width="3.5"/><path d="M-82 -62 L-10 -104 L62 -62Z" fill="#c2410c" stroke="#141a33" stroke-width="3.5" stroke-linejoin="round"/>${TXT(-10,-22,'GARE',20,'#7c2d12')}</g>
+ ${W(250,250,'pop','--d:3.3s',`<rect x="-96" y="-30" width="192" height="60" rx="16" fill="#fff" stroke="#141a33" stroke-width="3"/>${TXT(0,-2,'24 dents',20,'#141a33')}${TXT(0,20,'jusqu’à la gare',16,'#495057')}`)}
+ ${Q(480,250,3.6)}
+ ${tag(470,100,'Combien de tours pour arriver à la gare ?',4,'#ffd400','#141a33',22)}
+ </svg>`};
+})();
+
+/* 6. Le final — rallumer la grande enseigne */
+const SC_FINAL=(()=>{const p='f6',L=G.final.scramble.split(''),X=[340,410,480,550,620],from=[[-300,-160,-40],[-220,200,30],[0,260,-20],[240,220,35],[320,-140,25]];
+ return {dur:6400,title:4800,sfx:[[300,'whoosh'],[600,'whoosh'],[900,'whoosh'],[1200,'whoosh'],[1500,'whoosh'],[1900,'ping'],[3400,'chime']],svg:`${SVG0}${FAIR(p,{lights:'off'})}
+ <rect width="960" height="540" fill="#0b0518" opacity=".3"/>
+ <g transform="translate(480 214) scale(.86)">${SIGN(false)}</g>
+ ${L.map((c,i)=>W(X[i],350,'mv',`--d:${r1(.3+i*.3)}s;--dd:.8s;--fx:${from[i][0]}px;--fy:${from[i][1]}px;--fr:${from[i][2]}deg`,TILE(c))).join('')}
+ <g class="mv" style="--d:2.2s;--dd:.8s;--fx:-240px">${nest(LU('happy'),40,240,136,'')}</g>
+ ${tag(480,100,'Remets les lettres dans l’ordre !',3,'#ffd400','#141a33',26)}
+ </svg>`};
+})();
+
+/* 7. Victoire — l'enseigne s'allume, les manèges tournent */
+const SC_WIN=(()=>{const p='f7';
+ const burst=(x,y,c,d)=>`<g transform="translate(${x} ${y})"><g class="flash" style="--d:${d}s">${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<path d="M${r1(14*Math.cos(a))} ${r1(14*Math.sin(a))} L${r1(52*Math.cos(a))} ${r1(52*Math.sin(a))}" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`}).join('')}</g></g>`;
+ return {dur:7400,title:5800,sfx:[[400,'powerup'],[900,'chime'],[1600,'pop'],[2000,'pop'],[2400,'fanfare'],[2800,'pop']],svg:`${SVG0}${FAIR(p,{lights:'on'})}
+ ${burst(90,130,'#ffd43b',1.5)}${burst(870,130,'#ff8787',1.9)}${burst(640,320,'#74c0fc',2.6)}${burst(310,320,'#8ce99a',3)}
+ <g transform="translate(150 280)">${FERRIS(104,9)}</g>
+ <g transform="translate(810 396) scale(.8)">${CAROUSEL(true)}</g>
+ <g transform="translate(480 200) scale(.72)">${SIGN(true,.6)}</g>
+ <g class="mv" style="--d:1.2s;--dd:.8s;--fy:200px">${nest(LU('happy'),404,250,152,'bob')}</g>
+ ${confetti(46,1.8)}
+ ${tag(480,100,'La fête foraine peut ouvrir !',2.2,'#ffd400','#141a33',26)}
+ </svg>`};
+})();
+
+/* décor plein écran derrière le jeu */
+const DECOR=`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs>
+ <linearGradient id="fds" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1040"/><stop offset=".6" stop-color="#4a1f5c"/><stop offset="1" stop-color="#b8430f"/></linearGradient>
+ <linearGradient id="fdf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d2228"/><stop offset="1" stop-color="#1e0f19"/></linearGradient>${glow('fdg',6)}</defs>
+ <rect width="1600" height="900" fill="url(#fds)"/>
+ <g fill="#fff" opacity=".7">${Array.from({length:50},(_,i)=>`<circle cx="${(i*173)%1600}" cy="${60+((i*67)%320)}" r="${i%3?1.6:2.6}"/>`).join('')}</g>
+ <g opacity=".55"><g transform="translate(260 520)">${FERRIS(200)}</g><g transform="translate(1330 760) scale(1.3)">${CAROUSEL(false)}</g></g>
+ <g fill="#2a1633" opacity=".8"><path d="M0 760 V640 Q100 600 200 640 T420 630 T640 650 T860 620 T1080 646 T1300 626 T1600 640 V760Z"/></g>
+ <g transform="scale(1.66)">${LIGHTS(40,'on','fd')}</g>
+ <rect y="760" width="1600" height="140" fill="url(#fdf)"/><path d="M0 760 H1600" stroke="#141a33" stroke-width="8"/></svg>`;
+
+const ICON='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 24 24"><path d="${gearD(8,2.4)}" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><circle r="2.6" fill="none" stroke="#fff" stroke-width="1.8"/></svg>`);
+G.look='x15 foire15';
+G.decor=DECOR;
+G.css=(G.css||'')+CN.skin('foire15',{bg:'#2a1033',top:['#8a3410','#3d1426'],deep:'#1e0b1c',line:'#7c2d12',acc:'#ff922b',acc2:'#c2410c',txt:'#ffd8a8',glow:'rgba(255,146,43,.5)',icon:ICON,
+  head:['#c2410c','#3d1426'],board:['#fff4e6','#ffe8cc'],road:'#7c2d12',done:'#40c057',light:'#fff4e6',edge:'#ffd8a8'})
+ +`body.foire15 .top::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:14px;background:radial-gradient(circle,#ffe066 0 4px,transparent 5px) 0 0/34px 14px repeat-x;filter:drop-shadow(0 0 4px #ffd43b);pointer-events:none}`;
+Object.assign(G.portal,{plus:'Version soignée',film:'cinematiques/fmtt-mecanismes.html'});
+Object.assign(G.intro,{scene:SC_INTRO,place:'Fête foraine · 19 h 58'});
+const LIEU=['Le carrousel','Le train fou','La grande roue','Le coffre du forain','Le train de la montagne'];
+[SC_SENS,SC_VITESSE,SC_POULIE,SC_LEVIER,SC_CREM].forEach((sc,i)=>Object.assign(G.steps[i],{scene:sc,place:`Épreuve ${i+1} · ${LIEU[i]}`}));
+Object.assign(G.final,{scene:SC_FINAL,place:'Dernière étape',winScene:SC_WIN,winPlace:'Fête foraine · 20 h 10',winTitle:'La foire est ouverte !'});
+}
 })();

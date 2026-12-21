@@ -86,7 +86,7 @@ ${code}
 <script>
 (function(){const G=window.GAME,I=G.intro||{},F=G.final||{};
 CINE.film([{sc:I.scene,where:I.place||I.kicker,title:I.title,label:'Introduction'}]
-  .concat(G.steps.map((s,k)=>({sc:s.scene,where:(s.place||'').replace(/^Épreuve \d+ · /,''),title:s.title||s.name,label:'Épreuve '+(k+1)})))
+  .concat(G.steps.map((s,k)=>({sc:s.scene,where:(s.place||'').replace(/^Épreuve \\d+ · /,''),title:s.title||s.name,label:'Épreuve '+(k+1)})))
   .concat([{sc:F.scene,where:F.place,title:F.title,label:'Final'},{sc:F.winScene,where:F.winPlace,title:F.winTitle||'Mission accomplie !',label:'Victoire'}]),
   {kicker:${JSON.stringify((G.portal&&{f:'FMTT',n:'Numérique',mix:'Mélange'}[G.portal.tab])||'Escape game')},title:G.title+(G.duration?' · '+G.duration:''),back:'../jeux/${name}.html'});
 document.title='Cinématiques — '+G.title;})();
