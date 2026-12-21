@@ -94,7 +94,7 @@ Une note l'explique aussi en haut de l'onglet Mélange.
 | Jeu | État |
 |---|---|
 | **Le robot trieur · version courte** (`games/mix-tri-10min.js`) | Fait : 7 cinématiques, décor du centre de tri, barre « pupitre », plan en tapis roulant, Tritou sur son socle. |
-| **L'atelier en panne · version courte** (`atelier.py`, partie 10 min) | À faire : cinématiques et design. La mention « Version soignée » n'apparaîtra qu'une fois ce travail fini. |
+| **L'atelier en panne · version courte** (`atelier.py`, partie 10 min, et `atelier10/`) | Fait : 7 cinématiques, décor de l'atelier (panneau à outils, lampes, bande jaune et noire), barre « tableau électrique », batteries qui s'allument, Boulon sur son socle. |
 
 Les autres jeux (dont les versions 25 min) n'ont pas changé.
 
@@ -115,6 +115,12 @@ Comment ça marche, pour reprendre ce travail :
   Il fabrique aussi `../cinematiques/<nom>.html`, la page pour regarder les cinématiques sans jouer.
 - **Portail** : dans `portal`, mettre `plus: 'Version soignée'` (la mention) et `film: 'cinematiques/<nom>.html'` (le lien).
   Pour l'atelier, ces deux champs vont dans `portail/atelier-10.json`.
+- **Cas de L'atelier en panne (10 min)**, qui n'utilise pas `engine.js` :
+  - `atelier10/cine.js` (`window.ATELIER10`) : les scènes, le décor et `look`, avec les mêmes champs que ci-dessus
+    (`intro`, `steps`, `final`). Ici `steps` est rangé par numéro d'épreuve dans la liste `ALL` du jeu (0 sécurité, 1 mot de passe, 7 messages, 8 circuit).
+  - `atelier10/look.css` : le nouveau style, limité à `body.at10`.
+  - `atelier.py` colle le lecteur, ces deux fichiers et quelques branchements dans la version 10 min seulement
+    (pause du chrono, une seule lecture par partie, rien en mode prof). La version 25-30 min ne change pas.
 
 ## Lien avec le programme (onglet « Programme » du portail)
 

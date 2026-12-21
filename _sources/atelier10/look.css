@@ -1,0 +1,62 @@
+/* ---------- « L'atelier en panne » · version courte (10 min) : nouveau design ----------
+   Ajouté par atelier.py à la version 10 min seulement. Classe du body : x10 at10 (posée par le jeu).
+   Le décor plein écran (#decor) est dessiné dans atelier10/cine.js. */
+body.at10{background:#141a33;--hl:#ffd400}
+#decor{position:fixed;inset:0;z-index:-1;pointer-events:none}
+#decor svg{width:100%;height:100%;display:block}
+#decor::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 35%,rgba(20,26,51,.1),rgba(5,10,36,.62))}
+
+/* barre du haut : un tableau électrique */
+body.at10 .top{background:linear-gradient(180deg,#1f2c6b,#0d1433);box-shadow:0 8px 24px rgba(0,0,0,.4),inset 0 -1px 0 rgba(255,255,255,.08)}
+body.at10 .top h1{display:flex;align-items:center;gap:10px;letter-spacing:.01em}
+body.at10 .top h1::before{content:"";width:34px;height:34px;flex:none;border-radius:10px;background:#ffd400 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13.5 2 L4.5 13.5 H11 L9.5 22 L19.5 9.5 H13 Z' fill='%23141a33'/%3E%3C/svg%3E") center/24px no-repeat;box-shadow:0 3px 0 #b88a00}
+body.at10 .bat{background:#070b22;box-shadow:inset 0 0 0 2px #2c3d8f,inset 0 3px 8px rgba(0,0,0,.6);padding:8px 10px 5px;border-radius:14px}
+body.at10 .cell{border-color:#3d55c4;background:repeating-linear-gradient(0deg,rgba(127,240,255,.07) 0 3px,transparent 3px 6px),#0a1030}
+body.at10 .cell::before{background:#3d55c4}
+body.at10 .cell.on{background:linear-gradient(#fff3a3,#ffd400 60%,#f5b800);border-color:#fff;color:#141a33;box-shadow:0 3px 0 #b88a00,0 0 18px rgba(255,212,0,.75)}
+body.at10 .cell.on::before{background:#fff}
+body.at10 .clock{background:#070b22;color:#ffe066;box-shadow:inset 0 0 0 2px #2c3d8f;text-shadow:0 0 8px rgba(255,212,0,.45)}
+body.at10 .clock.pen{background:#d8352a;color:#fff;text-shadow:none;box-shadow:none}
+body.at10 .clock[hidden]{display:none}
+body.at10 .snd{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.22)}
+body.at10 .snd.home{background:#ffd400;color:#141a33;border-color:#ffd400}
+
+/* Boulon sur son socle de recharge */
+@media(min-width:861px){
+ body.at10 .bot::after{content:"Boulon";display:table;position:relative;margin:-4px auto 0;background:#0d1433;color:#ffe066;border:2px solid #ffd400;border-radius:99px;padding:2px 18px;font:800 16px Nunito,sans-serif;letter-spacing:.04em;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+ body.at10 .bot::before{content:"";position:absolute;left:50%;bottom:22px;width:210px;height:46px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(255,212,0,.5),rgba(255,212,0,0) 70%);z-index:-1}
+}
+body.at10 .bubble{border-color:#0b1033;border-radius:20px;box-shadow:0 6px 0 #0b1033,0 14px 28px rgba(0,0,0,.35)}
+body.at10 .bubble::after{border-top-color:#0b1033}
+
+/* cartes des épreuves : en-tête « plan bleu » quadrillé */
+body.at10 .scene{box-shadow:0 8px 0 rgba(0,0,0,.25),0 22px 44px rgba(0,0,0,.35)}
+body.at10 .scene.dev{border-color:#070b22;box-shadow:0 10px 0 rgba(0,0,0,.3),0 24px 50px rgba(0,0,0,.45)}
+body.at10 #ov>.scene.dev{animation:at10in .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes at10in{from{opacity:0;transform:translateY(26px) scale(.97)}}
+body.at10 .devh,body.at10 .maph{background:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px) 0 0/24px 24px,radial-gradient(circle at 12% 0,#2f50e0,#13287f 75%)}
+body.at10 .devi{background:radial-gradient(circle at 50% 30%,#fff,#dfe6fb);box-shadow:inset 0 0 0 3px #ffd400,0 0 0 4px rgba(255,212,0,.22)}
+body.at10 .devt h2,body.at10 .maph h2{text-shadow:0 2px 0 rgba(0,0,0,.3)}
+body.at10 .devh .btn.sec{background:#0d1a5c;box-shadow:0 5px 0 #070b22}
+body.at10 .mission{overflow:hidden}
+body.at10 .mission::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);animation:at10shine 1.1s .4s ease-out both;pointer-events:none}
+@keyframes at10shine{to{left:120%}}
+body.at10 .btn.go{background:linear-gradient(#1fc06f,#14a05a);box-shadow:0 5px 0 #0b6b3b,0 10px 18px rgba(20,160,90,.3)}
+body.at10 .btn:not(:disabled):hover{transform:translateY(-2px)}
+body.at10 .btn:not(:disabled):active{transform:translateY(3px)}
+
+/* plan de l'atelier : jauge d'énergie qui se recharge */
+body.at10 .gbar{box-shadow:inset 0 0 0 2px #ffd400}
+body.at10 .gbar i{background:repeating-linear-gradient(45deg,#ffe98a 0 8px,#ffd400 8px 16px);box-shadow:0 0 12px #ffd400}
+body.at10 .mapc .mapw{background:#070b22}
+
+/* écran d'accueil */
+body.at10 #f{background:light-dark(#eef2ff,#121a40);border-color:light-dark(#c9d4ff,#2c3770)}
+body.at10 #f .btn.go{min-height:62px;font-size:23px;padding:10px 44px}
+body.at10 .pvi i{background:radial-gradient(circle at 50% 30%,#fff,#dfe6fb)}
+
+/* mot secret et diplôme */
+body.at10 .ws.f{border-color:#2346d6}
+body.at10 .dip{box-shadow:inset 0 0 0 8px #fff,inset 0 0 0 11px #ffd400,0 0 40px rgba(255,212,0,.35)}
+
+@media(max-width:600px){body.at10 .top h1::before{width:26px;height:26px;background-size:18px;border-radius:8px}}

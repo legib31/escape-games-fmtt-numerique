@@ -231,10 +231,660 @@ body{background:radial-gradient(circle,light-dark(#cfd6ee,#1b2450) 2px,transpare
 .lfly.go{background:transparent;transition:background .5s}.lfly.go p,.lfly.go .ray{opacity:0}
 @keyframes lfin{from{opacity:0}}@keyframes lpop{from{transform:scale(.2) rotate(-12deg);opacity:0}}@keyframes lspin{to{transform:rotate(360deg)}}
 .durb{display:inline-flex;align-items:center;gap:8px;background:#ffd400;color:#141a33;font:800 17px Nunito,sans-serif;padding:6px 16px;border-radius:99px;margin:0 0 14px;box-shadow:0 3px 0 #c9a600}.top h1 small{font:800 13px Nunito,sans-serif;background:rgba(0,0,0,.25);padding:3px 10px;border-radius:99px;white-space:nowrap;vertical-align:middle}
+/* Cinématiques des escape games « 10 min » (voir cine.js). Les couleurs viennent du jeu : --acc. */
+#cinema{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#000;cursor:pointer;animation:cnIn .45s both}
+#cinema.out{animation:cnOut .42s both}
+@keyframes cnIn{from{opacity:0}}@keyframes cnOut{to{opacity:0}}
+html.cine-on,html.cine-on body{overflow:hidden}
+.cn-stage{position:relative;width:min(100vw,calc(88vh * 16 / 9),1400px);aspect-ratio:16/9;overflow:hidden;background:#000;container-type:inline-size}
+.cn-art,.cn-art>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cn-stage::before,.cn-stage::after{content:"";position:absolute;left:0;right:0;height:12%;background:#000;z-index:3;animation:cnBars .8s cubic-bezier(.2,.8,.2,1) both}
+.cn-stage::before{top:0;transform-origin:top}.cn-stage::after{bottom:0;transform-origin:bottom}
+@keyframes cnBars{from{transform:scaleY(0)}}
+.cn-vig{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 58%,rgba(0,0,0,.5) 100%)}
+.cn-title{position:absolute;left:0;right:0;bottom:0;height:12%;z-index:4;display:flex;align-items:center;justify-content:center;gap:1.6cqw;padding:0 3cqw;
+  white-space:nowrap;opacity:0;animation:cnTitle .8s cubic-bezier(.2,.8,.2,1) var(--tt) both}
+.cn-title small{font:900 max(9px,1.3cqw)/1 Nunito,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--hl,#ffd400);padding-right:1.6cqw;border-right:2px solid rgba(255,255,255,.35)}
+.cn-title b{font:800 max(15px,3cqw)/1 "Baloo 2",Nunito,sans-serif;color:#fff}
+@keyframes cnTitle{from{opacity:0;transform:translateY(40%)}to{opacity:1;transform:none}}
+.cn-bar{position:absolute;left:0;right:0;top:0;height:3px;z-index:5;background:rgba(255,255,255,.08)}
+.cn-bar i{display:block;height:100%;background:var(--hl,#ffd400);transform-origin:0 50%;animation:cnBar var(--dur) linear both}
+@keyframes cnBar{from{transform:scaleX(0)}}
+.cn-skip{position:absolute;right:2%;top:6%;transform:translateY(-50%);z-index:5;display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border:0;border-radius:99px;
+  background:rgba(255,255,255,.16);color:#fff;font:800 max(12px,1.15cqw) Nunito,sans-serif;cursor:pointer}
+.cn-skip svg{width:16px;height:16px}
+.cn-skip:hover,.cn-skip:focus-visible{background:rgba(255,255,255,.3);outline:2px solid #fff;outline-offset:2px}
+@media (orientation:portrait){.cn-stage{width:100vw}.cn-skip{position:fixed;top:16px;right:16px;transform:none;font-size:15px;padding:9px 16px}}
+
+/* Petites animations réutilisables dans les scènes (délai : --d, durée : --dd).
+   Attention : une animation CSS remplace l'attribut transform du même élément.
+   Toujours imbriquer : <g transform="translate(…)"><g class="pop">…</g></g> */
+.cine .tx{font-family:"Baloo 2",Nunito,sans-serif;font-weight:800}
+.cine .draw{stroke-dasharray:1;animation:cnDraw var(--dd,.7s) ease-out var(--d,0s) both}
+@keyframes cnDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.cine .pop,.cine .wob,.cine .mv,.cine .fall,.cine .flash,.cine .spin,.cine .swing,.cine .bob,.cine .shk,.cine .grow{transform-box:fill-box}
+.cine .pop{transform-origin:50% 50%;animation:cnPop .5s cubic-bezier(.3,1.6,.5,1) var(--d,0s) both}
+@keyframes cnPop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
+.cine .fadein{animation:cnFade var(--dd,.6s) ease var(--d,0s) both}
+@keyframes cnFade{from{opacity:0}to{opacity:1}}
+.cine .out{animation:cnFadeOut .35s ease var(--o,0s) both}
+@keyframes cnFadeOut{to{opacity:0}}
+/* déplacement depuis --fx --fy (rotation --fr, échelle --fs) jusqu'à la place normale */
+.cine .mv{transform-origin:50% 50%;animation:cnMv var(--dd,.8s) cubic-bezier(.25,.9,.35,1) var(--d,0s) both}
+@keyframes cnMv{from{opacity:0;transform:translate(var(--fx,0px),var(--fy,0px)) rotate(var(--fr,0deg)) scale(var(--fs,1))}25%{opacity:1}to{opacity:1;transform:none}}
+/* départ normal puis déplacement vers --tx --ty (rotation --tr) */
+.cine .go{transform-box:fill-box;transform-origin:50% 50%;animation:cnGo var(--dd,.8s) cubic-bezier(.45,0,.55,1) var(--d,0s) both}
+@keyframes cnGo{from{transform:none}to{transform:translate(var(--tx,0px),var(--ty,0px)) rotate(var(--tr,0deg)) scale(var(--ts,1))}}
+.cine .fall{transform-origin:50% 50%;animation:cnFall var(--dd,.7s) linear var(--d,0s) both}
+@keyframes cnFall{0%{opacity:0;transform:translateY(var(--fy,-340px)) rotate(var(--fr,0deg));animation-timing-function:cubic-bezier(.5,0,.9,.6)}8%{opacity:1}70%{transform:none;animation-timing-function:ease-out}84%{transform:translateY(-12px)}100%{opacity:1;transform:none}}
+.cine .wob{transform-origin:50% 100%;animation:cnWob .7s ease-in-out var(--d,0s) both}
+@keyframes cnWob{25%{transform:rotate(-9deg)}55%{transform:rotate(7deg)}80%{transform:rotate(-3deg)}}
+.cine .flash{transform-origin:50% 50%;animation:cnFlash .7s ease-out var(--d,0s) both}
+@keyframes cnFlash{0%{opacity:0;transform:scale(.4)}15%{opacity:1}100%{opacity:0;transform:scale(1.8)}}
+.cine .spin{transform-origin:50% 50%;animation:cnSpin var(--dd,1.2s) linear var(--d,0s) infinite}
+@keyframes cnSpin{to{transform:rotate(360deg)}}
+.cine .spin.rev{animation-direction:reverse}
+.cine .swing{transform-origin:50% 0;animation:cnSwing var(--dd,1.6s) ease-in-out var(--d,0s) infinite alternate}
+@keyframes cnSwing{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.cine .bob{animation:cnBob var(--dd,1.8s) ease-in-out var(--d,0s) infinite alternate}
+@keyframes cnBob{to{transform:translateY(-10px)}}
+.cine .shk{animation:cnShk .45s linear var(--d,0s) both}
+@keyframes cnShk{15%{transform:translate(-7px,3px)}30%{transform:translate(6px,-4px)}45%{transform:translate(-4px,-2px)}60%{transform:translate(4px,3px)}80%{transform:translate(-2px,1px)}100%{transform:none}}
+.cine .grow{transform-origin:50% 100%;animation:cnGrow var(--dd,.6s) cubic-bezier(.3,1.4,.5,1) var(--d,0s) both}
+@keyframes cnGrow{from{transform:scaleY(0)}}
+.cine .blink{animation:cnBlink var(--dd,.9s) steps(2,jump-none) var(--d,0s) infinite}
+@keyframes cnBlink{50%{opacity:.15}}
+.cine .alarm{opacity:0;animation:cnAlarm 1s ease-in-out var(--d,0s) infinite}
+@keyframes cnAlarm{50%{opacity:var(--ao,.2)}}
+.cine .dark{opacity:0;animation:cnDark var(--dd,.6s) ease var(--d,0s) both}
+@keyframes cnDark{to{opacity:var(--to,.6)}}
+.cine .light{animation:cnLight var(--dd,.6s) ease var(--d,0s) both}
+@keyframes cnLight{to{opacity:0}}
+.cine .belt{animation:cnBelt var(--dd,.8s) linear var(--d,0s) infinite}
+@keyframes cnBelt{to{stroke-dashoffset:var(--bo,-40)}}
+.cine .puff{transform-box:fill-box;transform-origin:50% 50%;opacity:0;animation:cnPuff var(--dd,2.2s) ease-out var(--d,0s) infinite}
+@keyframes cnPuff{0%{opacity:.75;transform:translateY(0) scale(.5)}100%{opacity:0;transform:translateY(-70px) scale(1.6)}}
+.cine .spark{transform-box:fill-box;transform-origin:50% 50%;opacity:0;animation:cnSpark .5s ease-out var(--d,0s) both}
+@keyframes cnSpark{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--sx,20px),var(--sy,-20px)) scale(.3)}}
+.cine .conf{transform-box:fill-box;transform-origin:50% 50%;animation:cnConf var(--dd,2.6s) linear var(--d,0s) both}
+@keyframes cnConf{0%{opacity:0;transform:translateY(-60px) rotate(0)}10%{opacity:1}100%{opacity:1;transform:translateY(var(--cy,560px)) rotate(var(--cr,540deg))}}
+
+/* Menu des cinématiques (page ../cinematiques/<jeu>.html) */
+#film{position:fixed;inset:0;z-index:150;overflow:auto;display:grid;place-items:center;padding:24px 16px;background:#0b1024 radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--acc,#2346d6) 55%,#0b1024),#0b1024 70%) fixed;color:#fff}
+#film .fm{width:min(900px,100%);display:grid;gap:18px;text-align:center}
+#film .fm-kick{margin:0;font:900 13px Nunito,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--hl,#ffd400)}
+#film h1{margin:0;font:800 clamp(30px,5vw,56px)/1.05 "Baloo 2",Nunito,sans-serif;color:#fff}
+#film .fm-sub{margin:0;color:#c8d0ee;font:700 16px Nunito,sans-serif}
+#film .fm-all{justify-self:center;display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border:0;border-radius:99px;cursor:pointer;background:var(--hl,#ffd400);color:#141a33;font:900 19px/1 Nunito,sans-serif;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+#film .fm-all:hover{filter:brightness(1.07);transform:translateY(-1px)}
+#film .fm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+#film .fm-card{display:grid;gap:8px;padding:10px 10px 12px;border-radius:16px;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;text-align:left;font:inherit;transition:transform .15s,border-color .15s}
+#film .fm-card:hover,#film .fm-card:focus-visible{border-color:var(--hl,#ffd400);transform:translateY(-2px);outline:none}
+#film .fm-thumb{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}
+#film .fm-thumb svg{position:absolute;inset:0;width:100%;height:100%}
+#film .fm-play{position:absolute;inset:0;display:grid;place-items:center}
+#film .fm-play span{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#fff;font-size:20px;padding-left:4px}
+#film .fm-card small{font:900 11px Nunito,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--hl,#ffd400)}
+#film .fm-card b{font:800 17px/1.2 "Baloo 2",Nunito,sans-serif}
+#film .fm-note{margin:0;color:#c8d0ee;font:700 13px Nunito,sans-serif}
+#film .fm-links a{color:#fff;font:800 14px Nunito,sans-serif}
+
+@media (prefers-reduced-motion:reduce){#cinema{display:none}}
+
+/* ---------- « L'atelier en panne » · version courte (10 min) : nouveau design ----------
+   Ajouté par atelier.py à la version 10 min seulement. Classe du body : x10 at10 (posée par le jeu).
+   Le décor plein écran (#decor) est dessiné dans atelier10/cine.js. */
+body.at10{background:#141a33;--hl:#ffd400}
+#decor{position:fixed;inset:0;z-index:-1;pointer-events:none}
+#decor svg{width:100%;height:100%;display:block}
+#decor::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 35%,rgba(20,26,51,.1),rgba(5,10,36,.62))}
+
+/* barre du haut : un tableau électrique */
+body.at10 .top{background:linear-gradient(180deg,#1f2c6b,#0d1433);box-shadow:0 8px 24px rgba(0,0,0,.4),inset 0 -1px 0 rgba(255,255,255,.08)}
+body.at10 .top h1{display:flex;align-items:center;gap:10px;letter-spacing:.01em}
+body.at10 .top h1::before{content:"";width:34px;height:34px;flex:none;border-radius:10px;background:#ffd400 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13.5 2 L4.5 13.5 H11 L9.5 22 L19.5 9.5 H13 Z' fill='%23141a33'/%3E%3C/svg%3E") center/24px no-repeat;box-shadow:0 3px 0 #b88a00}
+body.at10 .bat{background:#070b22;box-shadow:inset 0 0 0 2px #2c3d8f,inset 0 3px 8px rgba(0,0,0,.6);padding:8px 10px 5px;border-radius:14px}
+body.at10 .cell{border-color:#3d55c4;background:repeating-linear-gradient(0deg,rgba(127,240,255,.07) 0 3px,transparent 3px 6px),#0a1030}
+body.at10 .cell::before{background:#3d55c4}
+body.at10 .cell.on{background:linear-gradient(#fff3a3,#ffd400 60%,#f5b800);border-color:#fff;color:#141a33;box-shadow:0 3px 0 #b88a00,0 0 18px rgba(255,212,0,.75)}
+body.at10 .cell.on::before{background:#fff}
+body.at10 .clock{background:#070b22;color:#ffe066;box-shadow:inset 0 0 0 2px #2c3d8f;text-shadow:0 0 8px rgba(255,212,0,.45)}
+body.at10 .clock.pen{background:#d8352a;color:#fff;text-shadow:none;box-shadow:none}
+body.at10 .clock[hidden]{display:none}
+body.at10 .snd{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.22)}
+body.at10 .snd.home{background:#ffd400;color:#141a33;border-color:#ffd400}
+
+/* Boulon sur son socle de recharge */
+@media(min-width:861px){
+ body.at10 .bot::after{content:"Boulon";display:table;position:relative;margin:-4px auto 0;background:#0d1433;color:#ffe066;border:2px solid #ffd400;border-radius:99px;padding:2px 18px;font:800 16px Nunito,sans-serif;letter-spacing:.04em;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+ body.at10 .bot::before{content:"";position:absolute;left:50%;bottom:22px;width:210px;height:46px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(255,212,0,.5),rgba(255,212,0,0) 70%);z-index:-1}
+}
+body.at10 .bubble{border-color:#0b1033;border-radius:20px;box-shadow:0 6px 0 #0b1033,0 14px 28px rgba(0,0,0,.35)}
+body.at10 .bubble::after{border-top-color:#0b1033}
+
+/* cartes des épreuves : en-tête « plan bleu » quadrillé */
+body.at10 .scene{box-shadow:0 8px 0 rgba(0,0,0,.25),0 22px 44px rgba(0,0,0,.35)}
+body.at10 .scene.dev{border-color:#070b22;box-shadow:0 10px 0 rgba(0,0,0,.3),0 24px 50px rgba(0,0,0,.45)}
+body.at10 #ov>.scene.dev{animation:at10in .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes at10in{from{opacity:0;transform:translateY(26px) scale(.97)}}
+body.at10 .devh,body.at10 .maph{background:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px) 0 0/24px 24px,radial-gradient(circle at 12% 0,#2f50e0,#13287f 75%)}
+body.at10 .devi{background:radial-gradient(circle at 50% 30%,#fff,#dfe6fb);box-shadow:inset 0 0 0 3px #ffd400,0 0 0 4px rgba(255,212,0,.22)}
+body.at10 .devt h2,body.at10 .maph h2{text-shadow:0 2px 0 rgba(0,0,0,.3)}
+body.at10 .devh .btn.sec{background:#0d1a5c;box-shadow:0 5px 0 #070b22}
+body.at10 .mission{overflow:hidden}
+body.at10 .mission::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);animation:at10shine 1.1s .4s ease-out both;pointer-events:none}
+@keyframes at10shine{to{left:120%}}
+body.at10 .btn.go{background:linear-gradient(#1fc06f,#14a05a);box-shadow:0 5px 0 #0b6b3b,0 10px 18px rgba(20,160,90,.3)}
+body.at10 .btn:not(:disabled):hover{transform:translateY(-2px)}
+body.at10 .btn:not(:disabled):active{transform:translateY(3px)}
+
+/* plan de l'atelier : jauge d'énergie qui se recharge */
+body.at10 .gbar{box-shadow:inset 0 0 0 2px #ffd400}
+body.at10 .gbar i{background:repeating-linear-gradient(45deg,#ffe98a 0 8px,#ffd400 8px 16px);box-shadow:0 0 12px #ffd400}
+body.at10 .mapc .mapw{background:#070b22}
+
+/* écran d'accueil */
+body.at10 #f{background:light-dark(#eef2ff,#121a40);border-color:light-dark(#c9d4ff,#2c3770)}
+body.at10 #f .btn.go{min-height:62px;font-size:23px;padding:10px 44px}
+body.at10 .pvi i{background:radial-gradient(circle at 50% 30%,#fff,#dfe6fb)}
+
+/* mot secret et diplôme */
+body.at10 .ws.f{border-color:#2346d6}
+body.at10 .dip{box-shadow:inset 0 0 0 8px #fff,inset 0 0 0 11px #ffd400,0 0 40px rgba(255,212,0,.35)}
+
+@media(max-width:600px){body.at10 .top h1::before{width:26px;height:26px;background-size:18px;border-radius:8px}}
 </style>
 <main id="stage"></main>
 </div>
 
+<script>
+/* Lecteur de cinématiques des escape games « 10 min » (window.CINE).
+   Inspiré du lecteur des jeux aventure (aventures/engine.js), mais autonome : il marche dans le moteur
+   des jeux classiques (engine.js) et dans « L'atelier en panne ». Chargé AVANT le fichier du jeu.
+
+   Une scène : { svg:'<svg viewBox="0 0 960 540">…</svg>' (ou une fonction qui le renvoie), dur: ms,
+                 title: ms où le titre apparaît, sfx:[[ms,'nom'],…] }
+   CINE.play(scène, 'Lieu', 'Titre') → Promise (résolue à la fin, ou quand on clique « Passer »).
+   Le jeu peut brancher : CINE.muted = () => true/false (bouton Son du jeu).
+   Les animations des dessins sont dans cine.css (.pop, .draw, .fadein, .mv, .fall, .wob, .flash, .out…). */
+(function () {
+'use strict';
+const CINE = window.CINE = {};
+const r1 = n => +(+n).toFixed(1);
+const P2 = (cx, cy, r, a) => [r1(cx + r * Math.cos(a * Math.PI / 180)), r1(cy - r * Math.sin(a * Math.PI / 180))];
+const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+
+/* ---------- Aides de dessin (mêmes noms que dans les jeux aventure) ---------- */
+CINE.h = {
+  r1, P2,
+  SVG0: '<svg viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice" aria-hidden="true">',
+  D: s => `style="--d:${s}s"`,
+  rnd: seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647,
+  seg: (x1, y1, x2, y2, extra = '') => `<path d="M${x1} ${y1} L${x2} ${y2}" pathLength="1" ${extra}/>`,
+  path: (d, extra = '') => `<path d="${d}" pathLength="1" ${extra}/>`,
+  arcQ: (cx, cy, r, a1, a2, extra = '') => {
+    const [x1, y1] = P2(cx, cy, r, a1), [x2, y2] = P2(cx, cy, r, a2);
+    return `<path d="M${x1} ${y1} A${r} ${r} 0 ${a2 - a1 > 180 ? 1 : 0} 0 ${x2} ${y2}" pathLength="1" fill="none" ${extra}/>`;
+  },
+  /* insère un SVG (ex. le guide) à la position x, y avec la largeur w */
+  nest: (svg, x, y, w, cls = '') => `<g class="${cls}">` + svg.replace(/^\s*<svg[^>]*viewBox="([^"]+)"[^>]*>/, (m, vb) => {
+    const v = vb.split(/[\s,]+/).map(Number);
+    return `<svg x="${x}" y="${y}" width="${w}" height="${r1(w * v[3] / v[2])}" viewBox="${vb}" overflow="visible">`;
+  }) + '</g>',
+  glow: (id, sd = 4) => `<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${sd}" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`,
+  blur: (id, sd = 7) => `<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${sd}"/></filter>`,
+  /* texte de scène (police d'affichage du jeu) */
+  T: (x, y, s, size = 34, fill = '#fff', extra = '') => `<text x="${x}" y="${y}" class="tx" font-size="${size}" fill="${fill}" text-anchor="middle" ${extra}>${s}</text>`,
+  /* étiquette arrondie qui apparaît (pop) au temps d */
+  tag: (x, y, s, d, bg = '#ffd400', fg = '#141a33', size = 22, w = 0) => {
+    const W = w || Math.round(s.replace(/<[^>]+>/g, '').length * size * .58 + 34);
+    return `<g transform="translate(${x} ${y})"><g class="pop" style="--d:${d}s"><rect x="${-W / 2}" y="-23" width="${W}" height="46" rx="23" fill="${bg}" stroke="#141a33" stroke-width="3"/><text y="${r1(size * .36)}" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="${size}" fill="${fg}">${s}</text></g></g>`;
+  },
+  check: (x, y, d, r = 22) => `<g transform="translate(${x} ${y})"><g class="pop" style="--d:${d}s"><circle r="${r}" fill="#14a05a" stroke="#fff" stroke-width="4"/><path d="M${-r * .45} 0 L${-r * .1} ${r * .36} L${r * .5} ${-r * .38}" fill="none" stroke="#fff" stroke-width="${r * .26}" stroke-linecap="round" stroke-linejoin="round"/></g></g>`,
+  cross: (x, y, d, r = 22) => `<g transform="translate(${x} ${y})"><g class="pop" style="--d:${d}s"><circle r="${r}" fill="#e03131" stroke="#fff" stroke-width="4"/><path d="M${-r * .38} ${-r * .38} L${r * .38} ${r * .38} M${r * .38} ${-r * .38} L${-r * .38} ${r * .38}" stroke="#fff" stroke-width="${r * .26}" stroke-linecap="round"/></g></g>`,
+};
+
+/* ---------- Sons (synthèse, rien à télécharger) ---------- */
+CINE.muted = () => false;
+let AC = null;
+function tone(fq, d = .12, type = 'sine', v = .08, delay = 0, f2) {
+  if (CINE.muted()) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(fq, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .03);
+  } catch (e) {}
+}
+const sfx = CINE.sfx = {
+  click: () => tone(620, .06, 'triangle', .05),
+  good: () => { tone(784, .1, 'triangle', .07); tone(1175, .16, 'triangle', .07, .08); },
+  bad: () => { tone(220, .16, 'square', .035); tone(165, .22, 'square', .035, .1); },
+  unlock: () => [523, 659, 784, 1047].forEach((q, i) => tone(q, .2, 'triangle', .08, i * .085)),
+  win: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((q, i) => tone(q, .28, 'triangle', .08, i * .11)),
+  tick: () => tone(1250, .04, 'square', .02),
+  rumble: () => { tone(55, .9, 'sawtooth', .05); tone(41, 1.1, 'sawtooth', .045, .08); tone(70, .6, 'square', .02, .15); },
+  chime: () => { tone(1568, .5, 'sine', .05); tone(2093, .7, 'sine', .035, .06); },
+  rise: () => [392, 494, 587, 784].forEach((q, i) => tone(q, .35, 'sine', .045, i * .12)),
+  flap: () => { tone(900, .03, 'triangle', .02); tone(700, .03, 'triangle', .02, .07); },
+  bubble: () => [480, 640, 560, 820].forEach((q, i) => tone(q, .07, 'sine', .035, i * .07)),
+  ping: () => { tone(1480, .9, 'sine', .05); tone(1480, .7, 'sine', .015, .35); },
+  /* sons ajoutés pour les ateliers et le centre de tri */
+  zap: () => { tone(1800, .08, 'sawtooth', .03, 0, 300); tone(2400, .06, 'square', .02, .07, 500); tone(900, .1, 'sawtooth', .025, .14, 200); },
+  alarm: () => [0, .36, .72].forEach(t => { tone(880, .17, 'square', .03, t); tone(660, .17, 'square', .03, t + .18); }),
+  clank: () => { tone(320, .09, 'square', .045); tone(1900, .14, 'triangle', .03, .01); tone(130, .18, 'triangle', .04, .02); },
+  whoosh: () => { tone(220, .35, 'sawtooth', .018, 0, 900); tone(660, .3, 'triangle', .015, .05, 240); },
+  powerup: () => { tone(110, .9, 'sawtooth', .035, 0, 880); tone(220, .9, 'triangle', .03, .05, 1320); },
+  powerdown: () => { tone(880, 1, 'sawtooth', .03, 0, 70); tone(660, 1.1, 'triangle', .025, .05, 50); },
+  motor: () => { tone(90, 1.2, 'sawtooth', .025, 0, 140); tone(180, 1.2, 'square', .012, .02, 280); },
+  beep: () => tone(1046, .09, 'square', .03),
+  magnet: () => { tone(140, .5, 'sine', .06, 0, 220); tone(2600, .06, 'triangle', .03, .45); },
+  pop: () => tone(520, .08, 'sine', .06, 0, 900),
+  fanfare: () => [523, 523, 659, 784, 659, 784, 1047].forEach((q, i) => tone(q, i === 6 ? .6 : .18, 'triangle', .07, [0, .14, .28, .42, .62, .76, .94][i])),
+};
+
+/* ---------- Lecteur ---------- */
+const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const escH = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let busy = null;
+CINE.playing = () => !!busy;
+CINE.play = function (sc, where, title) {
+  if (!sc || reduced()) return Promise.resolve();
+  if (busy) return busy;
+  const dur = sc.dur || 5500;
+  const svg = typeof sc.svg === 'function' ? sc.svg() : sc.svg;
+  try { speechSynthesis.cancel(); } catch (e) {}
+  const back = document.activeElement;
+  const ov = document.createElement('div');
+  ov.id = 'cinema'; ov.className = 'cine';
+  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', (where ? where + ' — ' : '') + (title || 'Cinématique'));
+  ov.innerHTML = `<div class="cn-stage" style="--dur:${dur}ms;--tt:${sc.title || dur - 1600}ms">
+      <div class="cn-art">${svg}</div><div class="cn-vig"></div>
+      <div class="cn-title">${where ? `<small>${escH(where)}</small>` : ''}<b>${escH(title || '')}</b></div>
+      <div class="cn-bar" aria-hidden="true"><i></i></div>
+      <button type="button" class="cn-skip">Passer ${ARROW}</button>
+    </div>`;
+  document.body.append(ov);
+  document.documentElement.classList.add('cine-on');
+  const timers = (sc.sfx || []).map(([t, n]) => setTimeout(() => sfx[n] && sfx[n](), t));
+  const skip = ov.querySelector('.cn-skip');
+  try { skip.focus({ preventScroll: true }); } catch (e) {}
+  busy = new Promise(res => {
+    let done = false;
+    const end = () => {
+      if (done) return; done = true; timers.forEach(clearTimeout);
+      removeEventListener('keydown', key, true);
+      ov.classList.add('out');
+      setTimeout(() => { ov.remove(); document.documentElement.classList.remove('cine-on'); busy = null; try { back && back.focus && back.focus({ preventScroll: true }); } catch (e) {} res(); }, 420);
+    };
+    const key = e => { if (['Escape', 'Enter', ' ', 'ArrowRight'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); end(); } };
+    addEventListener('keydown', key, true);
+    ov.addEventListener('click', end);
+    setTimeout(end, dur);
+  });
+  return busy;
+};
+
+/* Chrono en pause pendant la cinématique : le jeu donne une fonction qui décale son départ. */
+CINE.timed = async function (shift, sc, where, title) {
+  const t = Date.now();
+  await CINE.play(sc, where, title);
+  try { shift(Date.now() - t); } catch (e) {}
+};
+
+/* Page « cinématiques » : un menu pour regarder toutes les scènes d'un jeu, une par une ou à la suite.
+   list = [{ sc, where, title, label }], o = { kicker, title, back:'lien du jeu' } */
+CINE.film = function (list, o = {}) {
+  list = list.filter(x => x && x.sc);
+  const m = document.createElement('div');
+  m.id = 'film';
+  m.innerHTML = `<div class="fm">
+    <p class="fm-kick">${escH(o.kicker || 'Escape game')} · Les cinématiques</p>
+    <h1>${escH(o.title || document.title)}</h1>
+    <p class="fm-sub">${list.length} cinématiques, dans l'ordre du jeu. Monte le son !</p>
+    <button type="button" class="fm-all">▶ Tout regarder à la suite</button>
+    <div class="fm-grid">${list.map((x, i) => `<button type="button" class="fm-card" data-i="${i}">
+      <div class="fm-thumb cine">${typeof x.sc.svg === 'function' ? x.sc.svg() : x.sc.svg}<div class="fm-play"><span>▶</span></div></div>
+      <small>${escH(x.label || '')}${x.where ? ' · ' + escH(x.where) : ''}</small><b>${escH(x.title || '')}</b></button>`).join('')}</div>
+    <p class="fm-note">Un clic sur la cinématique passe à la suivante. Touche Échap : retour à ce menu.</p>
+    ${o.back ? `<p class="fm-links"><a href="${o.back}">Jouer au jeu →</a> · <a href="../index.html">Tous les escape games</a></p>` : ''}</div>`;
+  document.body.append(m);
+  /* vignettes figées à l'instant où la scène est complète (juste avant le titre) */
+  requestAnimationFrame(() => m.querySelectorAll('.fm-thumb').forEach((th, i) => {
+    const sc = list[i].sc, t = sc.title || (sc.dur || 5500) - 1600;
+    th.getAnimations({ subtree: true }).forEach(a => { try { a.pause(); a.currentTime = t; } catch (e) {} });
+  }));
+  let stop = false, on = false;
+  async function run(from, all) {
+    if (on) return; on = true; stop = false; m.style.visibility = 'hidden';
+    for (let i = from; i < list.length && !stop; i++) {
+      await CINE.play(list[i].sc, list[i].where, list[i].title);
+      if (!all) break;
+      await new Promise(r => setTimeout(r, 300));
+    }
+    m.style.visibility = ''; on = false;
+  }
+  m.querySelector('.fm-all').onclick = () => run(0, true);
+  m.querySelectorAll('.fm-card').forEach(b => b.onclick = () => run(+b.dataset.i, false));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && on) stop = true; }, true);
+};
+})();
+
+</script>
+<script>
+/* « L'atelier en panne » · version courte (10 min) : cinématiques et nouveau décor.
+   Chargé APRÈS cine/cine.js (window.CINE) et AVANT le jeu : atelier.py l'ajoute à la version 10 min seulement.
+   Le jeu lit window.ATELIER10 :
+     look  : classes ajoutées au <body> (le style est dans atelier10/look.css)
+     decor : dessin SVG plein écran derrière le jeu
+     intro, final : { scene, place, title } ; final a aussi winScene, winPlace, winTitle
+     steps : { n° de l'épreuve dans ALL : { scene, place, title } } ; order : ordre des épreuves (page des cinématiques)
+   Scène 960 × 540, contenu important entre y = 80 et y = 460 (bandes noires du cinéma).
+   Règle : une animation CSS remplace l'attribut transform du même élément,
+   donc toujours <g transform="…"><g class="pop">…</g></g>. */
+(function () {
+'use strict';
+const {r1,SVG0,nest,glow,blur,tag,check,cross}=window.CINE.h;
+const FT='font-family="Nunito,sans-serif" font-weight="900"';
+const TXT=(x,y,s,size=16,fill='#fff',extra='')=>`<text x="${x}" y="${y}" ${FT} font-size="${size}" fill="${fill}" text-anchor="middle" ${extra}>${s}</text>`;
+
+/* ---------- Boulon (même dessin que dans le jeu, viewBox 0 0 200 250) ---------- */
+const MOUTH={sad:'M84 94 Q100 84 116 94',ok:'M86 90 H114',happy:'M82 86 Q100 102 118 86',wow:'M92 90 a8 7 0 1 0 16 0 a8 7 0 1 0 -16 0'};
+const mouth=(m,cls='',st='')=>`<path d="${MOUTH[m]}" fill="none" stroke="#7ff0ff" stroke-width="4" stroke-linecap="round" class="${cls}" style="${st}"/>`;
+const eyes=(c,cls='',st='')=>`<g fill="${c}" class="${cls}" style="${st}"><circle cx="82" cy="72" r="9"/><circle cx="118" cy="72" r="9"/></g>`;
+/* hélices du ventilateur (le cercle invisible garde le centre de rotation au milieu) */
+const BLADES=`<circle r="34" fill="none"/>${[0,120,240].map(a=>`<ellipse cy="-17" rx="8" ry="15" fill="#ffd400" transform="rotate(${a})"/>`).join('')}<circle r="6" fill="#c9d4ff"/>`;
+const fan=(spin,dd=.45,cls='',st='')=>`<g transform="translate(100 172)"><g class="${cls}" style="${st}"><g class="${spin?'spin':''}" style="--dd:${dd}s">${BLADES}</g></g></g>`;
+const BOULON=(o={})=>`<svg viewBox="0 0 200 250">
+ <line x1="100" y1="34" x2="100" y2="10" stroke="#2346d6" stroke-width="5"/><circle cx="100" cy="9" r="8" fill="${o.ant||'#ffd400'}"/>
+ <rect x="42" y="34" width="116" height="84" rx="22" fill="#c9d4ff" stroke="#2346d6" stroke-width="5"/>
+ <rect x="28" y="62" width="14" height="28" rx="5" fill="#2346d6"/><rect x="158" y="62" width="14" height="28" rx="5" fill="#2346d6"/>
+ <rect x="58" y="50" width="84" height="52" rx="14" fill="#141a33"/>
+ ${o.eyes||eyes('#7ff0ff')}${o.mouth||mouth(o.m||'ok')}
+ <rect x="88" y="118" width="24" height="12" fill="#2346d6"/>
+ <rect x="48" y="128" width="104" height="92" rx="18" fill="#c9d4ff" stroke="#2346d6" stroke-width="5"/>
+ <rect x="20" y="138" width="26" height="60" rx="13" fill="#2346d6"/><rect x="154" y="138" width="26" height="60" rx="13" fill="#2346d6"/>
+ <circle cx="100" cy="172" r="32" fill="#141a33" stroke="#2346d6" stroke-width="5"/>
+ ${o.fan!=null?o.fan:fan(o.spin)}
+ <rect x="62" y="220" width="26" height="22" rx="6" fill="#2346d6"/><rect x="112" y="220" width="26" height="22" rx="6" fill="#2346d6"/>
+ ${o.extra||''}</svg>`;
+
+/* ---------- L'atelier : panneau perforé, outils, lampes, sol avec ruban de sécurité ---------- */
+const TOOLS=`<g stroke="#3d2a12" stroke-width="2.5" stroke-linejoin="round">
+ <g transform="translate(140 124) rotate(-8)"><rect x="-5" y="0" width="11" height="96" rx="4" fill="#c0843f"/><rect x="-27" y="-14" width="54" height="21" rx="4" fill="#868e96"/></g>
+ <g transform="translate(250 126)"><path d="M0 2 H122 V30 L0 58Z" fill="#ced4da"/><path d="M4 56 l8 -4 l0 4 l8 -4 l0 4 l8 -4 l0 4 l8 -4 l0 4 l8 -4 l0 4 l8 -4 l0 4 l8 -4 l0 4 l8 -4 l0 4 l8 -4 l0 4 l8 -4 l0 4 l8 -4 l0 4 l8 -4 l0 4 l8 -4" fill="none" stroke-width="1.6"/><rect x="-38" y="-6" width="44" height="58" rx="15" fill="#e8590c"/><rect x="-27" y="9" width="21" height="27" rx="9" fill="#b88a52"/></g>
+ <g transform="translate(470 118) rotate(10)"><rect x="-6" y="16" width="13" height="104" rx="5" fill="#adb5bd"/><path d="M-19 0 a19 19 0 1 0 38 0 l-9 0 l0 12 l-20 0 l0 -12z" fill="#adb5bd"/></g>
+ <g transform="translate(570 116)"><rect x="-10" y="0" width="20" height="52" rx="8" fill="#e03131"/><rect x="-3.5" y="52" width="7" height="68" fill="#ced4da"/></g>
+ <g transform="translate(660 120)" fill="none" stroke-linecap="round"><path d="M-5 0 L-14 64 M5 0 L14 64" stroke="#495057" stroke-width="9"/><path d="M-14 64 L-22 130 M14 64 L22 130" stroke="#1971c2" stroke-width="13"/></g>
+ <g transform="translate(790 190)"><rect x="-34" y="-34" width="68" height="68" rx="16" fill="#ffd400"/><circle r="13" fill="#141a33"/><rect x="33" y="18" width="62" height="11" fill="#ffe066"/></g>
+</g>`;
+const WS=(p,o={})=>{const lit=o.lit!==false,lc=o.lampCls||'';
+ return `<defs>
+ <linearGradient id="${p}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121a3d"/><stop offset=".75" stop-color="#22306b"/><stop offset="1" stop-color="#2a3a80"/></linearGradient>
+ <linearGradient id="${p}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b5538"/><stop offset="1" stop-color="#3a2d1d"/></linearGradient>
+ <linearGradient id="${p}c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3bf" stop-opacity=".4"/><stop offset="1" stop-color="#fff3bf" stop-opacity="0"/></linearGradient>
+ <pattern id="${p}h" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="2.8" fill="#6e4b22"/></pattern>
+ <pattern id="${p}t" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="17" height="34" fill="#ffd400"/><rect x="17" width="17" height="34" fill="#141a33"/></pattern>
+ ${glow(p+'g',6)}${blur(p+'b',8)}</defs>
+ <rect width="960" height="540" fill="url(#${p}w)"/>
+ <rect x="60" y="96" width="840" height="204" rx="8" fill="#b88a52"/><rect x="60" y="96" width="840" height="204" rx="8" fill="url(#${p}h)"/>
+ <rect x="60" y="96" width="840" height="204" rx="8" fill="none" stroke="#7a5426" stroke-width="5"/>
+ ${o.tools===false?'':TOOLS}
+ <rect y="40" width="960" height="26" fill="#0b1030"/>
+ ${[240,720].map(x=>`<path d="M${x} 66 V98" stroke="#0b1030" stroke-width="4"/><path d="M${x-30} 118 L${x-14} 98 H${x+14} L${x+30} 118Z" fill="#2b3036"/><ellipse cx="${x}" cy="118" rx="30" ry="6" fill="#4a5070"/>${lit?`<g ${lc}><ellipse cx="${x}" cy="118" rx="30" ry="6" fill="#fff6c8"/><path d="M${x-30} 118 L${x-210} 404 H${x+210} L${x+30} 118Z" fill="url(#${p}c)"/></g>`:''}`).join('')}
+ <rect y="404" width="960" height="136" fill="url(#${p}f)"/>
+ <rect y="397" width="960" height="14" fill="url(#${p}t)"/><path d="M0 397 H960 M0 411 H960" stroke="#0b1030" stroke-width="2"/>
+ ${lit?'':`<rect width="960" height="540" fill="#050a24" opacity="${o.dim==null?.42:o.dim}"/>`}`};
+
+/* ---------- Petits dessins ---------- */
+const BEACON=(x,y,c,d,p)=>`<g transform="translate(${x} ${y})"><rect x="-14" y="6" width="28" height="12" rx="3" fill="#343a40"/><path d="M-12 8 a12 14 0 0 1 24 0z" fill="${c}"/><g class="blink" style="--d:${d}s;--dd:.5s"><circle cy="-2" r="22" fill="${c}" opacity=".55" filter="url(#${p}b)"/></g></g>`;
+/* batterie de Boulon ; fill : classe et style de la charge jaune */
+const BATT=(x,y,cls='',st='',s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-27" y="-44" width="54" height="88" rx="10" fill="#0a1030" stroke="#c5d3ff" stroke-width="4"/><rect x="-10" y="-54" width="20" height="10" rx="3" fill="#c5d3ff"/><g class="${cls}" style="${st}"><rect x="-19" y="-36" width="38" height="72" rx="6" fill="#ffd400"/><path d="M5 -24 L-9 3 H1 L-4 25 L11 -4 H1Z" fill="#141a33"/></g></g>`;
+const LOUPE=`<circle r="44" fill="#a5d8ff" fill-opacity=".22" stroke="#141a33" stroke-width="10"/><circle r="44" fill="none" stroke="#ffd400" stroke-width="5"/><path d="M32 32 L70 70" stroke="#141a33" stroke-width="18" stroke-linecap="round"/><path d="M35 35 L68 68" stroke="#c0843f" stroke-width="10" stroke-linecap="round"/>`;
+/* un élève de l'atelier, debout sur le sol (y = 404), bras droit tendu ; o.tool : outil dans la main (0,0 = la main) */
+const KID=(x,o={})=>{const sk=o.sk||'#f1c27d',c=o.c||'#4dabf7',pc=o.pc||'#34406b',hc=o.hc||'#5c3a1a';
+ const gl=o.gl?`<g fill="#a5d8ff" fill-opacity=".6" stroke="#141a33" stroke-width="2.5"><rect x="-17" y="-157" width="15" height="12" rx="4"/><rect x="3" y="-157" width="15" height="12" rx="4"/></g><path d="M-2 -151 H3" stroke="#141a33" stroke-width="2.5"/>`:'';
+ return `<g transform="translate(${x} 404)">
+ <ellipse cy="2" rx="36" ry="7" fill="#000" opacity=".25"/>
+ <rect x="-15" y="-62" width="12" height="60" rx="5" fill="${pc}"/><rect x="3" y="-62" width="12" height="60" rx="5" fill="${pc}"/>
+ <rect x="-20" y="-8" width="19" height="9" rx="4" fill="#212529"/><rect x="2" y="-8" width="19" height="9" rx="4" fill="#212529"/>
+ ${o.hair==='long'?`<path d="M-23 -154 C-32 -128 -28 -104 -14 -96 L-10 -124Z" fill="${hc}"/>`:''}
+ <rect x="-22" y="-126" width="44" height="70" rx="15" fill="${c}"/>${o.apron?`<path d="M-14 -114 H14 V-58 H-14Z" fill="#495057"/>`:''}
+ <path d="M-16 -112 L-24 -80" stroke="${c}" stroke-width="12" stroke-linecap="round"/><circle cx="-25" cy="-76" r="6" fill="${sk}"/>
+ <path d="M14 -114 L34 -98 L52 -98" stroke="${c}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="56" cy="-98" r="6.5" fill="${sk}"/>
+ <rect x="-5" y="-136" width="10" height="12" fill="${sk}"/><circle cy="-150" r="22" fill="${sk}"/>
+ <path d="M-22 -150 C-25 -178 24 -180 22 -152 C14 -164 -6 -168 -22 -150Z" fill="${hc}"/>
+ <circle cx="-7" cy="-150" r="2.6" fill="#141a33"/><circle cx="9" cy="-150" r="2.6" fill="#141a33"/>
+ <path d="M-4 -139 q5 4 10 0" stroke="#141a33" stroke-width="2" fill="none" stroke-linecap="round"/>
+ ${gl}<g transform="translate(56 -98)">${o.tool||''}</g></g>`};
+const DRILL=`<rect x="-10" y="-12" width="42" height="19" rx="6" fill="#f08c00" stroke="#141a33" stroke-width="2"/><rect x="-6" y="4" width="13" height="22" rx="4" fill="#495057"/><rect x="32" y="-6" width="10" height="8" fill="#495057"/><rect x="42" y="-4" width="20" height="4" fill="#ced4da"/>`;
+const SAW=`<rect x="-9" y="-10" width="17" height="24" rx="7" fill="#e8590c" stroke="#141a33" stroke-width="2"/><path d="M8 -6 H74 V8 L8 15Z" fill="#ced4da" stroke="#495057" stroke-width="2"/>`;
+const BENCH=(x,w=160)=>`<g transform="translate(${x} 404)"><rect x="${-w/2+12}" y="-86" width="12" height="86" fill="#8b5a2b"/><rect x="${w/2-24}" y="-86" width="12" height="86" fill="#8b5a2b"/><rect x="${-w/2}" y="-100" width="${w}" height="15" rx="3" fill="#c8955f" stroke="#7a5426" stroke-width="3"/><rect x="${-w/2+20}" y="-112" width="${w-40}" height="12" rx="2" fill="#e9c38a" stroke="#b08a4f" stroke-width="2"/></g>`;
+const SIGN={
+ gl:`<circle r="30" fill="#1971c2" stroke="#fff" stroke-width="4"/><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><rect x="-21" y="-8" width="17" height="14" rx="5"/><rect x="4" y="-8" width="17" height="14" rx="5"/><path d="M-4 -3 H4 M-21 -4 L-26 -9 M21 -4 L26 -9"/></g>`,
+ gv:`<circle r="30" fill="#1971c2" stroke="#fff" stroke-width="4"/><g fill="#fff"><rect x="-12" y="-6" width="25" height="26" rx="7"/>${[-11,-4,3,10].map(x=>`<rect x="${x-3}" y="-21" width="7" height="20" rx="3.5"/>`).join('')}<rect x="-22" y="-4" width="8" height="17" rx="4" transform="rotate(-32 -18 4)"/></g>`,
+ el:`<path d="M0 -32 L34 27 H-34Z" fill="#ffd400" stroke="#141a33" stroke-width="4" stroke-linejoin="round"/><path d="M4 -13 L-8 8 H0 L-4 21 L10 0 H2Z" fill="#141a33"/>`
+};
+/* composants électriques (épreuve du circuit) */
+const COMP={
+ pile:`<rect x="-27" y="-13" width="48" height="26" rx="5" fill="#212529"/><rect x="-27" y="-13" width="20" height="26" rx="5" fill="#f08c00"/><rect x="-14" y="-13" width="7" height="26" fill="#f08c00"/><rect x="21" y="-6" width="7" height="12" rx="2" fill="#adb5bd"/><text x="7" y="6" ${FT} font-size="16" fill="#fff" text-anchor="middle">+</text>`,
+ inter:`<rect x="-30" y="4" width="60" height="12" rx="4" fill="#495057"/><circle cx="-19" cy="4" r="5.5" fill="#141a33"/><circle cx="19" cy="4" r="5.5" fill="#141a33"/><path d="M-19 4 L14 -18" stroke="#e03131" stroke-width="6" stroke-linecap="round"/>`,
+ moteur:`<circle r="19" fill="#e9ecef" stroke="#495057" stroke-width="4"/><text y="7" ${FT} font-size="20" fill="#495057" text-anchor="middle">M</text><rect x="19" y="-3" width="12" height="6" fill="#adb5bd"/>`,
+ gomme:`<g transform="rotate(-12)"><rect x="-26" y="-13" width="52" height="26" rx="6" fill="#f783ac"/><rect x="-2" y="-13" width="28" height="26" rx="6" fill="#4dabf7"/><rect x="-2" y="-13" width="8" height="26" fill="#4dabf7"/></g>`,
+ bouchon:`<path d="M-15 -17 H15 L12 17 H-12Z" fill="#c0843f" stroke="#7a5426" stroke-width="2.5"/><g fill="#7a5426"><circle cx="-5" cy="-6" r="2"/><circle cx="6" cy="2" r="2"/><circle cx="-3" cy="9" r="2"/></g>`
+};
+const CCARD=(k,lab)=>`<rect x="-48" y="-42" width="96" height="84" rx="14" fill="#fff" stroke="#c5d3ff" stroke-width="3"/><g transform="translate(0 -8)">${COMP[k]}</g>${TXT(0,31,lab,13,'#141a33')}`;
+/* la boîte à outils rouge de Boulon (origine : milieu du haut de la caisse) */
+const TBOX=lid=>`<rect x="-180" y="0" width="360" height="110" rx="12" fill="#e03131" stroke="#8a1c1c" stroke-width="5"/><rect x="-180" y="34" width="360" height="9" fill="#8a1c1c"/>${[-140,140].map(x=>`<rect x="${x-12}" y="22" width="24" height="26" rx="4" fill="#adb5bd" stroke="#495057" stroke-width="2"/>`).join('')}${lid?'':`<path d="M-62 0 V-26 H62 V0" fill="none" stroke="#495057" stroke-width="12" stroke-linejoin="round"/>`}`;
+const LOCK=`<path d="M-14 -8 V-22 a14 14 0 0 1 28 0 V-8" stroke="#868e96" stroke-width="7" fill="none"/><rect x="-25" y="-10" width="50" height="42" rx="9" fill="#ffd400" stroke="#c9a600" stroke-width="3"/><circle cy="7" r="6" fill="#141a33"/><rect x="-3" y="9" width="6" height="13" rx="2" fill="#141a33"/>`;
+const TILE=(s,bg='#ffd400')=>`<rect x="-23" y="-28" width="46" height="56" rx="9" fill="${bg}" stroke="#fff" stroke-width="4"/><text y="14" text-anchor="middle" font-family="'Baloo 2',Nunito,sans-serif" font-weight="800" font-size="38" fill="#141a33">${s}</text>`;
+const confetti=(n,d0)=>{const cols=['#ffd400','#2346d6','#14a05a','#e64980','#4dabf7'];return Array.from({length:n},(_,i)=>`<rect x="${r1(20+i*(920/n))}" y="40" width="${8+i%3*3}" height="${12+i%2*6}" rx="2" fill="${cols[i%5]}" class="conf" style="--d:${r1(d0+(i*37%100)/60)}s;--dd:${r1(2.4+(i%4)*.3)}s;--cy:${380+(i*53%120)}px;--cr:${(i%2?1:-1)*(360+i*20)}deg"/>`).join('')};
+
+/* =====================================================================
+   0. Introduction — Boulon surchauffe, le courant saute, les batteries se vident
+   ===================================================================== */
+const SC_INTRO=(()=>{const p='ai',BX=230,BY=150,BW=200,s=BW/200;
+ const puff=(x,y,r,d)=>`<circle cx="${r1(BX+x*s)}" cy="${r1(BY+y*s)}" r="${r}" fill="#ced4da" class="puff" style="--d:${d}s;--dd:2s"/>`;
+ const spark=(x,y,sx,sy,d)=>`<path d="M${x} ${y} l6 -10 l4 8 l8 -12" stroke="#ffe066" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" class="spark" style="--d:${d}s;--sx:${sx}px;--sy:${sy}px" filter="url(#${p}g)"/>`;
+ const boulon=BOULON({
+  eyes:eyes('#7ff0ff','out','--o:2.7s')+eyes('#5a7f8a','fadein','--d:2.7s;--dd:.2s'),
+  mouth:mouth('happy','out','--o:1.4s')+mouth('sad','fadein','--d:1.4s;--dd:.3s'),
+  fan:fan(true,.3,'out','--o:2.7s')+fan(false,0,'fadein','--d:2.7s;--dd:.2s'),
+  ant:'#ffd400'});
+ return {dur:7600,title:5900,sfx:[[200,'motor'],[1400,'rumble'],[1800,'bad'],[2250,'zap'],[2700,'powerdown'],[3050,'alarm'],[3200,'beep'],[3500,'beep'],[3800,'beep'],[4100,'beep'],[4500,'pop']],svg:`${SVG0}${WS(p,{lampCls:'class="light" style="--d:2.7s;--dd:.25s"'})}
+ <g transform="translate(560 404)"><rect x="-120" y="-100" width="240" height="15" rx="3" fill="#c8955f" stroke="#7a5426" stroke-width="3"/><rect x="-108" y="-86" width="12" height="86" fill="#8b5a2b"/><rect x="96" y="-86" width="12" height="86" fill="#8b5a2b"/></g>
+ <g transform="translate(520 132)"><rect x="-16" y="0" width="32" height="160" rx="16" fill="#fff" stroke="#141a33" stroke-width="4"/>
+  ${[30,60,90,120].map(y=>`<path d="M16 ${y} h-10" stroke="#141a33" stroke-width="3"/>`).join('')}
+  <circle cy="168" r="25" fill="#e03131" stroke="#141a33" stroke-width="4"/>
+  <g transform="translate(0 160)"><g class="grow" style="--d:.5s;--dd:1.7s"><rect x="-8" y="-150" width="16" height="152" rx="8" fill="#e03131"/></g></g></g>
+ <g class="out" style="--o:4.2s">${tag(650,146,'Trop chaud !',1.9,'#e03131','#fff',22)}</g>
+ <g class="shk" style="--d:1.5s">${nest(boulon,BX,BY,BW,'')}</g>
+ ${puff(150,24,12,1.4)}${puff(162,18,9,1.9)}${puff(140,14,8,2.4)}
+ ${spark(BX+92,BY+6,-26,-24,2.25)}${spark(BX+104,BY+4,28,-20,2.3)}${spark(BX+60,BY+60,-34,6,2.35)}
+ <rect width="960" height="540" fill="#050a24" class="dark" style="--d:2.7s;--dd:.25s;--to:.56"/>
+ <g class="fadein" style="--d:2.9s;--dd:.2s">${BEACON(880,112,'#ff3b30',2.9,p)}</g>
+ <g transform="translate(760 232)"><g class="fadein" style="--d:2.9s;--dd:.3s"><rect x="-160" y="-44" width="320" height="168" rx="18" fill="#0b1030" stroke="#3d55c4" stroke-width="4"/>${TXT(0,-16,'BATTERIES DE BOULON',15,'#c5d3ff','letter-spacing="2"')}</g></g>
+ <g class="fadein" style="--d:2.9s;--dd:.3s">${[0,1,2,3].map(i=>BATT(655+i*70,290,'out',`--o:${r1(3.15+i*.3)}s`,.9)).join('')}</g>
+ <g transform="translate(760 372)"><g class="pop" style="--d:4.3s">${TXT(0,0,'0 %',30,'#ff6b6b')}</g></g>
+ <rect width="960" height="540" fill="#ff2a2a" class="alarm" style="--d:3s;--ao:.13"/>
+ ${tag(480,96,'Boulon est en panne : ses batteries sont vides !',4.5,'#ffd400','#141a33',23)}
+ </svg>`};
+})();
+
+/* =====================================================================
+   1. Sécurité — la loupe de l'inspecteur passe sur les postes de l'atelier
+   ===================================================================== */
+const SC_SECU=(()=>{const p='a1';
+ /* trajet de la loupe en trois arrêts */
+ const A=[300,268],B=[492,404],C=[716,268];
+ const loupe=`<g transform="translate(${A[0]} ${A[1]})"><g class="pop" style="--d:1s"><g class="go" style="--d:1.75s;--dd:.5s;--tx:${B[0]-A[0]}px;--ty:${B[1]-A[1]}px"><g class="go" style="--d:2.55s;--dd:.5s;--tx:${C[0]-B[0]}px;--ty:${C[1]-B[1]}px">${LOUPE}</g></g></g></g>`;
+ return {dur:6800,title:5200,sfx:[[300,'pop'],[450,'pop'],[600,'pop'],[1000,'whoosh'],[1450,'bad'],[1800,'whoosh'],[2250,'bad'],[2600,'whoosh'],[3050,'good'],[3700,'chime']],svg:`${SVG0}${WS(p,{lit:false,dim:.3,tools:false})}
+ ${[['gl',390],['gv',480],['el',570]].map(([k,x],i)=>`<g transform="translate(${x} 168)"><g class="pop" style="--d:${r1(.3+i*.15)}s">${SIGN[k]}</g></g>`).join('')}
+ ${TXT(480,234,'SÉCURITÉ À L\'ATELIER',16,'#3d2a12','letter-spacing="2"')}
+ ${BENCH(352,170)}${KID(230,{c:'#e64980',hc:'#2b1a0e',hair:'long',tool:DRILL})}
+ ${BENCH(780,170)}${KID(652,{c:'#40c057',sk:'#c68642',hc:'#141a33',gl:true,apron:true,tool:SAW})}
+ <path d="M404 452 C436 420 466 462 500 436 S560 418 600 446" stroke="#f76707" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="594" y="438" width="24" height="16" rx="4" fill="#343a40" transform="rotate(20 606 446)"/>
+ ${loupe}
+ ${cross(300,196,1.45,24)}${cross(560,410,2.25,22)}${check(740,196,3.05,24)}
+ <g class="mv" style="--d:.5s;--dd:.8s;--fx:-200px">${nest(BOULON({m:'wow'}),2,300,120,'')}</g>
+ ${tag(480,96,'Inspecte l\'atelier : où sont les dangers ?',3.6,'#ffd400','#141a33',24)}
+ </svg>`};
+})();
+
+/* =====================================================================
+   2. Mot de passe — l'ordinateur verrouillé et les indices sur le bureau
+   ===================================================================== */
+const SC_MDP=(()=>{const p='a2';
+ const photo=`<rect x="-48" y="-42" width="96" height="80" rx="5" fill="#8b5a2b"/><rect x="-39" y="-33" width="78" height="62" fill="#a5d8ff"/>
+  <g transform="translate(0 6)"><path d="M-17 -10 L-13 -26 L-3 -16 Z M17 -10 L13 -26 L3 -16 Z" fill="#f08c00"/><circle r="17" fill="#f08c00"/><circle cx="-6" cy="-2" r="2.6" fill="#141a33"/><circle cx="6" cy="-2" r="2.6" fill="#141a33"/><path d="M-3 5 h6 l-3 3z" fill="#e64980"/><path d="M-20 4 h-12 M-20 8 h-11 M20 4 h12 M20 8 h11" stroke="#141a33" stroke-width="1.5"/></g>
+  <path d="M-12 38 L-20 60 M12 38 L20 60" stroke="#5c3a1a" stroke-width="5"/>`;
+ const card=`<path d="M-44 34 L-44 -30 L0 -40 L0 24Z" fill="#fff" stroke="#e64980" stroke-width="3" stroke-linejoin="round"/><path d="M0 -40 L44 -30 L44 34 L0 24Z" fill="#ffdeeb" stroke="#e64980" stroke-width="3" stroke-linejoin="round"/>
+  <g transform="translate(-22 -2)"><rect x="-13" y="0" width="26" height="16" rx="3" fill="#f783ac"/><rect x="-13" y="0" width="26" height="5" fill="#fff"/><path d="M-6 0 v-8 M0 0 v-10 M6 0 v-8" stroke="#ffd400" stroke-width="3" stroke-linecap="round"/></g>${TXT(22,8,'40',20,'#c2255c')}`;
+ const postit=`<rect x="-36" y="-34" width="72" height="68" fill="#fff176" stroke="#e6c200" stroke-width="2"/><path d="M-26 -16 h46 M-26 -2 h38 M-26 12 h44" stroke="#5c4d00" stroke-width="3" stroke-linecap="round"/>`;
+ const q=(x,y,d)=>`<g transform="translate(${x} ${y})"><g class="pop" style="--d:${d}s"><circle r="19" fill="#ffd400" stroke="#141a33" stroke-width="3"/>${TXT(0,9,'?',24,'#141a33')}</g></g>`;
+ return {dur:6800,title:5200,sfx:[[300,'beep'],[500,'tick'],[650,'tick'],[800,'tick'],[950,'tick'],[1100,'tick'],[1250,'tick'],[1550,'bad'],[2200,'pop'],[2500,'pop'],[2800,'pop'],[3150,'tick'],[3350,'tick'],[3550,'tick'],[3900,'chime']],svg:`${SVG0}${WS(p,{lit:false,dim:.4})}
+ <rect x="120" y="334" width="720" height="16" rx="4" fill="#c8955f" stroke="#7a5426" stroke-width="3"/><rect x="140" y="350" width="680" height="54" fill="#a8733f"/><path d="M480 350 V404" stroke="#7a5426" stroke-width="3"/><rect x="290" y="368" width="60" height="9" rx="4" fill="#7a5426"/><rect x="610" y="368" width="60" height="9" rx="4" fill="#7a5426"/>
+ <path d="M462 306 L452 334 H508 L498 306Z" fill="#343a40"/>
+ <g class="shk" style="--d:1.5s">
+  <rect x="320" y="122" width="320" height="188" rx="14" fill="#1d2333" stroke="#0b1030" stroke-width="4"/>
+  <rect x="334" y="136" width="292" height="160" rx="6" fill="#2346d6"/>
+  <g transform="translate(480 172)"><rect x="-16" y="-6" width="32" height="24" rx="4" fill="#ffd400"/><path d="M-9 -6 v-6 a9 9 0 0 1 18 0 v6" stroke="#ffd400" stroke-width="5" fill="none"/></g>
+  ${TXT(480,216,'MOT DE PASSE',15,'#c5d3ff','letter-spacing="3"')}
+  <rect x="380" y="228" width="200" height="34" rx="8" fill="#fff"/>
+  ${[0,1,2,3,4,5].map(i=>`<g transform="translate(${408+i*29} 245)"><g class="pop" style="--d:${r1(.45+i*.15)}s"><circle r="7" fill="#141a33"/></g></g>`).join('')}
+  <g transform="translate(480 280)"><g class="pop" style="--d:1.55s"><rect x="-110" y="-13" width="220" height="26" rx="13" fill="#e03131"/>${TXT(0,5,'Mot de passe incorrect',14)}</g></g>
+ </g>
+ <g transform="translate(700 196) rotate(9)"><g class="pop" style="--d:2.2s">${postit}</g></g>
+ <g transform="translate(240 276)"><g class="pop" style="--d:2.5s">${photo}</g></g>
+ <g transform="translate(740 296)"><g class="pop" style="--d:2.8s">${card}</g></g>
+ ${q(738,150,3.15)}${q(284,226,3.35)}${q(786,250,3.55)}
+ <g class="mv" style="--d:.5s;--dd:.8s;--fx:-200px">${nest(BOULON({m:'wow'}),18,286,110,'')}</g>
+ ${tag(480,96,'Les indices sont sur le bureau…',3.9,'#ffd400','#141a33',24)}
+ </svg>`};
+})();
+
+/* =====================================================================
+   3. Messages piégés — les messages arrivent, un hameçon en pêche certains
+   ===================================================================== */
+const SC_MSG=(()=>{const p='a3',X=410;
+ const MSG=(i,from,av,col,l1,l2,d)=>{const y=172+i*66;return `<g transform="translate(${X} ${y})"><g class="mv" style="--d:${d}s;--dd:.45s;--fy:26px">
+  <rect x="-98" y="0" width="196" height="58" rx="14" fill="#fff" stroke="#c5d3ff" stroke-width="2"/>
+  <circle cx="-78" cy="17" r="11" fill="${col}"/>${TXT(-78,22,av,13)}
+  <text x="-61" y="22" ${FT} font-size="12" fill="#2346d6">${from}</text>
+  <text x="-88" y="40" ${FT} font-size="12" fill="#141a33">${l1}</text><text x="-88" y="53" ${FT} font-size="12" fill="#141a33">${l2}</text></g></g>`};
+ const bad=i=>`<g class="fadein" style="--d:2.95s;--dd:.2s"><rect x="${X-104}" y="${166+i*66}" width="208" height="70" rx="18" fill="none" stroke="#ff3b30" stroke-width="5"/></g>`;
+ return {dur:7000,title:5400,sfx:[[400,'beep'],[900,'beep'],[1400,'beep'],[1900,'beep'],[2450,'whoosh'],[2950,'bad'],[3250,'bad'],[3450,'good'],[3650,'bad'],[3850,'good'],[4300,'chime']],svg:`${SVG0}${WS(p,{lit:false,dim:.45})}
+ <g transform="translate(${X} 270)"><g class="mv" style="--d:.1s;--dd:.6s;--fy:60px">
+  <rect x="-124" y="-176" width="248" height="356" rx="30" fill="#1d2333" stroke="#0b1030" stroke-width="5"/>
+  <rect x="-110" y="-150" width="220" height="308" rx="10" fill="#e9eefb"/>
+  <path d="M-110 -140 a10 10 0 0 1 10 -10 H100 a10 10 0 0 1 10 10 V-114 H-110Z" fill="#2346d6"/>
+  ${TXT(0,-126,'Messagerie de Boulon',14)}<circle cy="166" r="7" fill="#495057"/></g></g>
+ ${MSG(0,'Super Cadeau','?','#e03131','Tu as gagné un cadeau !','Clique vite ici >>>',.5)}
+ ${MSG(1,'Ta prof','P','#2346d6','Lunettes de protection','pour l\'atelier lundi.',1)}
+ ${MSG(2,'Service Jeux','?','#e03131','Ton compte va fermer !','Envoie ton mot de passe.',1.5)}
+ ${MSG(3,'Maman','M','#e64980','Je viens te chercher','à 16 h devant l\'école.',2)}
+ <g transform="translate(${X+84} 196)"><g class="mv" style="--d:2.45s;--dd:.55s;--fy:-210px"><path d="M0 -240 V-16" stroke="#dee2e6" stroke-width="2.5"/><path d="M0 -18 V6 a12 12 0 0 1 -24 0 l-5 -8" fill="none" stroke="#adb5bd" stroke-width="5" stroke-linecap="round"/></g></g>
+ ${bad(0)}${bad(2)}
+ ${cross(X+140,201,3.25,20)}${check(X+140,267,3.45,20)}${cross(X+140,333,3.65,20)}${check(X+140,399,3.85,20)}
+ <g class="mv" style="--d:.6s;--dd:.8s;--fx:-260px">${nest(BOULON({m:'wow'}),86,226,140,'')}</g>
+ ${tag(744,150,'Arnaque ou message normal ?',4.3,'#ffd400','#141a33',22)}
+ </svg>`};
+})();
+
+/* =====================================================================
+   4. Le circuit du ventilateur — il manque des pièces dans la boucle
+   ===================================================================== */
+const SC_CIRC=(()=>{const p='a4',S=[[290,250],[480,150],[670,250]];
+ const slot=([x,y],d)=>`<g transform="translate(${x} ${y})"><g class="pop" style="--d:${d}s"><rect x="-44" y="-44" width="88" height="88" rx="16" fill="#0d1d72" stroke="#ffd400" stroke-width="4" stroke-dasharray="10 7"/><g class="blink" style="--d:${r1(d+.4)}s;--dd:1.1s">${TXT(0,14,'?',40,'#ffd400')}</g></g></g>`;
+ const comp=(k,lab,x,y,d)=>`<g transform="translate(${x} ${y})"><g class="mv" style="--d:${d}s;--dd:.6s;--fx:${480-x}px;--fy:${250-y}px;--fs:.2;--fr:${x<480?-90:90}deg"><g class="bob" style="--d:${r1(d+.6)}s;--dd:${r1(1.4+(x+y)%5/10)}s">${CCARD(k,lab)}</g></g></g>`;
+ const zap=(x,y,d)=>`<g transform="translate(${x} ${y})"><g class="flash" style="--d:${d}s"><path d="M-14 -18 L4 -4 L-6 2 L14 18" stroke="#ffe066" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#${p}g)"/></g></g>`;
+ return {dur:6800,title:5200,sfx:[[200,'whoosh'],[1000,'pop'],[1150,'pop'],[1300,'pop'],[1700,'zap'],[2100,'pop'],[2300,'pop'],[2500,'pop'],[2700,'pop'],[2900,'pop'],[3700,'chime']],svg:`${SVG0}${WS(p,{lit:false,dim:.45,tools:false})}
+ <defs><pattern id="${p}q" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0 H0 V24" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="1.5"/></pattern></defs>
+ <rect x="196" y="84" width="568" height="316" rx="12" fill="#13287f" stroke="#0b1030" stroke-width="6"/><rect x="196" y="84" width="568" height="316" rx="12" fill="url(#${p}q)"/>
+ ${TXT(218,112,'SCHÉMA DU VENTILATEUR',12,'#c5d3ff','text-anchor="start" letter-spacing="1"').replace('text-anchor="middle" ','')}
+ <path d="M304 150 H656 Q670 150 670 164 V336 Q670 350 656 350 H304 Q290 350 290 336 V164 Q290 150 304 150Z" fill="none" stroke="#c5d3ff" stroke-width="7" pathLength="1" class="draw" style="--d:.2s;--dd:1.1s"/>
+ <g transform="translate(480 262)"><g class="pop" style="--d:.7s"><circle r="58" fill="#0d1d72" stroke="#c5d3ff" stroke-width="4"/>${[0,120,240].map(a=>`<ellipse cy="-26" rx="12" ry="25" fill="#ffd400" stroke="#c9a600" stroke-width="3" transform="rotate(${a+20})"/>`).join('')}<circle r="10" fill="#2346d6"/></g></g>
+ ${S.map((s,i)=>slot(s,r1(1+i*.15))).join('')}
+ ${zap(244,250,1.7)}${zap(526,150,1.8)}${zap(716,250,1.9)}
+ ${comp('pile','Pile',104,152,2.1)}${comp('gomme','Gomme',104,262,2.3)}${comp('bouchon','Bouchon',104,372,2.5)}
+ ${comp('inter','Interrupteur',856,152,2.7)}${comp('moteur','Moteur',856,262,2.9)}
+ <g class="mv" style="--d:.5s;--dd:.8s;--fx:200px">${nest(BOULON({m:'sad',eyes:eyes('#5a7f8a')}),806,326,100,'')}</g>
+ ${tag(480,430,'Quelles pièces ferment le circuit ?',3.6,'#ffd400','#141a33',22)}
+ </svg>`};
+})();
+
+/* =====================================================================
+   5. Le mot secret — la boîte à outils et ses lettres
+   ===================================================================== */
+const SC_BOX=(()=>{const p='a5',BXS=[330,430,530,630],SL=[387,449,511,573];
+ const rays=`<g opacity=".13">${Array.from({length:12},(_,i)=>`<path d="M0 0 L${r1(330*Math.cos(i*Math.PI/6-.12))} ${r1(330*Math.sin(i*Math.PI/6-.12))} L${r1(330*Math.cos(i*Math.PI/6+.12))} ${r1(330*Math.sin(i*Math.PI/6+.12))}Z" fill="#fff3bf"/>`).join('')}</g>`;
+ return {dur:6200,title:4600,sfx:[[200,'good'],[400,'tick'],[600,'tick'],[800,'tick'],[1000,'tick'],[1400,'whoosh'],[1550,'pop'],[1700,'pop'],[1850,'pop'],[2000,'pop'],[2600,'clank'],[3000,'ping']],svg:`${SVG0}${WS(p,{lit:true})}
+ <g transform="translate(480 330)"><g class="fadein" style="--d:2.4s;--dd:.6s"><g class="spin" style="--dd:16s">${rays}</g></g></g>
+ ${BXS.map((x,i)=>`<g transform="translate(${x} 166)"><g class="pop" style="--d:${r1(.3+i*.2)}s"><circle r="46" fill="#ffd400" opacity=".35" filter="url(#${p}b)"/>${BATT(0,0,'','',.85)}</g></g>`).join('')}
+ ${SL.map(x=>`<rect x="${x-25}" y="211" width="50" height="58" rx="10" fill="#0b1030" fill-opacity=".55" stroke="#ffd400" stroke-width="3" stroke-dasharray="7 5"/>`).join('')}
+ ${SL.map((x,i)=>`<g transform="translate(${x} 240)"><g class="mv" style="--d:${r1(1.45+i*.15)}s;--dd:.6s;--fx:${BXS[i]-x}px;--fy:-74px;--fr:${i%2?30:-30}deg;--fs:.5">${TILE('?')}</g></g>`).join('')}
+ <g transform="translate(480 294)">${TBOX(false)}</g>
+ <g transform="translate(480 352)"><g class="shk" style="--d:2.6s">${LOCK}</g></g>
+ <g class="mv" style="--d:.4s;--dd:.8s;--fx:-220px">${nest(BOULON({m:'happy',spin:true}),40,196,170,'')}</g>
+ ${tag(480,96,'Remets les lettres dans l\'ordre !',3,'#ffd400','#141a33',24)}
+ </svg>`};
+})();
+
+/* =====================================================================
+   6. Victoire — Boulon est réparé, l'atelier se rallume
+   ===================================================================== */
+const SC_WIN=(()=>{const p='a6';
+ const tool=(svg,x,d,r)=>`<g transform="translate(${x} 232) rotate(${r})"><g class="mv" style="--d:${d}s;--dd:.6s;--fy:80px;--fr:${-r*3}deg;--fs:.4">${svg}</g></g>`;
+ return {dur:7400,title:5800,sfx:[[150,'powerup'],[900,'motor'],[1300,'unlock'],[1700,'pop'],[1900,'pop'],[2100,'pop'],[2600,'good'],[3300,'fanfare']],svg:`${SVG0}${WS(p,{lit:true,tools:false})}
+ ${BEACON(880,112,'#40c057',.4,p)}
+ <g transform="translate(760 270)"><g class="go" style="--d:1.2s;--dd:.45s;--tr:-34deg;transform-origin:0% 100%"><rect x="-136" y="-22" width="272" height="24" rx="8" fill="#c92a2a" stroke="#8a1c1c" stroke-width="4"/></g></g>
+ ${tool(`<rect x="-6" y="-60" width="13" height="104" rx="5" fill="#adb5bd" stroke="#495057" stroke-width="2"/><path d="M-19 -60 a19 19 0 1 0 38 0 l-9 0 l0 12 l-20 0 l0 -12z" fill="#adb5bd" stroke="#495057" stroke-width="2"/>`,680,1.6,-18)}
+ ${tool(`<rect x="-10" y="-60" width="20" height="50" rx="8" fill="#e03131" stroke="#8a1c1c" stroke-width="2"/><rect x="-3.5" y="-10" width="7" height="62" fill="#ced4da"/>`,760,1.8,6)}
+ ${tool(`<rect x="-5" y="-40" width="11" height="90" rx="4" fill="#c0843f" stroke="#7a5426" stroke-width="2"/><rect x="-27" y="-56" width="54" height="21" rx="4" fill="#868e96" stroke="#495057" stroke-width="2"/>`,840,2,22)}
+ <g transform="translate(760 294) scale(.75)">${TBOX(true)}</g>
+ <rect width="960" height="540" fill="#fff" class="light" style="--dd:1s"/>
+ ${confetti(44,1.2)}
+ <g class="mv" style="--d:.5s;--dd:.8s;--fy:160px"><g class="bob" style="--d:1.3s;--dd:.45s">${nest(BOULON({m:'happy',fan:fan(true,.2),ant:'#40c057'}),230,138,210,'')}</g></g>
+ ${tag(480,96,'L\'atelier est rallumé !',3.5,'#ffd400','#141a33',30)}
+ </svg>`};
+})();
+
+/* =====================================================================
+   DÉCOR plein écran derrière le jeu (version 10 min)
+   ===================================================================== */
+const DECOR=`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs>
+ <linearGradient id="dw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f1638"/><stop offset=".74" stop-color="#1c2858"/><stop offset="1" stop-color="#22306b"/></linearGradient>
+ <linearGradient id="dc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3bf" stop-opacity=".16"/><stop offset="1" stop-color="#fff3bf" stop-opacity="0"/></linearGradient>
+ <pattern id="dh" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="15" cy="15" r="3.4" fill="#3d2a12"/></pattern>
+ <pattern id="dt" width="44" height="44" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="22" height="44" fill="#ffd400"/><rect x="22" width="22" height="44" fill="#141a33"/></pattern></defs>
+ <rect width="1600" height="900" fill="url(#dw)"/>
+ <g opacity=".42">${[[70,520],[650,330],[1040,490]].map(([x,w])=>`<rect x="${x}" y="150" width="${w}" height="300" rx="10" fill="#8a6a42"/><rect x="${x}" y="150" width="${w}" height="300" rx="10" fill="url(#dh)"/>`).join('')}
+  <g transform="translate(40 60) scale(1.5)">${TOOLS}</g></g>
+ <rect y="60" width="1600" height="34" fill="#0a0f2b"/>
+ ${[400,1200].map(x=>`<path d="M${x} 94 V140" stroke="#0a0f2b" stroke-width="6"/><path d="M${x-40} 166 L${x-18} 140 H${x+18} L${x+40} 166Z" fill="#2b3036"/><ellipse cx="${x}" cy="166" rx="40" ry="8" fill="#fff6c8" opacity=".8"/><path d="M${x-40} 166 L${x-300} 700 H${x+300} L${x+40} 166Z" fill="url(#dc)"/>`).join('')}
+ <g opacity=".6">${[220,1380].map(x=>`<rect x="${x-170}" y="590" width="340" height="22" rx="4" fill="#8b5a2b"/><rect x="${x-150}" y="612" width="18" height="88" fill="#5c3a1a"/><rect x="${x+132}" y="612" width="18" height="88" fill="#5c3a1a"/><rect x="${x-120}" y="560" width="60" height="30" rx="4" fill="#495057"/><rect x="${x+40}" y="550" width="90" height="40" rx="6" fill="#e03131"/>`).join('')}</g>
+ <rect y="700" width="1600" height="200" fill="#2e261c"/>
+ <rect y="692" width="1600" height="18" fill="url(#dt)" opacity=".55"/></svg>`;
+
+window.ATELIER10={
+ look:'x10 at10',
+ decor:DECOR,
+ order:[0,1,7,8],
+ intro:{scene:SC_INTRO,place:'Atelier de Boulon · 15 h 58',title:'Alerte à l\'atelier !'},
+ steps:{
+  0:{scene:SC_SECU,place:'Affiche de sécurité · FMTT',title:'Inspection de sécurité'},
+  1:{scene:SC_MDP,place:'Bureau du prof · Numérique',title:'L\'ordinateur verrouillé'},
+  7:{scene:SC_MSG,place:'Messagerie de Boulon · Numérique',title:'Messages piégés'},
+  8:{scene:SC_CIRC,place:'Établi électrique · FMTT',title:'Le circuit du ventilateur'}},
+ final:{scene:SC_BOX,place:'Dernière étape',title:'La boîte à outils de Boulon',
+  winScene:SC_WIN,winPlace:'Atelier de Boulon · 16 h 08',winTitle:'Boulon est réparé !'}
+};
+})();
+
+</script>
 <script>
 {
 /* Stockage : base Firebase en ligne si FB_URL est rempli (classement partagé entre tous les PC), sinon mémoire de ce PC */
@@ -255,11 +905,16 @@ function speak(t){if(!SET.voice||!HAS_TTS)return;try{speechSynthesis.cancel();co
 function voiceBtn(){const b=$('#vx');if(!b)return;if(!HAS_TTS){b.style.display='none';return}b.textContent='Voix : '+(SET.voice?'oui':'non');b.setAttribute('aria-pressed',SET.voice)}
 
 let DIG=Array(10).fill(''),C=null,PK=(location.hash==='#parcours-b')?'B':SET.pk;
-const S={over:false,sv:0,pen:0,duo:false,ax:500,ay:615,found:[],t0:0,timer:0,name:'',sound:true,prof:false,corr:false,err:0,hints:0,st:0,word:'',wordHint:''};
+const S={over:false,sv:0,seen:{},pen:0,duo:false,ax:500,ay:615,found:[],t0:0,timer:0,name:'',sound:true,prof:false,corr:false,err:0,hints:0,st:0,word:'',wordHint:''};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const stage=$('#stage');
+/* Version 10 min : cinématiques (window.CINE) et nouveau design (window.ATELIER10) */
+const CN=window.CINE,AT=window.ATELIER10||{};if(CN)CN.muted=()=>!S.sound;
+if(AT.look)document.body.classList.add(...AT.look.split(' '));
+if(AT.decor)document.body.insertAdjacentHTML('afterbegin',`<div id="decor" aria-hidden="true">${AT.decor}</div>`);
+function cine(key,sc,where,title){if(!CN||!sc||S.prof||S.seen[key])return null;S.seen[key]=1;return CN.timed(d=>{if(S.t0)S.t0+=d},sc,where,title)}
 
 /* Sons */
 let AC=null;
@@ -317,7 +972,7 @@ const Run={
   clear(){try{localStorage.removeItem('atelier10_run')}catch(e){}}
 };
 addEventListener('pagehide',()=>Run.save());document.addEventListener('visibilitychange',()=>{if(document.hidden)Run.save()});
-function resumeRun(R){PK=R.pk==='B'?'B':'A';C=PARC[PK];setMode();prepRun();S.found=STEPS.map((_,k)=>!!R.f[k]);S.lastN=S.found.filter(Boolean).length;bat();
+function resumeRun(R){S.seen={intro:1};PK=R.pk==='B'?'B':'A';C=PARC[PK];setMode();prepRun();S.found=STEPS.map((_,k)=>!!R.f[k]);S.lastN=S.found.filter(Boolean).length;bat();
   $('#pc').textContent='Parcours '+PK+(SET.express?' express':'');S.duo=!!R.du;S.name=R.n;penReset();if(R.pe){S.pen=R.pe;const p=$('#pen');p.hidden=false;p.textContent='+'+S.pen+' s'}
   S.over=false;S.t0=Date.now()-R.el;S.ax=500;S.ay=615;clearInterval(S.timer);S.timer=setInterval(tick,500);tick();sfx.ok();mapView();setTimeout(()=>say(`Te revoilà, ${S.name} ! On reprend là où tu t'étais arrêté.`,'happy'),400)}
 /* Export des résultats de ce PC (fichier CSV qui s'ouvre avec Excel) */
@@ -354,7 +1009,7 @@ async function win(k,t){
   const my=SCN;if(S.found[k])return;S.found[k]=true;Run.save();if(!S.prof)Store.add('stats',{p:PK,m:SET.express?'x':'c',s:NAMES[ALL.indexOf(STEPS[k])],e:S.err,h:S.hints,t:Math.round((Date.now()-S.st)/1000),d:today()});sfx.ok();letterFly(k);anim('jump');say(`${t} Tu as rechargé une batterie : lettre ${DIG[k]} !${allDone()?' Toutes mes batteries sont pleines : va ouvrir ma boîte à outils rouge !':' Retourne dans l\'atelier pour la suite.'}`,'happy');
   await sleep(600);if(my!==SCN)return;const r=document.createElement('div');r.className='row';r.innerHTML=S.prof?`<button class="btn go" id="next">${k<STEPS.length-1?'Épreuve suivante':'Vers le cadenas final'} →</button><button class="btn sec" id="nmap">Voir l'atelier</button>`:`<button class="btn go" id="next">← Retour à l'atelier</button>`;($('#ov .devb')||$('#ov .scene'))?.append(r);$('#next').onclick=()=>S.prof?go(k+1):mapView();if($('#nmap'))$('#nmap').onclick=mapView;
 }
-function go(i){(STEPS[i]||final)(i)}
+function go(i){const ai=STEPS[i]?ALL.indexOf(STEPS[i]):-1,sc=(AT.steps||{})[ai];if(sc){const cs=cine('s'+ai,sc.scene,sc.place,sc.title);if(cs){cs.then(()=>go(i));return}}(STEPS[i]||final)(i)}
 
 /* Accueil */
 async function home(){
@@ -376,7 +1031,7 @@ async function home(){
   let duo=false;const dm=()=>{$$('.mdb').forEach(b=>b.classList.toggle('on',(b.dataset.d==='1')===duo));$('#nm2').hidden=!duo;$('#nm2').required=duo;$('#nm').placeholder=duo?'Prénom du joueur 1':'Ton prénom (ou un pseudo)'};dm();
   $$('.mdb').forEach(b=>b.onclick=()=>{duo=b.dataset.d==='1';sfx.click();dm();(duo?$('#nm2'):$('#nm')).focus()});
   $('#fnt').onclick=()=>{SET.font=!SET.font;saveSet();document.body.classList.toggle('lisible',SET.font);$('#fnt').textContent='Police plus facile à lire : '+(SET.font?'oui':'non')};
-  $('#f').onsubmit=e=>{e.preventDefault();C=PARC[PK];setMode();prepRun();S.found=[];bat();$('#pc').textContent='Parcours '+PK+(SET.express?' express':'');S.duo=duo;const n1=$('#nm').value.trim()||'apprenti',n2=$('#nm2').value.trim()||'coéquipier';S.name=duo?n1+' & '+n2:n1;penReset();S.over=false;S.t0=Date.now();S.ax=500;S.ay=615;clearInterval(S.timer);S.timer=setInterval(tick,500);Run.save();mapView()};
+  $('#f').onsubmit=e=>{e.preventDefault();C=PARC[PK];setMode();prepRun();S.found=[];bat();$('#pc').textContent='Parcours '+PK+(SET.express?' express':'');S.duo=duo;const n1=$('#nm').value.trim()||'apprenti',n2=$('#nm2').value.trim()||'coéquipier';S.name=duo?n1+' & '+n2:n1;penReset();S.over=false;S.t0=Date.now();S.ax=500;S.ay=615;clearInterval(S.timer);S.timer=setInterval(tick,500);Run.save();S.seen={};const I0=AT.intro||{},ci=cine('intro',I0.scene,I0.place,I0.title);if(ci)ci.then(()=>{if(S.t0&&!S.over)mapView()});else mapView()};
   const lines=[['Bzzzt… Krrr… Il y a quelqu\'un ?','sad'],['Ah, enfin ! Je suis Boulon, le robot de l\'atelier. Mon ventilateur s\'est arrêté… je surchauffe !','sad'],[`Dans mon atelier, ${STEPS.length} énigmes vous attendent, en technique et en numérique. Chaque énigme recharge une de mes batteries et te donne une lettre.`,'ok'],['Avec toutes les lettres, tu trouveras le mot secret qui ouvre ma boîte à outils. Écris ton prénom et c\'est parti !','wow']];
   for(const [t,m] of lines){if(my!==SCN)return;await say(t,m);if(my!==SCN)return;await sleep(SET.voice?Math.max(1600,t.length*55):1700)}
 }
@@ -1023,6 +1678,7 @@ const PARC={
 
 /* Mot secret final */
 function final(){
+  const F0=AT.final||{},cf=cine('final',F0.scene,F0.place,F0.title);if(cf){cf.then(final);return}
   const my=newScn();onDrop=()=>{};window.scrollTo({top:0,behavior:'smooth'});
   const W=S.word,N=W.length,tiles=DIG.map(l=>l),slot=Array(N).fill(null),lock=Array(N).fill(false);let done=false,h=0;
   openOv(`<section class="scene dev"><div class="devh"><div class="devi"><svg viewBox="-112 -84 224 172" aria-hidden="true">${ST.f.d()}</svg></div><div class="devt"><span class="kind f">Dernière étape</span><h2>La boîte à outils de Boulon</h2></div><button class="btn sec" id="toMap">← Retour à l'atelier</button></div>
@@ -1058,7 +1714,7 @@ function final(){
   addEventListener('keydown',kh);draw();
   async function openBox(){done=true;S.over=true;Run.clear();
     clearInterval(S.timer);const raw=Math.floor((Date.now()-S.t0)/1000),secs=raw+S.pen,t=fmt(secs),md=SET.express?'x':'c';let rk='';
-    if(!S.prof){await Store.add('scores',{n:S.name.slice(0,44),p:PK,m:md,t:secs,r:raw,pe:S.pen,du:S.duo?1:0,d:today()});const sc=(await Store.list('scores')).filter(r=>r&&r.d===today()&&r.p===PK&&r.m===md);const pos=sc.filter(r=>r.t<secs).length+1;rk=`<p style="font:800 24px 'Baloo 2',sans-serif;margin:10px 0 0">${pos===1?'Meilleur temps de la journée !':`Tu es ${pos}e sur ${sc.length} aujourd'hui (parcours ${PK}).`}</p>`}sfx.ok();$('#shk').setAttribute('transform','translate(0 -22)');await sleep(700);
+    if(!S.prof){await Store.add('scores',{n:S.name.slice(0,44),p:PK,m:md,t:secs,r:raw,pe:S.pen,du:S.duo?1:0,d:today()});const sc=(await Store.list('scores')).filter(r=>r&&r.d===today()&&r.p===PK&&r.m===md);const pos=sc.filter(r=>r.t<secs).length+1;rk=`<p style="font:800 24px 'Baloo 2',sans-serif;margin:10px 0 0">${pos===1?'Meilleur temps de la journée !':`Tu es ${pos}e sur ${sc.length} aujourd'hui (parcours ${PK}).`}</p>`}sfx.ok();$('#shk').setAttribute('transform','translate(0 -22)');await sleep(700);if(CN&&AT.final&&AT.final.winScene&&!S.prof)await CN.play(AT.final.winScene,AT.final.winPlace,AT.final.winTitle);
     chest(true);anim('jump');say(`YOUPIIII ! Je suis réparé ! Merci ${S.name}, tu es un·e vrai·e technicien·ne !`,'happy');
     const conf=Array.from({length:60},(_,i)=>`<i style="position:fixed;top:-20px;left:${Math.random()*100}vw;width:10px;height:16px;background:${['#ffd400','#2346d6','#14a05a','#e64980','#4dabf7'][i%5]};animation:fall ${2+Math.random()*2}s ${Math.random()}s linear forwards;z-index:60"></i>`).join('');
     world();$('#mapL').innerHTML=mapHTML({static:true,full:true});$('#mapL').classList.add('dim');
