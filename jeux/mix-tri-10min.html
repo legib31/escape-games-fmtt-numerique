@@ -457,7 +457,7 @@ html.cine-on,html.cine-on body{overflow:hidden}
 .tri-st{font-weight:900;color:var(--ok)}
 .tri-fq{margin-top:14px}
 
-/* ---------- Nouveau design (version 10 min) ---------- */
+/* ---------- Nouveau design (robot trieur 10 et 25 min) ---------- */
 body.tri10{background:#0b3a34;--hl:#ffd400}
 #decor{position:fixed;inset:0;z-index:-1;pointer-events:none}
 #decor svg{width:100%;height:100%;display:block}
@@ -504,8 +504,8 @@ body.tri10 .nd.av .md{border-color:#ffd400}
 body.tri10 .nd .nl{font-size:15px;line-height:1.12;padding:5px 10px;box-shadow:0 3px 0 rgba(0,0,0,.12);border:2px solid #d3ede6;text-wrap:balance}
 body.tri10 .nd .nb{background:#0a7d6f}
 body.tri10 .board{overflow:visible}
-body.tri10 .nd{width:clamp(96px,10vw,150px)}
-body.tri10 .nd .nl{font-size:clamp(12px,1.25vw,15px)}
+/* taille des postes sur grand écran seulement : sur téléphone, le plan devient une liste (engine.css) */
+@media(min-width:701px){body.tri10 .nd{width:clamp(96px,10vw,150px)}body.tri10 .nd .nl{font-size:clamp(12px,1.25vw,15px)}}
 body.tri10 .nd .flag{z-index:3}
 body.tri10 .gbar i{background:repeating-linear-gradient(45deg,#8ce99a 0 8px,#40c057 8px 16px);box-shadow:0 0 12px #40c057}
 /* écran d'accueil */
@@ -1119,7 +1119,9 @@ function ficheStep(keys){
 }
 
 /* =====================================================================
-   CINÉMATIQUES (version 10 min seulement) — lecteur : cine/cine.js (window.CINE)
+   CINÉMATIQUES COMMUNES AUX DEUX ROBOTS TRIEURS (10 et 25 min)
+   Fichier inclus par games/mix-tri-10min.js et games/mix-tri-25min.js (ligne « @inclure »).
+   Chaque jeu garde sa propre scène du code final (SC_CODE). — lecteur : cine/cine.js (window.CINE)
    Scène 960 × 540, contenu important entre y = 80 et y = 460 (bandes noires du cinéma).
    Règle : une animation CSS remplace l'attribut transform du même élément,
    donc toujours <g transform="…"><g class="pop">…</g></g>.
@@ -1252,22 +1254,6 @@ const SC_ARBRE=(()=>{const p='t4',R=[480,128],N2=[650,244],L=[[300,330,'ACIER','
  </svg>`};
 })();
 
-/* 5. Le redémarrage — le pupitre attend le code */
-const SC_CODE=(()=>{const p='t5',L=['I','E','T','R'],from=[[-260,-180,-40],[200,-220,30],[-200,220,-25],[240,200,35]];
- return {dur:6000,title:4400,sfx:[[300,'beep'],[600,'beep'],[900,'beep'],[1300,'pop'],[1500,'pop'],[1700,'pop'],[1900,'pop'],[2600,'ping']],svg:`${SVG0}${HALL(p)}
- <rect width="960" height="540" fill="#000" opacity=".25"/>
- <path d="M230 404 L270 150 H730 L770 404Z" fill="#343a40" stroke="#141a1e" stroke-width="5" stroke-linejoin="round"/>
- <rect x="300" y="170" width="400" height="120" rx="12" fill="#071a18" stroke="#12b886" stroke-width="4"/>
- <text x="500" y="202" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="16" fill="#63e6be" letter-spacing="3">CODE DE REDÉMARRAGE</text>
- ${[0,1,2,3].map(i=>`<rect x="${362+i*72}" y="216" width="56" height="62" rx="8" fill="#0b2b26" stroke="#63e6be" stroke-width="3" stroke-dasharray="6 5"/>`).join('')}
- ${[0,1,2,3].map(i=>`<g transform="translate(${390+i*72} 247)"><g class="blink" style="--d:${r1(.3+i*.3)}s;--dd:1.2s"><text y="12" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="34" fill="#63e6be">?</text></g></g>`).join('')}
- <g transform="translate(500 350)"><g class="blink" style="--d:2.6s;--dd:.9s"><circle r="40" fill="#40c057" opacity=".6" filter="url(#${p}b)"/></g><circle r="30" fill="#2f9e44" stroke="#141a1e" stroke-width="4"/><path d="M0 -15 v13 M-10 -9 a14 14 0 1 0 20 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g>
- ${L.map((l,i)=>`<g transform="translate(${310+i*110} 116)"><g class="mv" style="--d:${r1(1.3+i*.2)}s;--dd:.7s;--fx:${from[i][0]}px;--fy:${from[i][1]}px;--fr:${from[i][2]}deg"><rect x="-26" y="-32" width="52" height="64" rx="10" fill="#ffd400" stroke="#fff" stroke-width="4"/><text y="16" text-anchor="middle" font-family="'Baloo 2',Nunito,sans-serif" font-weight="800" font-size="42" fill="#141a33">${l}</text></g></g>`).join('')}
- <g class="mv" style="--d:.3s;--dd:.8s;--fx:-260px">${nest(TRITOU('happy'),20,214,140,'')}</g>
- ${tag(500,440,'Remets les lettres dans l\'ordre !',2.8,'#ffd400','#141a33',22)}
- </svg>`};
-})();
-
 /* 6. Victoire — ROBO-TRI trie à nouveau */
 const SC_WIN=(()=>{const p='t6',RX=230,cols=['#ffd400','#12b886','#e64980','#4dabf7','#ff922b'];
  const conf=Array.from({length:44},(_,i)=>`<rect x="${r1(30+i*21.3)}" y="40" width="${8+i%3*3}" height="${12+i%2*6}" rx="2" fill="${cols[i%5]}" class="conf" style="--d:${r1(1.2+(i*37%100)/60)}s;--dd:${r1(2.4+(i%4)*.3)}s;--cy:${380+(i*53%120)}px;--cr:${(i%2?1:-1)*(360+i*20)}deg"/>`).join('');
@@ -1285,7 +1271,7 @@ const SC_WIN=(()=>{const p='t6',RX=230,cols=['#ffd400','#12b886','#e64980','#4da
 })();
 
 /* =====================================================================
-   NOUVEAU DESIGN (version 10 min seulement) : décor du centre de tri,
+   NOUVEAU DESIGN (versions 10 et 25 min) : décor du centre de tri,
    barre « pupitre », cartes et plan retravaillés. Classe du body : x10 tri10.
    ===================================================================== */
 const DECOR=`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs>
@@ -1301,7 +1287,7 @@ const DECOR=`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><d
  <rect y="700" width="1600" height="200" fill="#3d464e"/><path d="M0 700 H1600" stroke="#2b3036" stroke-width="8"/>
  <g fill="#ffd400" opacity=".35">${Array.from({length:42},(_,i)=>`<path d="M${i*40-10} 760 h22 l-12 14 h-22z"/>`).join('')}</g></svg>`;
 const LOOK=`
-/* ---------- Nouveau design (version 10 min) ---------- */
+/* ---------- Nouveau design (robot trieur 10 et 25 min) ---------- */
 body.tri10{background:#0b3a34;--hl:#ffd400}
 #decor{position:fixed;inset:0;z-index:-1;pointer-events:none}
 #decor svg{width:100%;height:100%;display:block}
@@ -1348,8 +1334,8 @@ body.tri10 .nd.av .md{border-color:#ffd400}
 body.tri10 .nd .nl{font-size:15px;line-height:1.12;padding:5px 10px;box-shadow:0 3px 0 rgba(0,0,0,.12);border:2px solid #d3ede6;text-wrap:balance}
 body.tri10 .nd .nb{background:#0a7d6f}
 body.tri10 .board{overflow:visible}
-body.tri10 .nd{width:clamp(96px,10vw,150px)}
-body.tri10 .nd .nl{font-size:clamp(12px,1.25vw,15px)}
+/* taille des postes sur grand écran seulement : sur téléphone, le plan devient une liste (engine.css) */
+@media(min-width:701px){body.tri10 .nd{width:clamp(96px,10vw,150px)}body.tri10 .nd .nl{font-size:clamp(12px,1.25vw,15px)}}
 body.tri10 .nd .flag{z-index:3}
 body.tri10 .gbar i{background:repeating-linear-gradient(45deg,#8ce99a 0 8px,#40c057 8px 16px);box-shadow:0 0 12px #40c057}
 /* écran d'accueil */
@@ -1365,6 +1351,24 @@ body.tri10 .dip{box-shadow:inset 0 0 0 8px #fff,inset 0 0 0 11px #12b886}
 @media(max-width:860px){body.tri10 .gwrap::before,body.tri10 .gwrap::after{display:none}}
 @media (prefers-reduced-motion:reduce){body.tri10 .road .rd,body.tri10 .mission::after{animation:none}}
 `;
+
+
+/* 5. Le redémarrage — le pupitre attend le code */
+const SC_CODE=(()=>{const p='t5',L=['I','E','T','R'],from=[[-260,-180,-40],[200,-220,30],[-200,220,-25],[240,200,35]];
+ return {dur:6000,title:4400,sfx:[[300,'beep'],[600,'beep'],[900,'beep'],[1300,'pop'],[1500,'pop'],[1700,'pop'],[1900,'pop'],[2600,'ping']],svg:`${SVG0}${HALL(p)}
+ <rect width="960" height="540" fill="#000" opacity=".25"/>
+ <path d="M230 404 L270 150 H730 L770 404Z" fill="#343a40" stroke="#141a1e" stroke-width="5" stroke-linejoin="round"/>
+ <rect x="300" y="170" width="400" height="120" rx="12" fill="#071a18" stroke="#12b886" stroke-width="4"/>
+ <text x="500" y="202" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="16" fill="#63e6be" letter-spacing="3">CODE DE REDÉMARRAGE</text>
+ ${[0,1,2,3].map(i=>`<rect x="${362+i*72}" y="216" width="56" height="62" rx="8" fill="#0b2b26" stroke="#63e6be" stroke-width="3" stroke-dasharray="6 5"/>`).join('')}
+ ${[0,1,2,3].map(i=>`<g transform="translate(${390+i*72} 247)"><g class="blink" style="--d:${r1(.3+i*.3)}s;--dd:1.2s"><text y="12" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="34" fill="#63e6be">?</text></g></g>`).join('')}
+ <g transform="translate(500 350)"><g class="blink" style="--d:2.6s;--dd:.9s"><circle r="40" fill="#40c057" opacity=".6" filter="url(#${p}b)"/></g><circle r="30" fill="#2f9e44" stroke="#141a1e" stroke-width="4"/><path d="M0 -15 v13 M-10 -9 a14 14 0 1 0 20 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+ ${L.map((l,i)=>`<g transform="translate(${310+i*110} 116)"><g class="mv" style="--d:${r1(1.3+i*.2)}s;--dd:.7s;--fx:${from[i][0]}px;--fy:${from[i][1]}px;--fr:${from[i][2]}deg"><rect x="-26" y="-32" width="52" height="64" rx="10" fill="#ffd400" stroke="#fff" stroke-width="4"/><text y="16" text-anchor="middle" font-family="'Baloo 2',Nunito,sans-serif" font-weight="800" font-size="42" fill="#141a33">${l}</text></g></g>`).join('')}
+ <g class="mv" style="--d:.3s;--dd:.8s;--fx:-260px">${nest(TRITOU('happy'),20,214,140,'')}</g>
+ ${tag(500,440,'Remets les lettres dans l\'ordre !',2.8,'#ffd400','#141a33',22)}
+ </svg>`};
+})();
+
 
 /* =====================================================================
    VERSION COURTE : 4 épreuves (FMTT, numérique, FMTT, numérique)

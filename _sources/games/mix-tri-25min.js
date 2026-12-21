@@ -474,6 +474,105 @@ ${BAC(604,'PAPIER-CARTON','#1971c2','#0b4f8a',[['journal','c1',36],['carton','c2
 /* =====================================================================
    VERSION COMPLÈTE : 8 épreuves (FMTT et numérique en alternance)
    ===================================================================== */
+/* @inclure commun/tri-soigne.js */
+
+/* =====================================================================
+   CINÉMATIQUES PROPRES À LA VERSION 25 MIN (les autres sont dans commun/tri-soigne.js)
+   Elles posent le défi de l'épreuve sans en donner la réponse.
+   ===================================================================== */
+const W=(x,y,cls,st,inner)=>`<g transform="translate(${x} ${y})"><g class="${cls}" style="${st}">${inner}</g></g>`;
+const Q=(x,y,d,c='#ffd400')=>W(x,y,'pop',`--d:${d}s`,`<circle r="19" fill="${c}" stroke="#141a1e" stroke-width="3"/><text y="9" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="25" fill="#141a1e">?</text>`);
+const LENS=`<path d="M30 30 L64 64" stroke="#141a1e" stroke-width="16" stroke-linecap="round"/><path d="M32 32 L62 62" stroke="#ffb000" stroke-width="9" stroke-linecap="round"/><circle r="44" fill="#e6fcf5" fill-opacity=".3" stroke="#141a1e" stroke-width="7"/><path d="M-26 -14 A30 30 0 0 1 -10 -28" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`;
+const TXT=(x,y,s,size,fill,extra='')=>`<text x="${x}" y="${y}" font-family="Nunito,sans-serif" font-weight="900" font-size="${size}" fill="${fill}" ${/text-anchor/.test(extra)?'':'text-anchor="middle"'} ${extra}>${s}</text>`;
+
+/* Les étiquettes de l'IA — quelle étiquette pour chaque exemple ? */
+const SC_ETIQ=(()=>{const p='t7',LB=[['PLASTIQUE','#f59f00'],['MÉTAL','#495057'],['VERRE','#2f9e44'],['PAPIER-CARTON','#1971c2']],K=['bvin','petV','journal','canette','yaourt','cereales'];
+ return {dur:6600,title:5000,sfx:[[300,'beep'],[600,'pop'],[800,'pop'],[1000,'pop'],[1200,'pop'],[1600,'motor'],[3700,'ping']],svg:`${SVG0}${HALL(p)}
+ ${LB.map(([l,c],i)=>W(250+i*170,186,'pop',`--d:${r1(.5+i*.2)}s`,`<rect x="-76" y="-24" width="152" height="48" rx="12" fill="#fff" stroke="${c}" stroke-width="5"/><rect x="-76" y="-24" width="18" height="48" rx="6" fill="${c}"/>${TXT(8,7,l,l.length>9?14:18,'#141a1e')}<rect x="-56" y="38" width="112" height="60" rx="10" fill="none" stroke="#e6fcf5" stroke-width="3" stroke-dasharray="8 6" opacity=".7"/>`)).join('')}
+ ${BELT(352,120,840)}
+ ${K.map((k,i)=>W(190+i*116,320,'mv',`--d:${r1(1.6+i*.12)}s;--dd:1s;--fx:420px`,`<g transform="scale(1.05)">${O[k]}</g><g transform="translate(22 -34) rotate(14)"><path d="M0 0 H30 L40 12 L30 24 H0Z" fill="#fff" stroke="#141a1e" stroke-width="2.5" stroke-linejoin="round"/><circle cx="31" cy="12" r="3" fill="#141a1e"/>${TXT(14,19,'?',17,'#141a1e')}</g>`)).join('')}
+ <g class="mv" style="--d:.3s;--dd:.8s;--fx:-260px">${nest(TRITOU('ok'),10,230,120,'')}</g>
+ ${tag(480,98,'Quelle étiquette pour chaque exemple ?',3.4,'#ffd400','#141a33',24)}
+ </svg>`};
+})();
+
+/* Le labo des échantillons — aimant, lumière, pliage */
+const SC_LABO=(()=>{const p='t8',PL=[['gr',250],['gr',340],['tr',445],['tr',535],['br',635],['br',725]];
+ const plate=g=>{const [f,s,o]=GRP[g];return `<path d="M-38 0 L-26 -16 H42 L30 0Z" fill="${f}" fill-opacity="${o}" stroke="${s}" stroke-width="3" stroke-linejoin="round"/><rect x="-38" y="0" width="68" height="10" fill="${s}" fill-opacity="${Math.min(1,o+.35)}"/>`};
+ return {dur:6800,title:5200,sfx:[[300,'clank'],[700,'pop'],[850,'pop'],[1000,'pop'],[1150,'pop'],[1300,'pop'],[1450,'pop'],[2000,'magnet'],[2600,'zap'],[3200,'whoosh'],[3900,'ping']],svg:`${SVG0}${HALL(p)}
+ <g class="mv" style="--d:.2s;--dd:.7s;--fy:200px"><path d="M210 352 V404 M750 352 V404" stroke="#5c3b17" stroke-width="12"/><rect x="180" y="330" width="600" height="22" rx="6" fill="#a9733c" stroke="#141a1e" stroke-width="4"/></g>
+ ${PL.map(([g,x],i)=>W(x,321,'pop',`--d:${r1(.7+i*.15)}s`,plate(g))).join('')}
+ <g transform="translate(296 186)"><g class="fadein" style="--d:1.8s"><g class="bob" style="--dd:.8s"><path d="M0 -150 V-34" stroke="#22282e" stroke-width="5"/><g transform="scale(1.8)">${MAG}</g></g></g></g>
+ <path d="M490 64 V140" stroke="#22282e" stroke-width="5"/><g transform="translate(490 168)"><g class="fadein" style="--d:2.4s"><g class="blink" style="--d:2.6s;--dd:1.2s"><path d="M-20 26 L-70 150 H70 L20 26Z" fill="#fff3bf" opacity=".32"/></g><g transform="rotate(90)"><rect x="-30" y="-14" width="46" height="28" rx="6" fill="#495057" stroke="#141a1e" stroke-width="3"/><path d="M16 -18 L32 -24 V24 L16 18Z" fill="#ffd43b" stroke="#141a1e" stroke-width="3" stroke-linejoin="round"/></g></g></g>
+ ${W(680,196,'pop','--d:3s',`<path d="M-40 14 Q0 -26 40 14" fill="none" stroke="#c69c6d" stroke-width="12" stroke-linecap="round"/><path d="M-50 -8 L-42 10 L-26 2 M50 -8 L42 10 L26 2" fill="none" stroke="#e6fcf5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`)}
+ ${tag(296,382,'aimant',1.9,'#e9ecef','#141a33',16)}${tag(490,382,'lumière',2.5,'#e9ecef','#141a33',16)}${tag(680,382,'pliage',3.1,'#e9ecef','#141a33',16)}
+ ${PL.map(([,x],i)=>Q(x,282,r1(3.5+i*.08),'#e6fcf5')).join('')}
+ <g class="mv" style="--d:.5s;--dd:.8s;--fx:260px">${nest(TRITOU('wow'),806,214,130,'')}</g>
+ ${tag(480,98,'Aimant, lumière, pliage : quel matériau ?',4,'#ffd400','#141a33',24)}
+ </svg>`};
+})();
+
+/* Le contrôle des bacs — un intrus dans chaque bac */
+const SC_BACS=(()=>{const p='t9',B=[[180,'VERRE','#2f9e44',['bvin','petV','bocal']],[375,'PLASTIQUE','#f59f00',['tshirt','pet','yaourt']],[570,'MÉTAL','#495057',['conserve','canette','cuillere']],[775,'PAPIER-CARTON','#1971c2',['journal','alu','carton']]];
+ return {dur:6800,title:5200,sfx:[[300,'powerdown'],[900,'clank'],[1200,'clank'],[1500,'clank'],[1800,'clank'],[2400,'rise'],[4000,'ping']],svg:`${SVG0}${HALL(p)}
+ <rect width="960" height="540" fill="#04122a" class="dark" style="--d:.2s;--to:.45"/>
+ ${B.map(([x,,,ks],i)=>ks.map((k,j)=>IT(k,x-38+j*38,292,.85,'mv',`--d:${r1(.9+i*.3+j*.08)}s;--dd:.5s;--fy:-260px;--fr:${(j-1)*40}deg`)).join('')).join('')}
+ ${B.map(([x,l,c])=>BIN(x,404,l,c,l.length>9?150:140)).join('')}
+ ${W(160,250,'go','--d:2.4s;--dd:3s;--tx:640px',LENS)}
+ ${W(480,440,'pop','--d:4s',`<rect x="-120" y="-22" width="240" height="44" rx="12" fill="#e6fcf5" stroke="#141a1e" stroke-width="3"/>${TXT(0,8,'4 intrus à trouver',19,'#04473f')}`)}
+ ${tag(480,98,'Un intrus s’est caché dans chaque bac !',4.3,'#ffd400','#141a33',24)}
+ </svg>`};
+})();
+
+/* L'humain vérifie — l'IA est sûre d'elle, mais a-t-elle raison ? */
+const SC_HUMAIN=(()=>{const p='t10',R=[['petB','PLASTIQUE',96],['alu','PAPIER-CARTON',88],['bocal','VERRE',93]];
+ return {dur:6800,title:5200,sfx:[[300,'beep'],[900,'beep'],[1400,'beep'],[1900,'beep'],[2700,'pop'],[3600,'ping']],svg:`${SVG0}${HALL(p)}
+ <g class="mv" style="--d:.2s;--dd:.7s;--fy:-300px"><rect x="196" y="124" width="560" height="282" rx="16" fill="#343a40" stroke="#141a1e" stroke-width="5"/><rect x="212" y="138" width="528" height="254" rx="10" fill="#071a18" stroke="#12b886" stroke-width="3"/>
+  ${TXT(476,168,'ROBO-TRI · CE QUE PENSE L’IA',16,'#63e6be','letter-spacing="2"')}</g>
+ ${R.map(([k,l,pc],i)=>{const y=216+i*62;return `<g class="fadein" style="--d:${r1(.9+i*.5)}s;--dd:.3s"><rect x="230" y="${y-26}" width="492" height="52" rx="10" fill="#0b2b26"/>${IT(k,262,y,.62)}${TXT(300,y+7,l,18,'#fff','text-anchor="start"')}<rect x="480" y="${y-8}" width="120" height="16" rx="8" fill="#123f39"/><rect x="480" y="${y-8}" width="${r1(pc*1.2)}" height="16" rx="8" fill="#63e6be"/>${TXT(612,y+7,pc+' %',17,'#63e6be','text-anchor="start"')}<g transform="translate(686 ${y})"><circle r="15" fill="#2b3036" stroke="#63e6be" stroke-width="2"/><text y="7" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="18" fill="#63e6be">?</text></g></g>`}).join('')}
+ <g class="mv" style="--d:2.6s;--dd:.8s;--fx:260px">${nest(TRITOU('wow'),790,214,140,'')}</g>
+ ${W(480,440,'pop','--d:3.4s',`<rect x="-170" y="-22" width="340" height="44" rx="12" fill="#e6fcf5" stroke="#141a1e" stroke-width="3"/>${TXT(0,8,'Un humain vérifie chaque réponse',18,'#04473f')}`)}
+ ${tag(480,98,'L’IA est sûre d’elle… mais a-t-elle raison ?',3.8,'#ffd400','#141a33',24)}
+ </svg>`};
+})();
+
+/* L'arbre de décision à 3 questions — les objets descendent jusqu'au bon bac */
+const SC_ARBRE3=(()=>{const p='t4',R=[480,122],N2=[650,206],N3=[530,292],B=[[260,250,'ACIER','#495057'],[790,318,'PAPIER-CARTON','#1971c2'],[420,370,'PLASTIQUE','#f59f00'],[640,370,'VERRE','#2f9e44']];
+ const node=(x,y,d)=>`<g transform="translate(${x} ${y})"><g class="pop" style="--d:${d}s"><rect x="-56" y="-24" width="112" height="48" rx="14" fill="#12b886" stroke="#04473f" stroke-width="4"/><text y="12" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="30" fill="#fff">?</text></g></g>`;
+ const ln=(a,b,d,lab)=>{const lx=r1((a[0]+b[0])/2),ly=r1((a[1]+b[1])/2);return `<path d="M${a[0]} ${a[1]} L${b[0]} ${b[1]}" stroke="#e6fcf5" stroke-width="6" stroke-linecap="round" pathLength="1" class="draw" style="--d:${d}s;--dd:.4s"/><g transform="translate(${lx} ${ly})"><g class="pop" style="--d:${r1(d+.3)}s"><rect x="-24" y="-13" width="48" height="26" rx="13" fill="${lab==='oui'?'#40c057':'#495057'}"/><text y="6" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="15" fill="#fff">${lab}</text></g></g>`};
+ /* trajet par étapes : un groupe .go par étape, emboîtés */
+ const trip=(k,pts,d)=>{let s=`<g transform="scale(.8)">${O[k]}</g>`;for(let i=pts.length-1;i>0;i--)s=`<g class="go" style="--d:${r1(d+.4+(i-1)*.55)}s;--dd:.45s;--tx:${pts[i][0]-pts[i-1][0]}px;--ty:${pts[i][1]-pts[i-1][1]}px">${s}</g>`;return `<g transform="translate(${pts[0][0]} ${pts[0][1]})"><g class="pop" style="--d:${d}s">${s}</g></g>`};
+ const top=b=>[b[0],b[1]-4];
+ return {dur:7400,title:5800,sfx:[[200,'beep'],[600,'tick'],[900,'tick'],[1200,'tick'],[1700,'pop'],[2200,'whoosh'],[2700,'good'],[3000,'whoosh'],[3700,'good'],[3900,'whoosh'],[4600,'good'],[4800,'whoosh'],[5300,'good']],svg:`${SVG0}${HALL(p)}
+ <rect x="150" y="76" width="700" height="348" rx="18" fill="#0b2b26" stroke="#04473f" stroke-width="6" opacity=".95"/>
+ ${ln(R,top(B[0]),.5,'oui')}${ln(R,N2,.7,'non')}${ln(N2,N3,1,'oui')}${ln(N2,top(B[1]),1.1,'non')}${ln(N3,top(B[2]),1.3,'oui')}${ln(N3,top(B[3]),1.4,'non')}
+ ${node(R[0],R[1],.2)}${node(N2[0],N2[1],.6)}${node(N3[0],N3[1],.9)}
+ ${B.map(([x,y,lab,c])=>`<g transform="translate(${x} ${y+40}) scale(.55)">${BIN(0,0,lab,c,140)}</g>`).join('')}
+ ${trip('conserve',[R,top(B[0])],1.7)}
+ ${trip('carton',[R,N2,top(B[1])],2.5)}
+ ${trip('pet',[R,N2,N3,top(B[2])],3.3)}
+ ${trip('bocal',[R,N2,N3,top(B[3])],4.1)}
+ <g class="mv" style="--d:.4s;--dd:.8s;--fx:-260px">${nest(TRITOU('ok'),2,226,124,'')}</g>
+ ${tag(290,108,'Quelles questions poser ?',5.6,'#ffd400','#141a33',20)}
+ </svg>`};
+})();
+
+/* Le redémarrage — le pupitre attend le code de 8 lettres */
+const SC_CODE=(()=>{const p='t5',L='LCERYREC'.split('');/* = final.scramble */
+ const from=L.map((_,i)=>[(i%2?1:-1)*(160+i*14),(i<4?-1:1)*(170+(i%3)*30),i%2?30:-30]);
+ return {dur:6400,title:4800,sfx:[[300,'beep'],[600,'beep'],[900,'beep'],...L.map((_,i)=>[1300+i*150,'pop']),[2900,'ping']],svg:`${SVG0}${HALL(p)}
+ <rect width="960" height="540" fill="#000" opacity=".25"/>
+ <path d="M200 404 L240 150 H760 L800 404Z" fill="#343a40" stroke="#141a1e" stroke-width="5" stroke-linejoin="round"/>
+ <rect x="262" y="170" width="476" height="120" rx="12" fill="#071a18" stroke="#12b886" stroke-width="4"/>
+ <text x="500" y="202" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="16" fill="#63e6be" letter-spacing="3">CODE DE REDÉMARRAGE</text>
+ ${L.map((_,i)=>`<rect x="${288+i*54}" y="216" width="46" height="60" rx="8" fill="#0b2b26" stroke="#63e6be" stroke-width="3" stroke-dasharray="6 5"/><g transform="translate(${311+i*54} 246)"><g class="blink" style="--d:${r1(.3+i*.15)}s;--dd:1.2s"><text y="11" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="30" fill="#63e6be">?</text></g></g>`).join('')}
+ <g transform="translate(500 350)"><g class="blink" style="--d:2.9s;--dd:.9s"><circle r="40" fill="#40c057" opacity=".6" filter="url(#${p}b)"/></g><circle r="30" fill="#2f9e44" stroke="#141a1e" stroke-width="4"/><path d="M0 -15 v13 M-10 -9 a14 14 0 1 0 20 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+ ${L.map((l,i)=>`<g transform="translate(${297+i*58} 116)"><g class="mv" style="--d:${r1(1.3+i*.15)}s;--dd:.7s;--fx:${from[i][0]}px;--fy:${from[i][1]}px;--fr:${from[i][2]}deg"><rect x="-24" y="-30" width="48" height="60" rx="10" fill="#ffd400" stroke="#fff" stroke-width="4"/><text y="14" text-anchor="middle" font-family="'Baloo 2',Nunito,sans-serif" font-weight="800" font-size="36" fill="#141a33">${l}</text></g></g>`).join('')}
+ <g class="mv" style="--d:.3s;--dd:.8s;--fx:-260px">${nest(TRITOU('happy'),20,214,140,'')}</g>
+ ${tag(500,440,'Remets les lettres dans l\'ordre !',3.2,'#ffd400','#141a33',22)}
+ </svg>`};
+})();
+
 window.GAME={
  id:'mix-tri-25',
  title:'Le robot trieur · version complète',
@@ -568,4 +667,12 @@ window.GAME={
    {k:'n',t:'En numérique, tu as découvert :',d:"une IA apprend à partir d'exemples étiquetés (ses données d'entraînement) ; des données mal choisies créent un biais ; un arbre de décision classe avec des questions oui/non ; l'IA peut se tromper : un humain vérifie toujours."}],
   foot:'Bien trier, c\'est donner une nouvelle vie aux matériaux !'}
 };
+/* Version soignée : cinématiques, décor et style branchés sur le jeu */
+{const G=window.GAME,SC=[SC_AIMANT,SC_ETIQ,SC_LABO,SC_BIAIS,SC_FICHES,SC_ARBRE3,SC_BACS,SC_HUMAIN];
+ /* 9 postes sur le plan : des postes un peu plus petits que dans la version 10 min (grand écran seulement) */
+ Object.assign(G,{css:G.css+LOOK+'@media(min-width:701px){body.x25.tri10 .nd{width:clamp(104px,11vw,150px)}body.x25.tri10 .nd .md{width:clamp(66px,7vw,96px)}body.x25.tri10 .nd .nl{font-size:clamp(12px,1.15vw,14px)}}',look:'x25 tri10',decor:DECOR});
+ Object.assign(G.portal,{plus:'Version soignée',film:'cinematiques/mix-tri-25min.html'});
+ Object.assign(G.intro,{place:'Centre de tri · 7 h 58',scene:SC_INTRO});
+ G.steps.forEach((s,i)=>Object.assign(s,{scene:SC[i],place:`Épreuve ${i+1} · ${s.kind==='f'?'FMTT':'Numérique'}`}));
+ Object.assign(G.final,{scene:SC_CODE,place:'Dernière étape',winScene:SC_WIN,winPlace:'Centre de tri · 8 h 25',winTitle:'ROBO-TRI est réparé !'});}
 })();

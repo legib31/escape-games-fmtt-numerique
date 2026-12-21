@@ -172,8 +172,45 @@ def design(s):
 
 base = design(base)
 
+# ---------- Cinématiques et nouveau design des deux versions (comme « Le robot trieur ») ----------
+# Lecteur commun : cine/cine.js et cine/cine.css. Scènes et décor de l'atelier : atelier10/cine.js
+# (window.ATELIER10 pour la version 10 min, window.ATELIER30 pour la version 25-30 min). Style : atelier10/look.css.
+cine_js = (SRC / "cine" / "cine.js").read_text(encoding="utf-8")
+cine_css = (SRC / "cine" / "cine.css").read_text(encoding="utf-8")
+at_js = (SRC / "atelier10" / "cine.js").read_text(encoding="utf-8")
+at_css = (SRC / "atelier10" / "look.css").read_text(encoding="utf-8")
+for nom, code in (("cine/cine.js", cine_js), ("atelier10/cine.js", at_js)):
+    if "</script" in code:
+        sys.exit(f"{nom} contient « </script » (interdit)")
+def cinema(s, glob):
+    s = rep(s, '</style>\n<main id="stage">', cine_css + "\n" + at_css + '</style>\n<main id="stage">')
+    s = rep(s, '<main id="stage"></main>\n</div>\n\n<script>\n',
+               '<main id="stage"></main>\n</div>\n\n<script>\n' + cine_js + '\n</script>\n<script>\n' + at_js + '\n</script>\n<script>\n')
+    s = rep(s, "const S={over:false,sv:0,", "const S={over:false,sv:0,seen:{},")
+    # décor, classes du body et fonction cine() : jouée une fois par partie, jamais en mode prof, chrono en pause
+    s = rep(s, "const stage=$('#stage');", r"""const stage=$('#stage');
+/* Cinématiques (window.CINE) et nouveau design (window.""" + glob + r""") */
+const CN=window.CINE,AT=window.""" + glob + r"""||{};if(CN)CN.muted=()=>!S.sound;
+if(AT.look)document.body.classList.add(...AT.look.split(' '));
+if(AT.decor)document.body.insertAdjacentHTML('afterbegin',`<div id="decor" aria-hidden="true">${AT.decor}</div>`);
+function cine(key,sc,where,title){if(!CN||!sc||S.prof||S.seen[key])return null;S.seen[key]=1;return CN.timed(d=>{if(S.t0)S.t0+=d},sc,where,title)}""")
+    # introduction : après « C'est parti ! », avant le plan de l'atelier
+    s = rep(s, "S.timer=setInterval(tick,500);Run.save();mapView()};",
+               "S.timer=setInterval(tick,500);Run.save();S.seen={};const I0=AT.intro||{},ci=cine('intro',I0.scene,I0.place,I0.title);if(ci)ci.then(()=>{if(S.t0&&!S.over)mapView()});else mapView()};")
+    s = rep(s, "function resumeRun(R){PK=", "function resumeRun(R){S.seen={intro:1};PK=")
+    # chaque épreuve : sa cinématique la première fois qu'on l'ouvre
+    s = rep(s, "function go(i){(STEPS[i]||final)(i)}",
+               "function go(i){const ai=STEPS[i]?ALL.indexOf(STEPS[i]):-1,sc=(AT.steps||{})[ai];if(sc){const cs=cine('s'+ai,sc.scene,sc.place,sc.title);if(cs){cs.then(()=>go(i));return}}(STEPS[i]||final)(i)}")
+    # mot secret : cinématique de la boîte à outils, puis cinématique de victoire avant le diplôme
+    s = rep(s, "function final(){\n  const my=newScn();",
+               "function final(){\n  const F0=AT.final||{},cf=cine('final',F0.scene,F0.place,F0.title);if(cf){cf.then(final);return}\n  const my=newScn();")
+    s = rep(s, "$('#shk').setAttribute('transform','translate(0 -22)');await sleep(700);",
+               "$('#shk').setAttribute('transform','translate(0 -22)');await sleep(700);if(CN&&AT.final&&AT.final.winScene&&!S.prof)await CN.play(AT.final.winScene,AT.final.winPlace,AT.final.winTitle);")
+    return s
+
 # ---------- Version complète : 25 à 30 minutes ----------
 full = common(base, "25-30 min", "25 à 30 minutes", False)
+full = cinema(full, "ATELIER30")
 (OUT / "melange-atelier-en-panne-25-30min.html").write_text(full, encoding="utf-8")
 print("OK melange-atelier-en-panne-25-30min.html")
 
@@ -191,37 +228,6 @@ s = rep(s, "la sécurité à l'atelier, les outils, les matériaux conducteurs, 
 s = rep(s, "les mots de passe, le matériel et les logiciels, les infos fiables, les arnaques et la programmation (boucles et conditions).",
            "les mots de passe et les messages piégés (arnaques).")
 
-# ---------- Version 10 min : cinématiques et nouveau design (comme « Le robot trieur » 10 min) ----------
-# Lecteur commun : cine/cine.js et cine/cine.css. Scènes et décor de l'atelier : atelier10/cine.js. Style : atelier10/look.css.
-cine_js = (SRC / "cine" / "cine.js").read_text(encoding="utf-8")
-cine_css = (SRC / "cine" / "cine.css").read_text(encoding="utf-8")
-at_js = (SRC / "atelier10" / "cine.js").read_text(encoding="utf-8")
-at_css = (SRC / "atelier10" / "look.css").read_text(encoding="utf-8")
-for nom, code in (("cine/cine.js", cine_js), ("atelier10/cine.js", at_js)):
-    if "</script" in code:
-        sys.exit(f"{nom} contient « </script » (interdit)")
-s = rep(s, '</style>\n<main id="stage">', cine_css + "\n" + at_css + '</style>\n<main id="stage">')
-s = rep(s, '<main id="stage"></main>\n</div>\n\n<script>\n',
-           '<main id="stage"></main>\n</div>\n\n<script>\n' + cine_js + '\n</script>\n<script>\n' + at_js + '\n</script>\n<script>\n')
-s = rep(s, "const S={over:false,sv:0,", "const S={over:false,sv:0,seen:{},")
-# décor, classes du body et fonction cine() : jouée une fois par partie, jamais en mode prof, chrono en pause
-s = rep(s, "const stage=$('#stage');", r"""const stage=$('#stage');
-/* Version 10 min : cinématiques (window.CINE) et nouveau design (window.ATELIER10) */
-const CN=window.CINE,AT=window.ATELIER10||{};if(CN)CN.muted=()=>!S.sound;
-if(AT.look)document.body.classList.add(...AT.look.split(' '));
-if(AT.decor)document.body.insertAdjacentHTML('afterbegin',`<div id="decor" aria-hidden="true">${AT.decor}</div>`);
-function cine(key,sc,where,title){if(!CN||!sc||S.prof||S.seen[key])return null;S.seen[key]=1;return CN.timed(d=>{if(S.t0)S.t0+=d},sc,where,title)}""")
-# introduction : après « C'est parti ! », avant le plan de l'atelier
-s = rep(s, "S.timer=setInterval(tick,500);Run.save();mapView()};",
-           "S.timer=setInterval(tick,500);Run.save();S.seen={};const I0=AT.intro||{},ci=cine('intro',I0.scene,I0.place,I0.title);if(ci)ci.then(()=>{if(S.t0&&!S.over)mapView()});else mapView()};")
-s = rep(s, "function resumeRun(R){PK=", "function resumeRun(R){S.seen={intro:1};PK=")
-# chaque épreuve : sa cinématique la première fois qu'on l'ouvre
-s = rep(s, "function go(i){(STEPS[i]||final)(i)}",
-           "function go(i){const ai=STEPS[i]?ALL.indexOf(STEPS[i]):-1,sc=(AT.steps||{})[ai];if(sc){const cs=cine('s'+ai,sc.scene,sc.place,sc.title);if(cs){cs.then(()=>go(i));return}}(STEPS[i]||final)(i)}")
-# mot secret : cinématique de la boîte à outils, puis cinématique de victoire avant le diplôme
-s = rep(s, "function final(){\n  const my=newScn();",
-           "function final(){\n  const F0=AT.final||{},cf=cine('final',F0.scene,F0.place,F0.title);if(cf){cf.then(final);return}\n  const my=newScn();")
-s = rep(s, "$('#shk').setAttribute('transform','translate(0 -22)');await sleep(700);",
-           "$('#shk').setAttribute('transform','translate(0 -22)');await sleep(700);if(CN&&AT.final&&AT.final.winScene&&!S.prof)await CN.play(AT.final.winScene,AT.final.winPlace,AT.final.winTitle);")
+s = cinema(s, "ATELIER10")
 (OUT / "melange-atelier-en-panne-10min.html").write_text(s, encoding="utf-8")
 print("OK melange-atelier-en-panne-10min.html")

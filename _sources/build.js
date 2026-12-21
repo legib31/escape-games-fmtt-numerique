@@ -21,9 +21,11 @@ const FONTS=(()=>{const L=JSON.parse(fs.readFileSync(path.join(SRC,'fonts','font
   return '<style>'+Object.values(by).map(f=>`@font-face{font-family:'${f.family}';font-style:normal;font-display:swap;font-weight:${Math.min(...f.w)===Math.max(...f.w)?f.w[0]:Math.min(...f.w)+' '+Math.max(...f.w)};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(SRC,'fonts',f.file)).toString('base64')}) format('woff2');unicode-range:${f.range}}`).join('')+'</style>'})();
 const GFONTS=/<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\s*<link href="https:\/\/fonts\.googleapis\.com\/css2[^"]*" rel="stylesheet">/;
 
+/* Une ligne « /* @inclure dossier/fichier.js *\/ » dans un jeu est remplacée par ce fichier (code partagé entre deux jeux) */
+const inclure=s=>s.replace(/^\/\* @inclure (\S+) \*\/$/gm,(m,f)=>fs.readFileSync(path.join(SRC,f),'utf8'));
 const cards=[];
 for(const f of fs.readdirSync(path.join(SRC,'games')).filter(f=>f.endsWith('.js')).sort()){
-  const code=fs.readFileSync(path.join(SRC,'games',f),'utf8');
+  const code=inclure(fs.readFileSync(path.join(SRC,'games',f),'utf8'));
   /* lecture des métadonnées du jeu (sans navigateur) */
   const sb={window:{},console};vm.createContext(sb);
   const usesCine=/\bCINE\b/.test(code);
@@ -166,14 +168,15 @@ for(const c of cards.filter(c=>c.store&&c.store.startsWith('atelier'))){const f=
   if(h.includes('/*PROGLINKS*/[]'))h=h.replace('/*PROGLINKS*/[]',JSON.stringify(linksFor(c.id)));else console.warn('PROGRAMME : repère absent dans',c.file);
   if(GFONTS.test(h))h=h.replace(GFONTS,()=>FONTS);else console.warn('POLICES : lien Google Fonts absent dans',c.file);
   fs.writeFileSync(f,h)}
-/* Cinématiques de « L'atelier en panne » 10 min (atelier10/cine.js) : ../cinematiques/melange-atelier-en-panne-10min.html */
-{const f=path.join(SRC,'atelier10','cine.js');if(fs.existsSync(f)){const atJs=fs.readFileSync(f,'utf8'),name='melange-atelier-en-panne-10min';
+/* Cinématiques de « L'atelier en panne » (atelier10/cine.js) : ../cinematiques/melange-atelier-en-panne-10min.html et -25-30min.html */
+{const f=path.join(SRC,'atelier10','cine.js');if(fs.existsSync(f)){const atJs=fs.readFileSync(f,'utf8');
+ for(const [glob,name,sous] of [['ATELIER10','melange-atelier-en-panne-10min','version courte · 10 min'],['ATELIER30','melange-atelier-en-panne-25-30min','version complète · 25-30 min']]){
   fs.writeFileSync(path.join(FILMDIR,name+'.html'),`<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cinématiques — L’atelier en panne · version courte</title>
+<title>Cinématiques — L’atelier en panne · ${sous.split(' · ')[0]}</title>
 ${FONTS}
 <style>
 :root{--acc:#2346d6;--accd:#13287f;--hl:#ffd400}
@@ -189,15 +192,15 @@ ${cineJs}
 ${atJs}
 </script>
 <script>
-(function(){const A=window.ATELIER10,I=A.intro,F=A.final;
+(function(){const A=window.${glob},I=A.intro,F=A.final;
 CINE.film([{sc:I.scene,where:I.place,title:I.title,label:'Introduction'}]
   .concat(A.order.map((ai,k)=>({sc:A.steps[ai].scene,where:A.steps[ai].place,title:A.steps[ai].title,label:'Épreuve '+(k+1)})))
   .concat([{sc:F.scene,where:F.place,title:F.title,label:'Final'},{sc:F.winScene,where:F.winPlace,title:F.winTitle,label:'Victoire'}]),
-  {kicker:'Mélange',title:'L’atelier en panne · version courte · 10 min',back:'../jeux/${name}.html'});})();
+  {kicker:'Mélange',title:'L’atelier en panne · ${sous}',back:'../jeux/${name}.html'});})();
 </script>
 </body>
 </html>
-`);console.log('OK cinematiques/'+name+'.html')}}
+`);console.log('OK cinematiques/'+name+'.html')}}}
 /* Lien avec le programme : vérifie que chaque épreuve citée existe bien dans le jeu */
 const norm=s=>s.replace(/[’']/g,"'");
 for(const [id,m] of Object.entries(PROG.MAP)){const c=cards.find(x=>x.id===id);if(!c){console.warn('PROGRAMME : jeu inconnu',id);continue}

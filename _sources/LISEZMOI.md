@@ -84,10 +84,10 @@ cinématiques animées, chrono, Top 5, univers graphique propre à chaque jeu.
 - Différences avec les autres jeux : la police de titre (Rye, Silkscreen) vient d'internet. Sans connexion, une police de secours s'affiche et le jeu marche quand même.
   Les résultats ne sont pas dans l'export de l'espace enseignant : seul le Top 5 du jeu les garde.
 
-## Les versions soignées : plus travaillées que les autres
+## Les versions soignées
 
-Tous les jeux de 10 min et de 15 min ont reçu plus de soin (et seulement eux) :
-nouveau décor, nouvelle interface et cinématiques animées.
+Tous les jeux ont reçu plus de soin : d'abord les jeux de 10 min et de 15 min, puis les versions longues (25-30 min).
+Au menu : nouveau décor, nouvelle interface et cinématiques animées.
 Sur le portail, leur carte porte la mention **✨ Version soignée** et un lien vers leurs cinématiques.
 Une note l'explique aussi en haut de l'onglet Mélange.
 
@@ -100,8 +100,8 @@ Une note l'explique aussi en haut de l'onglet Mélange.
 | **Le grand bazar de Clé-Mentine** (`games/num-donnees.js`, 15 min) | Fait : 8 cinématiques (la chute de la clé, les 5 épreuves, le coffre-fort, la mémoire rangée), décor de circuit imprimé avec des 0 et des 1, lueur qui défile sous la barre du haut. |
 | **La Manufacture des automates** et **Opération Néon** (`aventures/`, 15 min) | Faits dès le départ dans le style « aventure » (cinématiques et univers propres) ; leur carte a maintenant la mention et le lien. |
 | **L'atelier en panne · version courte** (`atelier.py`, partie 10 min, et `atelier10/`) | Fait : 7 cinématiques, décor de l'atelier (panneau à outils, lampes, bande jaune et noire), barre « tableau électrique », batteries qui s'allument, Boulon sur son socle. |
-
-Les versions longues (Robot trieur 25 min, Atelier en panne 30 min) **ne sont pas retravaillées** : c'est voulu.
+| **Le robot trieur · version complète** (`games/mix-tri-25min.js`, 25 min) | Fait : 11 cinématiques. Les 6 scènes communes avec la version courte (intro, aimant, IA qui voyait vert, fiches, victoire) et le décor viennent de `commun/tri-soigne.js` ; 5 scènes propres (étiquettes, labo, arbre à 3 questions, contrôle des bacs, l'humain vérifie) et un code à 8 lettres. Postes du plan un peu plus petits (9 postes). |
+| **L'atelier en panne · version complète** (`atelier.py`, partie 25-30 min, et `atelier10/`) | Fait : 14 cinématiques. Les 4 scènes de la version courte, plus 7 nouvelles (le bon outil, matériel ou logiciel, le banc de test, les trois sites, les symboles, Scratch, le thermostat) et une boîte à outils à 11 lettres. Même décor et même style que la version courte. |
 
 Comment ça marche, pour reprendre ce travail :
 
@@ -122,14 +122,20 @@ Comment ça marche, pour reprendre ce travail :
   (`window.GAME` dans les jeux FMTT ; dans les jeux numériques, l'objet s'appelle `G0` et il est renvoyé après le bloc)
   (scènes, `look`, `decor`, `css`, mention du portail). Le style commun vient de `CINE.skin('classe', couleurs)` (dans `cine/cine.js`) ;
   chaque jeu ne donne que ses couleurs et quelques lignes en plus. Les cinématiques posent le défi de l'épreuve sans donner la réponse.
+- **Code partagé entre deux jeux** : une ligne seule `/* @inclure dossier/fichier.js */` dans un jeu est remplacée par ce fichier
+  au moment de la fabrication (`build.js`). Les deux robots trieurs incluent ainsi `commun/tri-soigne.js` (dessins, scènes communes, décor, style) ;
+  une modification de ce fichier change donc les deux versions.
 - **Portail** : dans `portal`, mettre `plus: 'Version soignée'` (la mention) et `film: 'cinematiques/<nom>.html'` (le lien).
-  Pour l'atelier, ces deux champs vont dans `portail/atelier-10.json`.
-- **Cas de L'atelier en panne (10 min)**, qui n'utilise pas `engine.js` :
-  - `atelier10/cine.js` (`window.ATELIER10`) : les scènes, le décor et `look`, avec les mêmes champs que ci-dessus
-    (`intro`, `steps`, `final`). Ici `steps` est rangé par numéro d'épreuve dans la liste `ALL` du jeu (0 sécurité, 1 mot de passe, 7 messages, 8 circuit).
-  - `atelier10/look.css` : le nouveau style, limité à `body.at10`.
-  - `atelier.py` colle le lecteur, ces deux fichiers et quelques branchements dans la version 10 min seulement
-    (pause du chrono, une seule lecture par partie, rien en mode prof). La version 25-30 min ne change pas.
+  Pour l'atelier, ces deux champs vont dans `portail/atelier-10.json` et `portail/atelier-25.json`.
+- **Cas de L'atelier en panne**, qui n'utilise pas `engine.js` :
+  - `atelier10/cine.js` : les scènes, le décor et `look`, avec les mêmes champs que ci-dessus (`intro`, `steps`, `final`).
+    `window.ATELIER10` sert à la version 10 min, `window.ATELIER30` à la version 25-30 min (il reprend les scènes de la version courte).
+    Ici `steps` est rangé par numéro d'épreuve dans la liste `ALL` du jeu (0 sécurité, 1 mot de passe, 2 outils, 3 matériel, 4 conducteurs,
+    5 site fiable, 6 symboles, 7 messages, 8 circuit, 9 Scratch, 10 thermostat).
+  - `atelier10/look.css` : le nouveau style, limité à `body.at10` (classes du body : `x10 at10` ou `x30 at10`).
+  - `atelier.py` colle le lecteur, ces deux fichiers et quelques branchements dans les deux versions (fonction `cinema`)
+    (pause du chrono, une seule lecture par partie, rien en mode prof).
+  - `build.js` fabrique les deux pages de cinématiques de l'atelier.
 
 ## Lien avec le programme (onglet « Programme » du portail)
 

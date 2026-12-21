@@ -1,5 +1,5 @@
-/* ---------- « L'atelier en panne » · version courte (10 min) : nouveau design ----------
-   Ajouté par atelier.py à la version 10 min seulement. Classe du body : x10 at10 (posée par le jeu).
+/* ---------- « L'atelier en panne » : nouveau design des deux versions (10 min et 25-30 min) ----------
+   Ajouté par atelier.py aux deux versions. Classe du body : x10 at10 ou x30 at10 (posée par le jeu).
    Le décor plein écran (#decor) est dessiné dans atelier10/cine.js. */
 body.at10{background:#141a33;--hl:#ffd400}
 #decor{position:fixed;inset:0;z-index:-1;pointer-events:none}

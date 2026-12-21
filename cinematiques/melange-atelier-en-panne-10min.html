@@ -354,9 +354,9 @@ ${b} .dip{box-shadow:inset 0 0 0 8px #fff,inset 0 0 0 11px ${c.acc}}
 
 </script>
 <script>
-/* « L'atelier en panne » · version courte (10 min) : cinématiques et nouveau décor.
-   Chargé APRÈS cine/cine.js (window.CINE) et AVANT le jeu : atelier.py l'ajoute à la version 10 min seulement.
-   Le jeu lit window.ATELIER10 :
+/* « L'atelier en panne » : cinématiques et nouveau décor des deux versions (10 min et 25-30 min).
+   Chargé APRÈS cine/cine.js (window.CINE) et AVANT le jeu : atelier.py l'ajoute aux deux versions.
+   Le jeu lit window.ATELIER10 (version courte) ou window.ATELIER30 (version complète) :
      look  : classes ajoutées au <body> (le style est dans atelier10/look.css)
      decor : dessin SVG plein écran derrière le jeu
      intro, final : { scene, place, title } ; final a aussi winScene, winPlace, winTitle
@@ -598,19 +598,21 @@ const SC_CIRC=(()=>{const p='a4',S=[[290,250],[480,150],[670,250]];
 /* =====================================================================
    5. Le mot secret — la boîte à outils et ses lettres
    ===================================================================== */
-const SC_BOX=(()=>{const p='a5',BXS=[330,430,530,630],SL=[387,449,511,573];
+/* n : nombre de lettres du mot secret (4 en version courte, 11 en version complète) */
+const boxScene=n=>{const p='a5'+n,big=n>6,BXS=Array.from({length:n},(_,i)=>r1(480+(i-(n-1)/2)*(big?54:100))),SL=Array.from({length:n},(_,i)=>r1(480+(i-(n-1)/2)*(big?50:62))),sw=big?44:50,t1=r1(1.45+n*.15),bd=big?.1:.2;
  const rays=`<g opacity=".13">${Array.from({length:12},(_,i)=>`<path d="M0 0 L${r1(330*Math.cos(i*Math.PI/6-.12))} ${r1(330*Math.sin(i*Math.PI/6-.12))} L${r1(330*Math.cos(i*Math.PI/6+.12))} ${r1(330*Math.sin(i*Math.PI/6+.12))}Z" fill="#fff3bf"/>`).join('')}</g>`;
- return {dur:6200,title:4600,sfx:[[200,'good'],[400,'tick'],[600,'tick'],[800,'tick'],[1000,'tick'],[1400,'whoosh'],[1550,'pop'],[1700,'pop'],[1850,'pop'],[2000,'pop'],[2600,'clank'],[3000,'ping']],svg:`${SVG0}${WS(p,{lit:true})}
+ return {dur:big?7000:6200,title:big?5400:4600,sfx:[[200,'good'],...BXS.map((_,i)=>[r1(400+i*bd*1000),'tick']),[1400,'whoosh'],...SL.map((_,i)=>[1550+i*150,'pop']),[r1(t1*1000+550),'clank'],[r1(t1*1000+950),'ping']],svg:`${SVG0}${WS(p,{lit:true})}
  <g transform="translate(480 330)"><g class="fadein" style="--d:2.4s;--dd:.6s"><g class="spin" style="--dd:16s">${rays}</g></g></g>
- ${BXS.map((x,i)=>`<g transform="translate(${x} 166)"><g class="pop" style="--d:${r1(.3+i*.2)}s"><circle r="46" fill="#ffd400" opacity=".35" filter="url(#${p}b)"/>${BATT(0,0,'','',.85)}</g></g>`).join('')}
- ${SL.map(x=>`<rect x="${x-25}" y="211" width="50" height="58" rx="10" fill="#0b1030" fill-opacity=".55" stroke="#ffd400" stroke-width="3" stroke-dasharray="7 5"/>`).join('')}
- ${SL.map((x,i)=>`<g transform="translate(${x} 240)"><g class="mv" style="--d:${r1(1.45+i*.15)}s;--dd:.6s;--fx:${BXS[i]-x}px;--fy:-74px;--fr:${i%2?30:-30}deg;--fs:.5">${TILE('?')}</g></g>`).join('')}
+ ${BXS.map((x,i)=>`<g transform="translate(${x} 166)"><g class="pop" style="--d:${r1(.3+i*bd)}s"><circle r="${big?34:46}" fill="#ffd400" opacity=".35" filter="url(#${p}b)"/>${BATT(0,0,'','',big?.62:.85)}</g></g>`).join('')}
+ ${SL.map(x=>`<rect x="${x-sw/2}" y="211" width="${sw}" height="58" rx="10" fill="#0b1030" fill-opacity=".55" stroke="#ffd400" stroke-width="3" stroke-dasharray="7 5"/>`).join('')}
+ ${SL.map((x,i)=>`<g transform="translate(${x} 240)"><g class="mv" style="--d:${r1(1.45+i*.15)}s;--dd:.6s;--fx:${BXS[i]-x}px;--fy:-74px;--fr:${i%2?30:-30}deg;--fs:.5"><g transform="scale(${big?.86:1})">${TILE('?')}</g></g></g>`).join('')}
  <g transform="translate(480 294)">${TBOX(false)}</g>
- <g transform="translate(480 352)"><g class="shk" style="--d:2.6s">${LOCK}</g></g>
- <g class="mv" style="--d:.4s;--dd:.8s;--fx:-220px">${nest(BOULON({m:'happy',spin:true}),40,196,170,'')}</g>
- ${tag(480,96,'Remets les lettres dans l\'ordre !',3,'#ffd400','#141a33',24)}
+ <g transform="translate(480 352)"><g class="shk" style="--d:${r1(t1+.55)}s">${LOCK}</g></g>
+ <g class="mv" style="--d:.4s;--dd:.8s;--fx:-220px">${(big?nest(BOULON({m:'happy',spin:true}),6,250,130,''):nest(BOULON({m:'happy',spin:true}),40,196,170,''))}</g>
+ ${tag(480,96,'Remets les lettres dans l\'ordre !',r1(t1+.95),'#ffd400','#141a33',24)}
  </svg>`};
-})();
+};
+const SC_BOX=boxScene(4);
 
 /* =====================================================================
    6. Victoire — Boulon est réparé, l'atelier se rallume
@@ -632,7 +634,180 @@ const SC_WIN=(()=>{const p='a6';
 })();
 
 /* =====================================================================
-   DÉCOR plein écran derrière le jeu (version 10 min)
+   VERSION COMPLÈTE (25-30 min) : les 7 autres épreuves
+   Elles posent le défi sans donner la réponse (les deux parcours A et B passent par là).
+   ===================================================================== */
+const Q=(x,y,d,c='#ffd400')=>`<g transform="translate(${x} ${y})"><g class="pop" style="--d:${d}s"><circle r="19" fill="${c}" stroke="#141a33" stroke-width="3"/>${TXT(0,9,'?',24,'#141a33')}</g></g>`;
+const AT=(x,y,cls,st,inner)=>`<g transform="translate(${x} ${y})"><g class="${cls}" style="${st}">${inner}</g></g>`;
+/* outils de l'épreuve « Le bon outil » (origine au milieu) */
+const OUT={
+ tournevis:`<g transform="rotate(-35)"><rect x="-11" y="-58" width="22" height="50" rx="9" fill="#e03131" stroke="#8a1c1c" stroke-width="3"/><rect x="-4" y="-8" width="8" height="58" fill="#ced4da" stroke="#868e96" stroke-width="1.5"/><path d="M-4 50 h8 l-2 8 h-4z" fill="#868e96"/></g>`,
+ pince:`<g transform="rotate(-20)"><path d="M-6 -6 L-22 52 M6 -6 L22 52" stroke="#1971c2" stroke-width="13" stroke-linecap="round"/><path d="M-6 -6 L5 -54 M6 -6 L-5 -54" stroke="#495057" stroke-width="9" stroke-linecap="round"/><circle cy="-8" r="6" fill="#adb5bd" stroke="#495057" stroke-width="2"/></g>`,
+ multi:`<rect x="-28" y="-44" width="56" height="88" rx="10" fill="#ffd400" stroke="#c9a600" stroke-width="3"/><rect x="-19" y="-35" width="38" height="24" rx="3" fill="#c3fae8" stroke="#141a33" stroke-width="2"/>${TXT(0,-17,'8.8',15,'#141a33')}<circle cy="12" r="13" fill="#343a40"/><path d="M0 12 L8 4" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="-12" cy="34" r="4.5" fill="#e03131"/><circle cx="12" cy="34" r="4.5" fill="#141a33"/>`,
+ scie:`<g transform="rotate(-12)"><path d="M-52 10 V-22 H36 V10" fill="none" stroke="#1971c2" stroke-width="7" stroke-linejoin="round"/><path d="M-52 10 H36" stroke="#adb5bd" stroke-width="5"/><path d="M-50 13 l5 5 l5 -5 l5 5 l5 -5 l5 5 l5 -5 l5 5 l5 -5 l5 5 l5 -5 l5 5 l5 -5 l5 5 l5 -5 l5 5 l5 -5 l4 4" fill="none" stroke="#868e96" stroke-width="2"/><rect x="34" y="-6" width="20" height="38" rx="8" fill="#e8590c" stroke="#141a33" stroke-width="2"/></g>`
+};
+/* les travaux à faire (icônes des fiches) */
+const JOB={
+ vis:`<circle r="20" fill="#ced4da" stroke="#495057" stroke-width="3"/><path d="M-11 0 H11 M0 -11 V11" stroke="#495057" stroke-width="4" stroke-linecap="round"/>`,
+ fil:`<path d="M-34 6 C-14 6 -10 -10 8 -8" stroke="#e03131" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M8 -8 L32 -10" stroke="#f08c00" stroke-width="5" stroke-linecap="round"/>`,
+ pile:`<g transform="scale(1.2)">${COMP.pile}</g>`,
+ tube:`<rect x="-34" y="-11" width="68" height="22" rx="4" fill="#adb5bd" stroke="#495057" stroke-width="3"/><ellipse cx="34" rx="5" ry="11" fill="#868e96" stroke="#495057" stroke-width="2"/><path d="M4 -16 V16" stroke="#e03131" stroke-width="3" stroke-dasharray="4 3"/>`
+};
+
+/* Le bon outil — les outils quittent le panneau, chaque fiche attend le sien */
+const SC_OUTILS=(()=>{const p='a7',X=[230,390,570,730],T=['pince','multi','scie','tournevis'],J=['vis','fil','pile','tube'];
+ return {dur:6600,title:5000,sfx:[[300,'clank'],[500,'pop'],[700,'pop'],[900,'pop'],[1100,'pop'],[1600,'whoosh'],[2200,'pop'],[2400,'pop'],[2600,'pop'],[2800,'pop'],[3400,'chime']],svg:`${SVG0}${WS(p,{lit:true,tools:false})}
+ ${X.map((x,i)=>`<path d="M${x-10} 130 h20" stroke="#7a5426" stroke-width="6" stroke-linecap="round"/>`).join('')}
+ ${X.map((x,i)=>AT(x,196,'pop',`--d:${r1(.4+i*.2)}s`,`<g class="wob" style="--d:${r1(1.5+i*.12)}s">${OUT[T[i]]}</g>`)).join('')}
+ <rect x="150" y="384" width="660" height="16" rx="4" fill="#c8955f" stroke="#7a5426" stroke-width="3"/>
+ ${X.map((x,i)=>AT(x,340,'mv',`--d:${r1(2.1+i*.2)}s;--dd:.5s;--fy:60px`,`<rect x="-56" y="-42" width="112" height="84" rx="14" fill="#fff" stroke="#c5d3ff" stroke-width="3"/><g transform="translate(0 -2)">${JOB[J[i]]}</g>`)).join('')}
+ ${X.map((x,i)=>Q(x+56,296,r1(3+i*.1))).join('')}
+ <g class="mv" style="--d:.3s;--dd:.8s;--fx:-200px">${nest(BOULON({m:'ok'}),4,292,104,'')}</g>
+ ${tag(480,96,'Quel outil pour quel travail ?',3.3,'#ffd400','#141a33',24)}
+ </svg>`};
+})();
+
+/* Matériel ou logiciel — l'ordinateur se vide dans deux caisses */
+const SC_HW=(()=>{const p='a8';
+ const KEYB=`<rect x="-44" y="-12" width="88" height="24" rx="5" fill="#dee2e6" stroke="#495057" stroke-width="2.5"/>${[0,1].map(r=>Array.from({length:7},(_,c)=>`<rect x="${-38+c*11}" y="${-7+r*8}" width="8" height="5" rx="1" fill="#868e96"/>`).join('')).join('')}`;
+ const MOUSE=`<rect x="-14" y="-22" width="28" height="44" rx="14" fill="#dee2e6" stroke="#495057" stroke-width="2.5"/><path d="M0 -22 V-6" stroke="#495057" stroke-width="2.5"/>`;
+ const APP=(c,g)=>`<rect x="-28" y="-24" width="56" height="48" rx="8" fill="#fff" stroke="${c}" stroke-width="3"/><rect x="-28" y="-24" width="56" height="12" rx="6" fill="${c}"/><g transform="translate(0 6)">${g}</g>`;
+ const items=[[KEYB,560],[APP('#e64980',`<path d="M-8 -9 L10 0 L-8 9Z" fill="#e64980"/>`),660],[MOUSE,760],[APP('#2f9e44',`<rect x="-10" y="-9" width="20" height="18" rx="3" fill="#2f9e44"/><rect x="-5" y="-4" width="10" height="8" fill="#fff"/>`),860]];
+ const crate=(x,l,bg,fg)=>`<g transform="translate(${x} 404)"><path d="M-78 -96 H78 L70 0 H-70Z" fill="#b88a52" stroke="#5c3a1a" stroke-width="4" stroke-linejoin="round"/><path d="M-74 -64 H74 M-72 -32 H72" stroke="#8b5a2b" stroke-width="3"/><rect x="-62" y="-64" width="124" height="34" rx="8" fill="${bg}" stroke="${fg}" stroke-width="3"/>${TXT(0,-40,l,15,fg)}</g>`;
+ return {dur:6800,title:5200,sfx:[[300,'beep'],[700,'pop'],[900,'pop'],[1100,'pop'],[1500,'whoosh'],[1700,'whoosh'],[1900,'whoosh'],[2100,'whoosh'],[2800,'clank'],[3600,'chime']],svg:`${SVG0}${WS(p,{lit:true,tools:false})}
+ <rect x="150" y="330" width="330" height="14" rx="4" fill="#c8955f" stroke="#7a5426" stroke-width="3"/><path d="M172 344 V404 M458 344 V404" stroke="#7a5426" stroke-width="10"/>
+ <path d="M300 288 L292 318 H338 L330 288Z" fill="#343a40"/>
+ <rect x="206" y="146" width="218" height="146" rx="12" fill="#1d2333" stroke="#0b1030" stroke-width="4"/><rect x="218" y="158" width="194" height="122" rx="6" fill="#2346d6"/>
+ ${[0,1,2].map(i=>AT(254+i*62,218,'pop',`--d:${r1(.6+i*.2)}s`,`<rect x="-22" y="-22" width="44" height="44" rx="10" fill="${['#e64980','#ffd400','#2f9e44'][i]}" stroke="#fff" stroke-width="3"/>`)).join('')}
+ ${AT(285,318,'',``,`<g transform="scale(.9)">${KEYB}</g>`)}${AT(392,320,'',``,`<g transform="scale(.6)">${MOUSE}</g>`)}
+ ${crate(620,'MATÉRIEL','#fff1b8','#4a3a00')}${crate(820,'LOGICIEL','#dbe4ff','#0f2a8a')}
+ ${items.map(([g,x],i)=>AT(x-54,232,'mv',`--d:${r1(1.4+i*.2)}s;--dd:.7s;--fx:${330-(x-54)}px;--fy:-10px;--fs:.3`,`<g class="bob" style="--d:${r1(2.2+i*.2)}s;--dd:1.3s">${g}</g>`)).join('')}
+ ${items.map(([,x],i)=>Q(x-54+34,196,r1(2.8+i*.1))).join('')}
+ <g class="mv" style="--d:.4s;--dd:.8s;--fx:-200px">${nest(BOULON({m:'wow'}),6,292,100,'')}</g>
+ ${tag(480,96,'Matériel ou logiciel ?',3.4,'#ffd400','#141a33',26)}
+ </svg>`};
+})();
+
+/* Qui laisse passer le courant ? — le banc de test et les objets à essayer */
+const SC_COND=(()=>{const p='a9';
+ const OB=[
+  `<circle cx="-12" r="12" fill="none" stroke="#fab005" stroke-width="6"/><path d="M0 0 H24 M14 0 v8 M20 0 v6" stroke="#fab005" stroke-width="6" stroke-linecap="round"/>`,
+  `<path d="M-6 16 V-12 a7 7 0 0 1 14 0 V12 a5 5 0 0 1 -10 0 V-6" fill="none" stroke="#adb5bd" stroke-width="3.5" stroke-linecap="round"/>`,
+  COMP.gomme,
+  `<rect x="-30" y="-8" width="60" height="16" rx="2" fill="#e9c38a" stroke="#b08a4f" stroke-width="2"/>${[-22,-12,-2,8,18].map(x=>`<path d="M${x} -8 v6" stroke="#7a5426" stroke-width="2"/>`).join('')}`,
+  `<path d="M-16 -10 L-4 -16 L10 -12 L16 0 L8 14 L-8 15 L-17 4Z" fill="#dee2e6" stroke="#868e96" stroke-width="2.5" stroke-linejoin="round"/><path d="M-6 -6 L4 2 M-2 8 L8 -2" stroke="#adb5bd" stroke-width="2"/>`,
+  COMP.bouchon,
+  `<circle r="16" fill="#fcc419" stroke="#c9a600" stroke-width="3"/>${TXT(0,6,'1',16,'#7a5a00')}`,
+  `<ellipse cx="-14" rx="10" ry="8" fill="#ced4da" stroke="#868e96" stroke-width="2.5"/><path d="M-4 0 H26" stroke="#ced4da" stroke-width="6" stroke-linecap="round"/>`];
+ const CLIP=f=>`<g transform="scale(${f} 1)"><path d="M0 0 L26 -8 L26 8Z" fill="#e03131" stroke="#8a1c1c" stroke-width="2.5" stroke-linejoin="round"/><path d="M4 -2 l4 4 l4 -4 l4 4 l4 -4" fill="none" stroke="#8a1c1c" stroke-width="1.5"/></g>`;
+ return {dur:6800,title:5200,sfx:[[200,'whoosh'],[700,'pop'],[1100,'zap'],[1500,'zap'],[2000,'pop'],[2150,'pop'],[2300,'pop'],[2450,'pop'],[2600,'pop'],[2750,'pop'],[2900,'pop'],[3050,'pop'],[3700,'chime']],svg:`${SVG0}${WS(p,{lit:false,dim:.4,tools:false})}
+ <rect x="236" y="120" width="488" height="200" rx="14" fill="#13287f" stroke="#0b1030" stroke-width="6"/>
+ ${TXT(640,150,'BANC DE TEST',13,'#c5d3ff','letter-spacing="2"')}
+ <path d="M330 262 V180 H460 M500 180 H626 V262 H530 M330 262 H430" fill="none" stroke="#c5d3ff" stroke-width="6" stroke-linejoin="round" pathLength="1" class="draw" style="--d:.3s;--dd:1s"/>
+ ${AT(330,226,'pop','--d:.6s',`<g transform="rotate(-90) scale(1.3)">${COMP.pile}</g>`)}
+ <g transform="translate(480 180)"><g class="pop" style="--d:.8s"><circle cy="-6" r="24" fill="#f1f3f5" fill-opacity=".25" stroke="#c5d3ff" stroke-width="4"/><path d="M-9 14 V-6 l3 -5 l3 5 l3 -5 l3 5 l3 -5 V14" fill="none" stroke="#c5d3ff" stroke-width="2.5" stroke-linejoin="round"/><rect x="-12" y="16" width="24" height="10" rx="2" fill="#868e96"/></g></g>
+ ${AT(430,262,'pop','--d:1s',CLIP(1))}${AT(530,262,'pop','--d:1s',CLIP(-1))}
+ ${AT(480,262,'flash','--d:1.1s',`<path d="M-10 -12 L3 -2 L-5 3 L10 13" stroke="#ffe066" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#${p}g)"/>`)}
+ ${AT(480,262,'flash','--d:1.5s',`<path d="M10 -12 L-3 -2 L5 3 L-10 13" stroke="#ffe066" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#${p}g)"/>`)}
+ ${Q(480,226,1.9)}${Q(526,166,2)}
+ <rect x="170" y="356" width="620" height="44" rx="10" fill="#8b5a2b" stroke="#5c3a1a" stroke-width="4"/>
+ ${OB.map((g,i)=>AT(214+i*76,372,'mv',`--d:${r1(2+i*.15)}s;--dd:.5s;--fy:-40px`,`<g transform="scale(1.15)">${g}</g>`)).join('')}
+ <g class="mv" style="--d:.4s;--dd:.8s;--fx:220px">${nest(BOULON({m:'wow'}),800,180,120,'')}</g>
+ ${tag(480,96,'Qui laisse passer le courant ?',3.4,'#ffd400','#141a33',24)}
+ </svg>`};
+})();
+
+/* Trouve le bon tuto — trois onglets, une loupe et la liste des choses à vérifier */
+const SC_SITE=(()=>{const p='b1',X0=190,W=460;
+ const page=(i,d,o)=>{const c=['#e03131','#2346d6','#f08c00'][i];const body=[
+  `${TXT(X0+W/2,226,'RÉPARE TON VENTILO EN 1 SECONDE !!!',17,c)}<rect x="${X0+40}" y="246" width="${W-80}" height="12" rx="6" fill="#dee2e6"/><rect x="${X0+40}" y="268" width="${W-140}" height="12" rx="6" fill="#dee2e6"/><g transform="translate(${X0+W-70} 330) rotate(-8)"><rect x="-60" y="-22" width="120" height="44" rx="8" fill="#ffd400" stroke="${c}" stroke-width="3"/>${TXT(0,7,'CLIQUE ICI',16,c)}</g>`,
+  `${TXT(X0+W/2,226,'Réparer un petit ventilateur',18,c)}<rect x="${X0+40}" y="246" width="${W-80}" height="10" rx="5" fill="#dee2e6"/><rect x="${X0+40}" y="264" width="${W-120}" height="10" rx="5" fill="#dee2e6"/><rect x="${X0+40}" y="282" width="${W-100}" height="10" rx="5" fill="#dee2e6"/><rect x="${X0+40}" y="300" width="${W-160}" height="10" rx="5" fill="#dee2e6"/>`,
+  `${TXT(X0+W/2,226,'Le ventilateur, c’est facile',18,c)}<rect x="${X0+40}" y="246" width="${W-200}" height="80" rx="8" fill="#ffe8cc"/><rect x="${X0+W-140}" y="246" width="100" height="10" rx="5" fill="#dee2e6"/><rect x="${X0+W-140}" y="264" width="80" height="10" rx="5" fill="#dee2e6"/><rect x="${X0+W-140}" y="282" width="90" height="10" rx="5" fill="#dee2e6"/>`][i];
+  return `<g class="fadein" style="--d:${d}s;--dd:.25s">${o!=null?`<g class="out" style="--o:${o}s">`:'<g>'}<rect x="${X0}" y="196" width="${W}" height="184" fill="#fff"/>${body}</g></g>`};
+ const tab=i=>`<g transform="translate(${X0+12+i*122} 136)"><rect width="114" height="36" rx="10" fill="#5b6688"/><g class="fadein" style="--d:${r1(.8+i*.9)}s;--dd:.2s"><rect width="114" height="36" rx="10" fill="#fff"/></g>${TXT(57,24,'Site '+(i+1),15,'#141a33')}</g>`;
+ const CK=['Auteur','Date','Source','https'];
+ return {dur:7200,title:5600,sfx:[[300,'beep'],[800,'click'],[1700,'click'],[2600,'click'],[3200,'whoosh'],[3500,'pop'],[3650,'pop'],[3800,'pop'],[3950,'pop'],[4400,'chime']],svg:`${SVG0}${WS(p,{lit:false,dim:.5,tools:false})}
+ <rect x="${X0-8}" y="124" width="${W+16}" height="266" rx="16" fill="#3b4566" stroke="#0b1030" stroke-width="4"/>
+ ${[0,1,2].map(tab).join('')}
+ <rect x="${X0}" y="170" width="${W}" height="26" fill="#f1f3f5"/><circle cx="${X0+18}" cy="183" r="6" fill="#adb5bd"/><rect x="${X0+32}" y="175" width="${W-48}" height="16" rx="8" fill="#fff" stroke="#dee2e6"/>
+ ${page(0,.8,1.6)}${page(1,1.7,2.5)}${page(2,2.6,3.15)}
+ <g class="fadein" style="--d:3.15s;--dd:.25s"><rect x="${X0}" y="196" width="${W}" height="184" fill="#fff"/>${[0,1,2].map(i=>`<g transform="translate(${X0+80+i*150} 290)"><rect x="-58" y="-60" width="116" height="120" rx="12" fill="#f1f3f5" stroke="#c5d3ff" stroke-width="3"/>${TXT(0,-34,'Site '+(i+1),15,'#141a33')}<rect x="-40" y="-18" width="80" height="8" rx="4" fill="#dee2e6"/><rect x="-40" y="-2" width="60" height="8" rx="4" fill="#dee2e6"/><rect x="-40" y="14" width="70" height="8" rx="4" fill="#dee2e6"/></g>`).join('')}</g>
+ ${[0,1,2].map(i=>Q(X0+80+i*150+48,240,r1(3.5+i*.15))).join('')}
+ <g transform="translate(780 150)"><g class="mv" style="--d:3.2s;--dd:.6s;--fx:140px"><rect x="-6" y="0" width="150" height="180" rx="14" fill="#fff" stroke="#c5d3ff" stroke-width="3"/>${TXT(69,28,'À VÉRIFIER',14,'#2346d6','letter-spacing="1"')}${CK.map((c,i)=>`<rect x="8" y="${44+i*32}" width="22" height="22" rx="5" fill="#fff" stroke="#2346d6" stroke-width="3"/>${TXT(36,61+i*32,c,15,'#141a33','text-anchor="start"').replace('text-anchor="middle" ','')}`).join('')}</g></g>
+ <g class="mv" style="--d:.4s;--dd:.8s;--fx:-200px">${nest(BOULON({m:'ok'}),18,300,96,'')}</g>
+ ${tag(480,96,'Lequel de ces trois sites est fiable ?',4,'#ffd400','#141a33',24)}
+ </svg>`};
+})();
+
+/* Le langage des schémas — les symboles se dessinent, les noms attendent leur place */
+const SC_SYM=(()=>{const p='b2',X=[290,420,550,680];
+ const ln=(d,dl)=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" pathLength="1" class="draw" style="--d:${dl}s;--dd:.6s"/>`;
+ const SYM=[
+  dl=>ln('M-44 0 H-8 M8 0 H44',dl)+ln('M-8 -26 V26',dl+.2)+`<path d="M8 -13 V13" stroke="#fff" stroke-width="8" pathLength="1" class="draw" style="--d:${r1(dl+.3)}s;--dd:.3s"/>`,
+  dl=>ln('M-44 0 H-16 M16 0 H44',dl)+`<circle cx="-16" r="4" fill="#fff"/><circle cx="16" r="4" fill="#fff"/>`+ln('M-16 0 L12 -22',dl+.3),
+  dl=>ln('M-44 0 H-20 M20 0 H44',dl)+ln('M20 0 A20 20 0 1 0 -20 0 A20 20 0 1 0 20 0',dl+.2)+ln('M-14 -14 L14 14 M14 -14 L-14 14',dl+.4),
+  dl=>ln('M-44 0 H-20 M20 0 H44',dl)+ln('M20 0 A20 20 0 1 0 -20 0 A20 20 0 1 0 20 0',dl+.2)+`<g class="fadein" style="--d:${r1(dl+.6)}s">${TXT(0,8,'M',22,'#fff')}</g>`];
+ const NM=[['Moteur',296],['Pile',410],['Interrupteur',540],['Lampe',696]];
+ return {dur:6800,title:5200,sfx:[[200,'whoosh'],[500,'tick'],[900,'tick'],[1300,'tick'],[1700,'tick'],[2300,'pop'],[2450,'pop'],[2600,'pop'],[2750,'pop'],[3500,'chime']],svg:`${SVG0}${WS(p,{lit:false,dim:.45,tools:false})}
+ <defs><pattern id="${p}q" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0 H0 V24" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="1.5"/></pattern></defs>
+ <rect x="196" y="84" width="568" height="316" rx="12" fill="#13287f" stroke="#0b1030" stroke-width="6"/><rect x="196" y="84" width="568" height="316" rx="12" fill="url(#${p}q)"/>
+ <text x="218" y="112" ${FT} font-size="12" fill="#c5d3ff" letter-spacing="1">SYMBOLES ÉLECTRIQUES</text>
+ ${X.map((x,i)=>`<g transform="translate(${x} 190)">${SYM[i](r1(.4+i*.4))}</g><g transform="translate(${x} 262)"><g class="pop" style="--d:${r1(.6+i*.4)}s"><rect x="-56" y="-20" width="112" height="40" rx="10" fill="#0d1d72" stroke="#ffd400" stroke-width="3" stroke-dasharray="8 6"/><g class="blink" style="--d:${r1(2.6+i*.1)}s;--dd:1.1s">${TXT(0,9,'?',24,'#ffd400')}</g></g></g>`).join('')}
+ ${NM.map(([n,x],i)=>AT(x,346,'mv',`--d:${r1(2.2+i*.15)}s;--dd:.5s;--fy:60px`,`<g class="bob" style="--d:${r1(2.8+i*.2)}s;--dd:1.4s"><rect x="${-(n.length*5+20)}" y="-18" width="${n.length*10+40}" height="36" rx="18" fill="#fff"/>${TXT(0,7,n,16,'#141a33')}</g>`)).join('')}
+ <g class="mv" style="--d:.5s;--dd:.8s;--fx:200px">${nest(BOULON({m:'ok'}),806,326,100,'')}</g>
+ ${tag(480,440,'Quel nom pour chaque symbole ?',3.4,'#ffd400','#141a33',22)}
+ </svg>`};
+})();
+
+/* Blocs façon Scratch : chapeau jaune, bloc bleu, emplacement vide */
+const BLK={
+ hat:(x,y,w,t)=>`<path d="M${x} ${y+14} Q${x+30} ${y-12} ${x+62} ${y+8} H${x+w-8} q8 0 8 8 V${y+44} q0 6 -6 6 H${x+6} q-6 0 -6 -6Z" fill="#ffbf00" stroke="#cc9900" stroke-width="2.5"/><text x="${x+12}" y="${y+36}" ${FT} font-size="15" fill="#fff">${t}</text><path d="M${x+w-36} ${y+22} v18 M${x+w-36} ${y+22} h16 l-4 5 l4 5 h-16" fill="#4cbf56" stroke="#2b8a3e" stroke-width="2" stroke-linejoin="round"/>`,
+ mo:(x,y,w,t,c='#4c97ff',s='#3373cc')=>`<rect x="${x}" y="${y}" width="${w}" height="40" rx="6" fill="${c}" stroke="${s}" stroke-width="2.5"/><text x="${x+12}" y="${y+26}" ${FT} font-size="15" fill="#fff">${t}</text>`,
+ slot:(x,y,w,d)=>`<rect x="${x}" y="${y}" width="${w}" height="40" rx="6" fill="#fff8db" stroke="#f59f00" stroke-width="3" stroke-dasharray="9 6"/><g transform="translate(${x+w/2} ${y+20})"><g class="blink" style="--d:${d}s;--dd:1.1s">${TXT(0,9,'?',26,'#f08c00')}</g></g>`
+};
+
+/* Programme le ventilateur — l'hélice fait un petit tour puis s'arrête */
+const SC_PROG=(()=>{const p='b3';
+ return {dur:6800,title:5200,sfx:[[300,'beep'],[700,'pop'],[1000,'pop'],[1300,'pop'],[1900,'click'],[2000,'motor'],[2700,'powerdown'],[3300,'bad'],[3900,'chime']],svg:`${SVG0}${WS(p,{lit:false,dim:.45,tools:false})}
+ <rect x="150" y="120" width="660" height="274" rx="16" fill="#1d2333" stroke="#0b1030" stroke-width="5"/>
+ <rect x="166" y="136" width="390" height="242" rx="8" fill="#f9f9f9"/><rect x="572" y="136" width="222" height="242" rx="8" fill="#fff"/>
+ ${AT(0,0,'pop','--d:.6s',BLK.hat(196,152,290,'quand le drapeau est cliqué'))}
+ ${AT(0,0,'pop','--d:.9s',BLK.slot(196,206,290,1.6))}
+ ${AT(0,0,'pop','--d:1.2s',BLK.mo(214,254,272,'tourner de 15 degrés'))}
+ ${AT(0,0,'pop','--d:1.4s',BLK.slot(196,302,290,1.9))}
+ <g transform="translate(683 236)"><g class="go" style="--d:2s;--dd:.8s;--tr:75deg"><g transform="scale(2)">${BLADES}</g></g></g>
+ <path d="M683 236 V354" stroke="#495057" stroke-width="8"/><rect x="643" y="350" width="80" height="14" rx="5" fill="#495057"/>
+ <g transform="translate(683 236)"><circle r="12" fill="#c9d4ff" stroke="#2346d6" stroke-width="3"/></g>
+ ${cross(760,166,3.2,20)}
+ <g class="mv" style="--d:.4s;--dd:.8s;--fx:200px">${nest(BOULON({m:'sad',spin:false}),830,286,110,'')}</g>
+ ${tag(480,96,'Quel bloc manque pour que l’hélice tourne sans arrêt ?',3.6,'#ffd400','#141a33',22)}
+ </svg>`};
+})();
+
+/* Le thermostat — il fait chaud, le thermomètre monte, deux blocs à trouver */
+const SC_THERMO=(()=>{const p='b4';
+ const drop=(x,y,d)=>`<g transform="translate(${x} ${y})"><g class="fall" style="--d:${d}s;--dd:1.1s"><path d="M0 -10 C5 -2 7 3 7 6 a7 7 0 0 1 -14 0 C-7 3 -5 -2 0 -10Z" fill="#74c0fc"/></g></g>`;
+ return {dur:7000,title:5400,sfx:[[300,'rise'],[1200,'tick'],[1500,'tick'],[1800,'tick'],[2300,'pop'],[2600,'pop'],[3000,'bubble'],[3800,'chime']],svg:`${SVG0}${WS(p,{lit:true,tools:false})}
+ <rect width="960" height="540" fill="#ff922b" opacity=".18"/>
+ <g transform="translate(250 230)"><g class="pop" style="--d:.3s">
+  <rect x="-22" y="-110" width="44" height="210" rx="22" fill="#fff" stroke="#141a33" stroke-width="4"/>
+  ${[-80,-50,-20,10,40].map(y=>`<path d="M22 ${y} h12" stroke="#141a33" stroke-width="3"/>`).join('')}
+  <rect x="-9" y="-96" width="18" height="190" rx="9" fill="#e03131" class="grow" style="--d:.8s;--dd:2s"/>
+  <circle cy="112" r="32" fill="#e03131" stroke="#141a33" stroke-width="4"/>${TXT(0,-122,'°C',20,'#141a33')}</g></g>
+ <g transform="translate(820 150)"><g class="fadein" style="--d:.5s"><g class="spin" style="--dd:14s">${Array.from({length:10},(_,i)=>`<path d="M0 -46 L7 -64 L-7 -64Z" fill="#ffd43b" transform="rotate(${i*36})"/>`).join('')}</g><circle r="38" fill="#ffd43b" stroke="#f59f00" stroke-width="4"/></g></g>
+ <rect x="350" y="160" width="330" height="226" rx="12" fill="#f9f9f9" stroke="#0b1030" stroke-width="4"/>
+ ${AT(0,0,'pop','--d:1.8s',BLK.hat(368,176,290,'quand le drapeau est cliqué'))}
+ ${AT(0,0,'pop','--d:2.2s',BLK.slot(368,232,290,2.8))}
+ ${AT(0,0,'pop','--d:2.5s',BLK.slot(386,280,272,3))}
+ ${AT(0,0,'pop','--d:2.7s',BLK.mo(404,328,254,'faire tourner l’hélice','#9966ff','#774dcb'))}
+ <g class="mv" style="--d:.4s;--dd:.8s;--fx:220px">${nest(BOULON({m:'sad',spin:false}),720,236,140,'')}</g>
+ ${drop(742,262,2)}${drop(856,250,2.6)}${drop(748,262,3.4)}
+ ${tag(480,96,'Le ventilateur doit tourner seulement quand il fait chaud',3.8,'#ffd400','#141a33',20)}
+ </svg>`};
+})();
+
+/* =====================================================================
+   DÉCOR plein écran derrière le jeu (les deux versions)
    ===================================================================== */
 const DECOR=`<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><defs>
  <linearGradient id="dw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f1638"/><stop offset=".74" stop-color="#1c2858"/><stop offset="1" stop-color="#22306b"/></linearGradient>
@@ -660,6 +835,23 @@ window.ATELIER10={
   8:{scene:SC_CIRC,place:'Établi électrique · FMTT',title:'Le circuit du ventilateur'}},
  final:{scene:SC_BOX,place:'Dernière étape',title:'La boîte à outils de Boulon',
   winScene:SC_WIN,winPlace:'Atelier de Boulon · 16 h 08',winTitle:'Boulon est réparé !'}
+};
+/* Version complète (25-30 min) : les 11 épreuves, mêmes scènes pour les 4 épreuves communes */
+const A10=window.ATELIER10;
+window.ATELIER30={
+ look:'x30 at10',
+ decor:DECOR,
+ order:[0,1,2,3,4,5,6,7,8,9,10],
+ intro:A10.intro,
+ steps:Object.assign({},A10.steps,{
+  2:{scene:SC_OUTILS,place:'Panneau à outils · FMTT',title:'Le bon outil'},
+  3:{scene:SC_HW,place:'Coin informatique · Numérique',title:'Matériel ou logiciel ?'},
+  4:{scene:SC_COND,place:'Banc de test · FMTT',title:'Qui laisse passer le courant ?'},
+  5:{scene:SC_SITE,place:'Navigateur de Boulon · Numérique',title:'Trouve le bon tuto'},
+  6:{scene:SC_SYM,place:'Tableau des schémas · FMTT',title:'Le langage des schémas'},
+  9:{scene:SC_PROG,place:'Écran de programmation · Numérique',title:'Programme le ventilateur'},
+  10:{scene:SC_THERMO,place:'Thermostat de Boulon · Numérique',title:'Le thermostat de Boulon'}}),
+ final:Object.assign({},A10.final,{scene:boxScene(11),winPlace:'Atelier de Boulon · 16 h 28'})
 };
 })();
 
