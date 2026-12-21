@@ -93,7 +93,7 @@ const T5=[
 ];
 
 /* ---------- Le jeu ---------- */
-return {
+const G0={
  id:'num-donnees',
  title:'Le grand bazar de Clé-Mentine',
  duration:'15 min',
@@ -350,4 +350,190 @@ return {
    {k:'n',t:'Ranger et nommer',d:'Des dossiers et sous-dossiers (une arborescence), et des noms clairs : date, sujet, version, sans espace ni accent.'}],
   foot:'Un fichier bien nommé et bien rangé, c\'est un fichier retrouvé en quelques secondes !'}
 };
+/* =====================================================================
+   VERSION SOIGNÉE : cinématiques, décor et nouveau style.
+   Lecteur : cine/cine.js (window.CINE). Scène 960 × 540, contenu important entre y = 80 et y = 460.
+   Règle : une animation CSS remplace l'attribut transform du même élément,
+   donc toujours <g transform="…"><g class="pop">…</g></g>.
+   Les cinématiques posent le défi de l'épreuve sans en donner la réponse.
+   ===================================================================== */
+const CN=window.CINE;
+if(CN){
+const G=G0,{r1,SVG0,nest,glow,tag}=CN.h;
+const MOUTHS={happy:'M-16 -2 Q0 14 16 -2',wow:'M-7 2 a7 6 0 1 0 14 0 a7 6 0 1 0 -14 0',sad:'M-14 6 Q0 -4 14 6',ok:'M-12 2 H12'};
+/* Clé-Mentine, avec la bouche voulue (sans id="gm", pour ne pas gêner le guide du jeu) */
+const CM=(m='happy')=>`<svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg">${GUIDE(false).replace(/(<path transform="translate\(100 136\)") d="[^"]*"/,`$1 d="${MOUTHS[m]}"`)}</svg>`;
+const W=(x,y,cls,st,inner)=>`<g transform="translate(${x} ${y})"><g class="${cls}" style="${st}">${inner}</g></g>`;
+const TXT=(x,y,s,size,fill,extra='')=>`<text x="${x}" y="${y}" font-family="Nunito,sans-serif" font-weight="900" font-size="${size}" fill="${fill}" ${/text-anchor/.test(extra)?'':'text-anchor="middle"'} ${extra}>${s}</text>`;
+const confetti=(n,d0)=>{const cols=['#ffd400','#3bc9db','#e64980','#69db7c','#ff922b'];let s='';
+ for(let i=0;i<n;i++){const x=r1(20+((i*97)%920)),y=r1(-20-((i*53)%120));s+=`<rect x="${x}" y="${y}" width="10" height="16" rx="2" fill="${cols[i%5]}" class="conf" style="--d:${r1(d0+(i%10)*.12)}s;--dd:${r1(2.2+(i%4)*.4)}s;--cr:${(i%2?1:-1)*(360+i*23)}deg"/>`}return s};
+const Q=(x,y,d,c='#ffd400')=>W(x,y,'pop',`--d:${d}s`,`<circle r="20" fill="${c}" stroke="#141a33" stroke-width="3"/>${TXT(0,9,'?',26,'#141a33')}`);
+const TILE=c=>`<rect x="-28" y="-30" width="56" height="64" rx="10" fill="#064451"/><rect x="-28" y="-34" width="56" height="64" rx="10" fill="#e3fafc" stroke="#0b7285" stroke-width="3"/>${TXT(0,12,c,36,'#064451')}`;
+const LENS=`<path d="M30 30 L64 64" stroke="#141a33" stroke-width="16" stroke-linecap="round"/><path d="M32 32 L62 62" stroke="#e8590c" stroke-width="9" stroke-linecap="round"/><circle r="44" fill="#e3fafc" fill-opacity=".35" stroke="#141a33" stroke-width="7"/><path d="M-26 -14 A30 30 0 0 1 -10 -28" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`;
+
+/* ---------- petits dessins (centrés sur 0,0) ---------- */
+const FILE=(ext,c)=>`<path d="M-22 -28 H10 L22 -16 V28 H-22Z" fill="#fff" stroke="${c}" stroke-width="3" stroke-linejoin="round"/><path d="M10 -28 V-16 H22" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round"/><path d="M-14 -16 H4 M-14 -8 H12" stroke="#ced4da" stroke-width="3" stroke-linecap="round"/><rect x="-26" y="2" width="52" height="17" rx="4" fill="${c}"/>${TXT(0,15,ext,12,'#fff')}`;
+const FOLDER=(c='#ffc94d')=>`<path d="M-44 -26 a6 6 0 0 1 6 -6 h22 l8 9 h46 a6 6 0 0 1 6 6 v44 a6 6 0 0 1 -6 6 h-76 a6 6 0 0 1 -6 -6z" fill="${c}" stroke="#8a5a00" stroke-width="3" stroke-linejoin="round"/><path d="M-44 -12 h88" stroke="#8a5a00" stroke-width="2" opacity=".35"/>`;
+const APPS={
+ img:['#d0ebff','#1c7ed6','<path d="M-20 18 L-6 -2 L4 10 L10 4 L22 18Z" fill="#1c7ed6"/><circle cx="12" cy="-12" r="6" fill="#fab005"/>'],
+ med:['#fff4e6','#e8590c','<path d="M-10 -16 L18 0 L-10 16Z" fill="#e8590c" stroke="#c2410c" stroke-width="3" stroke-linejoin="round"/>'],
+ doc:['#e7f5ff','#2b5bd7','<path d="M-18 -14 H18 M-18 -4 H18 M-18 6 H18 M-18 16 H6" stroke="#2b5bd7" stroke-width="4" stroke-linecap="round"/>'],
+ xls:['#ebfbee','#2f9e44','<path d="M-20 -18 H20 V18 H-20Z M-20 -6 H20 M-20 6 H20 M-6 -18 V18 M8 -18 V18" fill="#fff" stroke="#2f9e44" stroke-width="2.5"/>'],
+ ppt:['#fff4e6','#d9480f','<rect x="-22" y="-20" width="44" height="30" rx="3" fill="#fff" stroke="#d9480f" stroke-width="2.5"/><path d="M-12 4 V-4 M-2 4 V-12 M8 4 V-8" stroke="#d9480f" stroke-width="5"/><path d="M0 10 V20 M-10 20 H10" stroke="#d9480f" stroke-width="3"/>'],
+ zip:['#fff9db','#795548','<path d="M-22 -12 a4 4 0 0 1 4 -4 h12 l5 6 h19 a4 4 0 0 1 4 4 v22 a4 4 0 0 1 -4 4 h-36 a4 4 0 0 1 -4 -4z" fill="#ffc94d" stroke="#795548" stroke-width="2.5"/><path d="M0 -6 V20" stroke="#795548" stroke-width="3" stroke-dasharray="3 3"/>']};
+const APP=k=>{const [bg,st,ic]=APPS[k];return `<rect x="-32" y="-32" width="64" height="64" rx="14" fill="${bg}" stroke="${st}" stroke-width="3.5"/>${ic}`};
+const CHIP=`<g stroke="#3bc9db" stroke-width="3" opacity=".7">${[-30,-15,0,15,30].map(x=>`<path d="M${x} -40 V-30 M${x} 30 V40"/>`).join('')}</g><rect x="-44" y="-30" width="88" height="60" rx="6" fill="#0b2d36" stroke="#3bc9db" stroke-width="2.5"/>${TXT(0,7,'64 Go',17,'#99e9f2')}`;
+
+/* dans la mémoire : un circuit imprimé, des 0 et des 1 qui flottent */
+const MEM=(p,o={})=>`<defs>
+ <linearGradient id="${p}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03181f"/><stop offset=".6" stop-color="#0a4752"/><stop offset="1" stop-color="#0b7285"/></linearGradient>
+ <linearGradient id="${p}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a3d47"/><stop offset="1" stop-color="#03181f"/></linearGradient>
+ ${glow(p+'g',4)}</defs>
+ <rect width="960" height="540" fill="url(#${p}s)"/>
+ <g fill="none" stroke="#3bc9db" stroke-width="3" opacity=".28" stroke-linejoin="round"><path d="M0 150 H90 V210 H150 M0 260 H60 V320 H120 M40 0 V90 H110 M200 404 V360 H250 M960 140 H870 V200 H810 M960 280 H900 V330 H840 M920 0 V80 H850 M760 404 V350 H710 M300 0 V40 H420 M660 0 V50 H540"/></g>
+ <g fill="#3bc9db" filter="url(#${p}g)">${[[150,210],[120,320],[110,90],[250,360],[810,200],[840,330],[850,80],[710,350],[420,40],[540,50]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="5" class="blink" style="--d:${r1(i*.37)}s;--dd:2.4s"/>`).join('')}</g>
+ <g font-family="Nunito,sans-serif" font-weight="900" fill="#66d9e8" opacity=".2">${Array.from({length:22},(_,i)=>`<text x="${(i*137+40)%940}" y="${70+(i*71)%320}" font-size="${18+(i%3)*6}">${i%3?'1':'0'}</text>`).join('')}</g>
+<rect y="404" width="960" height="136" fill="url(#${p}f)"/><path d="M0 404 H960" stroke="#3bc9db" stroke-width="3" filter="url(#${p}g)" opacity=".8"/>
+ <g fill="none" stroke="#3bc9db" stroke-width="2.5" opacity=".18"><path d="M0 470 H200 V510 H420 M960 460 H760 V500 H560 M380 540 V490 H600 V540"/></g>
+ ${o.side===false?'':`<g transform="translate(70 452)">${CHIP}</g><g transform="translate(890 452)">${CHIP}</g>`}`;
+/* le coffre-fort (origine : milieu du bas) */
+const TICKS=Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<path d="M${r1(28*Math.cos(a))} ${r1(28*Math.sin(a))} L${r1(34*Math.cos(a))} ${r1(34*Math.sin(a))}" stroke="#141a33" stroke-width="2.5"/>`}).join('');
+const SAFE_BODY=`<ellipse cy="6" rx="130" ry="10" fill="#000" opacity=".3"/><rect x="-96" y="-6" width="28" height="12" rx="3" fill="#343a40"/><rect x="68" y="-6" width="28" height="12" rx="3" fill="#343a40"/>
+ <rect x="-112" y="-206" width="224" height="202" rx="16" fill="#495057" stroke="#141a33" stroke-width="5"/>`;
+const SAFE_DOOR=`<rect x="-92" y="-186" width="184" height="162" rx="8" fill="#868e96" stroke="#141a33" stroke-width="3"/><rect x="-100" y="-164" width="12" height="28" rx="3" fill="#343a40"/><rect x="-100" y="-76" width="12" height="28" rx="3" fill="#343a40"/>
+ <g transform="translate(-6 -105)"><circle r="38" fill="#dee2e6" stroke="#141a33" stroke-width="4"/>${TICKS}<circle r="10" fill="#495057"/><path d="M0 0 V-26" stroke="#141a33" stroke-width="4" stroke-linecap="round"/></g>
+ <path d="M64 -124 V-86" stroke="#141a33" stroke-width="10" stroke-linecap="round"/>`;
+const SAFE_OPEN=`<rect x="-92" y="-186" width="184" height="162" rx="8" fill="#1b262c" stroke="#141a33" stroke-width="3"/><path d="M-92 -110 H92" stroke="#343a40" stroke-width="5"/>
+ <rect x="-92" y="-186" width="184" height="162" rx="8" fill="#fff3bf" opacity=".55" class="fadein" style="--d:1s"/>
+ <path d="M-92 -186 L-168 -206 V-6 L-92 -24Z" fill="#868e96" stroke="#141a33" stroke-width="3" stroke-linejoin="round"/><ellipse cx="-132" cy="-108" rx="13" ry="32" fill="#dee2e6" stroke="#141a33" stroke-width="3"/>`;
+
+/* 0. Introduction — Clé-Mentine tombe, ses fichiers s'éparpillent */
+const SC_INTRO=(()=>{const p='ci',F=[['JPG','#1c7ed6',180,190,-15],['MP3','#e8590c',300,160,10],['DOCX','#2b5bd7',660,160,-8],['MP4','#ae3ec9',790,210,14],['PDF','#c92a2a',150,330,20],['ZIP','#795548',260,436,-12],['XLSX','#2f9e44',716,440,9],['PPTX','#d9480f',820,350,-18]];
+ return {dur:7400,title:5800,sfx:[[300,'whoosh'],[1150,'rumble'],[1250,'clank'],[1400,'whoosh'],[1600,'pop'],[1800,'pop'],[2000,'pop'],[3300,'bad'],[3800,'bubble']],svg:`${SVG0}${MEM(p)}
+ ${F.map(([e,c,x,y,r],i)=>W(x,y,'mv',`--d:${r1(1.3+i*.07)}s;--dd:.9s;--fx:${480-x}px;--fy:${320-y}px;--fr:${-r*4}deg`,`<g transform="rotate(${r})">${FILE(e,c)}</g>`)).join('')}
+ <g transform="translate(480 402)"><g class="flash" style="--d:1.15s">${Array.from({length:10},(_,i)=>{const a=Math.PI+i*Math.PI/9;return `<path d="M${r1(30*Math.cos(a))} ${r1(30*Math.sin(a))} L${r1(80*Math.cos(a))} ${r1(80*Math.sin(a))}" stroke="#ffd43b" stroke-width="6" stroke-linecap="round"/>`}).join('')}</g></g>
+ <g class="out" style="--o:3.2s"><g class="mv" style="--d:.2s;--dd:1s;--fy:-460px;--fr:-200deg">${nest(CM('wow'),400,206,160,'')}</g></g>
+ <g class="fadein" style="--d:3.2s;--dd:.3s">${nest(CM('sad'),400,206,160,'')}</g>
+ ${Q(390,210,3.6)}${Q(572,200,3.8,'#99e9f2')}
+ ${tag(480,100,'Tous mes fichiers sont en vrac !',4.2,'#ffd400','#141a33',26)}
+ </svg>`};
+})();
+
+/* 1. Le tapis des fichiers — quel programme ouvre chaque fichier ? */
+const SC_TAPIS=(()=>{const p='c1',K=['img','med','doc','xls','ppt','zip'],F=[['JPG','#1c7ed6'],['MP3','#e8590c'],['PPTX','#d9480f'],['DOCX','#2b5bd7']];
+ return {dur:6800,title:5200,sfx:[[300,'motor'],[700,'pop'],[900,'pop'],[1100,'pop'],[1300,'pop'],[1500,'pop'],[1700,'pop'],[3600,'ping']],svg:`${SVG0}${MEM(p,{side:false})}
+ ${K.map((k,i)=>`<g transform="translate(${300+i*100} 196)"><g class="pop" style="--d:${r1(.7+i*.2)}s"><g class="bob" style="--d:${r1(i*.3)}s;--dd:1.4s">${APP(k)}</g></g></g>`).join('')}
+ <g class="mv" style="--d:.2s;--dd:.7s;--fy:200px">
+  <path d="M290 404 V380 M800 404 V380" stroke="#343a40" stroke-width="12"/>
+  <rect x="240" y="350" width="610" height="40" rx="20" fill="#343a40" stroke="#141a33" stroke-width="4"/>
+  <path d="M262 352 H828" stroke="#adb5bd" stroke-width="4" stroke-dasharray="18 14" class="belt" style="--dd:.6s;--bo:-32"/>
+  ${[262,400,545,690,828].map(x=>`<g transform="translate(${x} 370)"><g class="spin" style="--dd:1s"><circle r="13" fill="#868e96" stroke="#141a33" stroke-width="3"/><path d="M-9 0 H9 M0 -9 V9" stroke="#141a33" stroke-width="2.5"/></g></g>`).join('')}
+ </g>
+ <g class="go" style="--d:.9s;--dd:4s;--tx:120px">${F.map(([e,c],i)=>`<g transform="translate(${300+i*140} 320)">${FILE(e,c)}</g>`).join('')}</g>
+ ${Q(545,258,3.6)}
+ <g class="mv" style="--d:2.4s;--dd:.8s;--fx:-200px">${nest(CM('ok'),40,250,140,'')}</g>
+ ${tag(480,100,'Quel programme ouvre chaque fichier ?',3.9,'#ffd400','#141a33',26)}
+ </svg>`};
+})();
+
+/* 2. Des 0 et des 1 — une photo cassée */
+const SC_BITS=(()=>{const p='c2';
+ return {dur:6800,title:5200,sfx:[[300,'zap'],[700,'tick'],[950,'tick'],[1200,'tick'],[1450,'tick'],[1700,'tick'],[1950,'tick'],[2200,'tick'],[2450,'tick'],[3300,'ping']],svg:`${SVG0}${MEM(p,{side:false})}
+ ${W(190,266,'shk','--d:.4s',`<rect x="-80" y="-64" width="160" height="128" rx="8" fill="#fff" stroke="#141a33" stroke-width="4"/><rect x="-66" y="-50" width="132" height="100" fill="#d0ebff"/><rect x="-66" y="-12" width="60" height="18" fill="#3bc9db" opacity=".6"/><rect x="10" y="18" width="56" height="14" fill="#e64980" opacity=".5"/><path d="M-26 -50 L-8 -14 L-24 6 L4 30 L-6 50" fill="none" stroke="#141a33" stroke-width="3.5" stroke-linejoin="round"/>`)}
+ ${Q(190,266,1.2)}
+ <g transform="translate(352 134)"><g class="pop" style="--d:.4s"><rect width="256" height="256" rx="14" fill="#fff" stroke="#141a33" stroke-width="4"/>
+  ${PX.map((row,r)=>`<g class="fadein" style="--d:${r1(.7+r*.25)}s;--dd:.25s">${row.split('').map((b,c)=>`<rect x="${16+c*28}" y="${16+r*28}" width="26" height="26" rx="4" fill="#f1f3f5"/>${TXT(29+c*28,36+r*28,b,18,'#0b7285')}`).join('')}</g>`).join('')}
+ </g></g>
+ <g class="mv" style="--d:.6s;--dd:.8s;--fx:200px">${nest(CM('wow'),660,236,150,'')}</g>
+ ${tag(480,100,'Une photo cachée dans les 0 et les 1 ?',3.4,'#ffd400','#141a33',26)}
+ </svg>`};
+})();
+
+/* 3. L'escalier des tailles — Ko, Mo, Go, To : qu'est-ce qui rentre ? */
+const SC_TAILLES=(()=>{const p='c3',U=[['Mo',190,236],['To',270,180],['Ko',350,232],['Go',430,168]];
+ return {dur:6800,title:5200,sfx:[[300,'clank'],[500,'clank'],[700,'clank'],[900,'clank'],[1400,'pop'],[1600,'pop'],[1800,'pop'],[2000,'pop'],[2600,'rise'],[3600,'alarm']],svg:`${SVG0}${MEM(p,{side:false})}
+ ${[0,1,2,3].map(i=>{const x=150+i*90,t=360-i*50;return W(x+45,420,'grow',`--d:${r1(.3+i*.2)}s`,`<rect x="-45" y="${t-420}" width="90" height="${420-t}" fill="#0c8599" stroke="#141a33" stroke-width="4"/><path d="M-41 ${t-416} H41" stroke="#99e9f2" stroke-width="4"/>`)}).join('')}
+ ${[0,1,2,3].map(i=>Q(195+i*90,r1((360-i*50+420)/2),r1(1.1+i*.15),'#e3fafc')).join('')}
+ ${U.map(([u,x,y],i)=>`<g transform="translate(${x} ${y})"><g class="pop" style="--d:${r1(1.4+i*.2)}s"><g class="bob" style="--d:${r1(i*.25)}s;--dd:1.2s"><rect x="-30" y="-20" width="60" height="40" rx="12" fill="#ffd43b" stroke="#141a33" stroke-width="3"/>${TXT(0,9,u,22,'#141a33')}</g></g></g>`).join('')}
+ <g class="mv" style="--d:.6s;--dd:.8s;--fx:200px">${nest(CM('ok'),548,236,130,'')}</g>
+ <g transform="translate(800 0)">
+  ${TXT(0,166,'Mémoire',18,'#e3fafc')}
+  <rect x="-38" y="180" width="76" height="220" rx="16" fill="#0b2d36" stroke="#e3fafc" stroke-width="4"/>
+  <g transform="translate(0 392)"><g class="grow" style="--d:2.4s;--dd:1.6s"><rect x="-28" y="-196" width="56" height="196" rx="10" fill="#3bc9db"/></g></g>
+  <rect x="-28" y="196" width="56" height="14" rx="6" fill="#ff6b6b" class="alarm" style="--d:3.6s;--ao:.15"/>
+  ${[['MP4','#ae3ec9',2.2],['ZIP','#795548',2.6]].map(([e,c,d])=>W(0,150,'fall',`--d:${d}s;--dd:.6s;--fy:-200px`,`<g class="out" style="--o:${r1(d+.6)}s"><g transform="scale(.8)">${FILE(e,c)}</g></g>`)).join('')}
+ </g>
+ ${tag(480,100,'Ko, Mo, Go, To : qu’est-ce qui rentre ?',3.8,'#ffd400','#141a33',26)}
+ </svg>`};
+})();
+
+/* 4. Le grand rangement — dossiers et sous-dossiers */
+const SC_RANGE=(()=>{const p='c4',KID=[[300,'Ecole'],[480,'Photos'],[660,'Loisirs']],SUB=[[210,'Maths',300],[300,'Francais',300],[390,'Sciences',300],[610,'Musique',660],[710,'Videos',660]];
+ const line=(d,t)=>`<path d="${d}" pathLength="1" fill="none" stroke="#99e9f2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" class="draw" style="--d:${t}s;--dd:.5s"/>`;
+ return {dur:6800,title:5200,sfx:[[300,'pop'],[900,'pop'],[1100,'pop'],[1300,'pop'],[1900,'pop'],[2100,'pop'],[2300,'pop'],[2500,'pop'],[2700,'pop'],[3400,'whoosh'],[3900,'ping']],svg:`${SVG0}${MEM(p,{side:false})}
+ ${KID.map(([x],i)=>line(`M480 206 V238 H${x} V262`,.6)).join('')}
+ ${SUB.map(([x,,px])=>line(`M${px} 342 V354 H${x} V372`,1.6)).join('')}
+ ${W(480,176,'pop','--d:.3s',`<g transform="scale(.8)">${FOLDER('#ffc94d')}</g>`)}${TXT(530,186,'Documents',16,'#e3fafc','text-anchor="start"')}
+ ${KID.map(([x,n],i)=>W(x,288,'pop',`--d:${r1(.9+i*.2)}s`,`<g transform="scale(.72)">${FOLDER('#ffd8a8')}</g>${TXT(0,44,n,15,'#e3fafc')}`)).join('')}
+ ${SUB.map(([x,n],i)=>W(x,392,'pop',`--d:${r1(1.9+i*.2)}s`,`<g transform="scale(.55)">${FOLDER('#fff3bf')}</g>${TXT(0,36,n,13,'#e3fafc')}`)).join('')}
+ ${[['DOCX','#2b5bd7',-14,830,430],['JPG','#1c7ed6',12,902,422],['MP3','#e8590c',-8,842,366],['XLSX','#2f9e44',16,906,356],['MP4','#ae3ec9',-4,872,300]].map(([e,c,r,x,y],i)=>W(x,y,'mv',`--d:${r1(3.2+i*.1)}s;--fx:160px`,`<g transform="rotate(${r})">${FILE(e,c)}</g>`)).join('')}
+ ${Q(872,240,3.9)}
+ <g class="mv" style="--d:.6s;--dd:.8s;--fx:-200px">${nest(CM('ok'),20,270,120,'')}</g>
+ ${tag(480,100,'Range chaque fichier dans le bon dossier !',4.2,'#ffd400','#141a33',26)}
+ </svg>`};
+})();
+
+/* 5. Le bon nom — des noms qui disent tout ? */
+const SC_NOMS=(()=>{const p='c5',N=[['Document1.docx','#2b5bd7'],['2026-10-15_math_fractions_v01.docx','#2b5bd7'],['devoir de français FINAL!!!.docx','#2b5bd7'],['IMG_2938.jpg','#1c7ed6'],['numerique_chap3_resume_v02.docx','#2b5bd7'],['rapport@ecole#2026.pdf','#c92a2a']];
+ const ext=n=>n.slice(n.lastIndexOf('.')+1).toUpperCase();
+ return {dur:6800,title:5200,sfx:[[400,'pop'],[650,'pop'],[900,'pop'],[1150,'pop'],[1400,'pop'],[1650,'pop'],[2000,'rise'],[3900,'ping']],svg:`${SVG0}${MEM(p,{side:false})}
+ ${N.map(([n,c],i)=>{const x=i<3?285:635,y=170+(i%3)*66;return W(x,y,'mv',`--d:${r1(.4+i*.25)}s;--fx:${i<3?-120:120}px`,`<rect x="-165" y="-25" width="330" height="50" rx="10" fill="#fff" stroke="#141a33" stroke-width="3"/><g transform="translate(-140 0) scale(.62)">${FILE(ext(n),c)}</g>${TXT(-114,5,n,14,'#141a33','text-anchor="start"')}`)}).join('')}
+ ${W(210,180,'go','--d:2s;--dd:3s;--tx:440px;--ty:120px',LENS)}
+ ${W(460,410,'pop','--d:3.9s',`<rect x="-150" y="-24" width="300" height="48" rx="14" fill="#e3fafc" stroke="#141a33" stroke-width="3"/>${TXT(0,8,'4 noms mal choisis ?',19,'#064451')}`)}
+ <g class="mv" style="--d:.8s;--dd:.8s;--fx:200px">${nest(CM('wow'),820,300,120,'')}</g>
+ ${tag(480,100,'Quels noms de fichiers sont mal choisis ?',4.2,'#ffd400','#141a33',24)}
+ </svg>`};
+})();
+
+/* 6. Le final — le coffre-fort de Clé-Mentine */
+const SC_FINAL=(()=>{const p='c6',L=G.final.scramble.split(''),X=[340,410,480,550,620],from=[[-300,-160,-40],[-220,200,30],[0,260,-20],[240,220,35],[320,-140,25]];
+ return {dur:6400,title:4800,sfx:[[300,'whoosh'],[600,'whoosh'],[900,'whoosh'],[1200,'whoosh'],[1500,'whoosh'],[1900,'ping'],[3400,'chime']],svg:`${SVG0}${MEM(p)}
+ <g transform="translate(480 340) scale(.9)">${SAFE_BODY}${SAFE_DOOR}</g>
+ ${L.map((c,i)=>W(X[i],400,'mv',`--d:${r1(.3+i*.3)}s;--dd:.8s;--fx:${from[i][0]}px;--fy:${from[i][1]}px;--fr:${from[i][2]}deg`,TILE(c))).join('')}
+ <g class="mv" style="--d:2.2s;--dd:.8s;--fx:-240px">${nest(CM('happy'),140,236,136,'')}</g>
+ ${tag(480,100,'Remets les lettres dans l’ordre !',3,'#ffd400','#141a33',26)}
+ </svg>`};
+})();
+
+/* 7. Victoire — le coffre s'ouvre, tout est rangé */
+const SC_WIN=(()=>{const p='c7',I=[FOLDER('#ffc94d'),FILE('JPG','#1c7ed6'),FILE('MP3','#e8590c'),FOLDER('#ffd8a8'),FILE('DOCX','#2b5bd7'),FOLDER('#fff3bf')],
+ T=[[-320,-20,-10],[-250,-110,8],[-140,-130,-6],[150,-130,6],[250,-100,-8],[210,0,10]];
+ const rays=`<g fill="#fff3bf" opacity=".22">${Array.from({length:12},(_,i)=>`<path d="M0 0 L${r1(280*Math.cos(i*Math.PI/6-.12))} ${r1(280*Math.sin(i*Math.PI/6-.12))} L${r1(280*Math.cos(i*Math.PI/6+.12))} ${r1(280*Math.sin(i*Math.PI/6+.12))}Z"/>`).join('')}</g>`;
+ return {dur:7400,title:5800,sfx:[[300,'tick'],[600,'unlock'],[1000,'rise'],[1300,'whoosh'],[1700,'whoosh'],[2200,'fanfare'],[2600,'pop'],[3000,'pop']],svg:`${SVG0}${MEM(p)}
+ <g transform="translate(480 290)"><g class="fadein" style="--d:1s"><g class="spin" style="--dd:14s">${rays}</g></g></g>
+ <g transform="translate(480 380) scale(.9)">${SAFE_BODY}<g class="fadein" style="--d:.9s;--dd:.2s">${SAFE_OPEN}</g><g class="out" style="--o:.9s">${SAFE_DOOR}</g></g>
+ ${I.map((it,i)=>`<g transform="translate(480 290)"><g class="fadein" style="--d:${r1(1.3+i*.15)}s;--dd:.15s"><g class="go" style="--d:${r1(1.3+i*.15)}s;--dd:1s;--tx:${T[i][0]}px;--ty:${T[i][1]}px;--tr:${T[i][2]}deg;--ts:1.15">${it}</g></g></g>`).join('')}
+ <g class="mv" style="--d:1.6s;--dd:.9s;--fx:240px">${nest(CM('happy'),790,280,140,'bob')}</g>
+ ${confetti(46,2.2)}
+ ${tag(480,100,'Tout est rangé !',2.6,'#ffd400','#141a33',26)}
+ </svg>`};
+})();
+
+/* décor plein écran derrière le jeu (même mémoire, en 16:9) */
+const DECOR=`<svg viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">${MEM('cd')}</svg>`;
+const ICON='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 24 24"><rect x="-5" y="-11" width="10" height="7" rx="1" fill="none" stroke="#fff" stroke-width="1.8"/><rect x="-7.5" y="-4" width="15" height="15" rx="3.5" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M-2 -8.5 H-1 M1 -8.5 H2" stroke="#fff" stroke-width="1.6"/></svg>`);
+G.look='x15 cle15';
+G.decor=DECOR;
+G.css=(G.css||'')+CN.skin('cle15',{bg:'#04222b',top:['#0b7285','#063a44'],deep:'#031a21',line:'#0c5b66',acc:'#3bc9db',acc2:'#0b7285',txt:'#c5f6fa',glow:'rgba(59,201,219,.5)',icon:ICON,
+  head:['#0c8599','#063a44'],board:['#f1fbfd','#d7f3f7'],road:'#0b7285',done:'#40c057',light:'#e3fafc',edge:'#99e9f2'})
+ +`body.cle15 .top::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;background:linear-gradient(90deg,transparent,#3bc9db,transparent) no-repeat;background-size:40% 100%;animation:cle15Scan 4s linear infinite;pointer-events:none}
+@keyframes cle15Scan{from{background-position:-60% 0}to{background-position:160% 0}}
+@media (prefers-reduced-motion:reduce){body.cle15 .top::after{animation:none;background-position:50% 0}}`;
+Object.assign(G.portal,{plus:'Version soignée',film:'cinematiques/num-donnees.html'});
+Object.assign(G.intro,{scene:SC_INTRO,place:'Salle d’informatique · 16 h 30'});
+const LIEU=['Le tapis des fichiers','La photo cassée','L’escalier des tailles','Le grand rangement','Les noms de fichiers'];
+[SC_TAPIS,SC_BITS,SC_TAILLES,SC_RANGE,SC_NOMS].forEach((sc,i)=>Object.assign(G.steps[i],{scene:sc,place:`Épreuve ${i+1} · ${LIEU[i]}`}));
+Object.assign(G.final,{scene:SC_FINAL,place:'Dernière étape',winScene:SC_WIN,winPlace:'Salle d’informatique · le lendemain',winTitle:'La mémoire est rangée !'});
+}
+return G0;
 })();

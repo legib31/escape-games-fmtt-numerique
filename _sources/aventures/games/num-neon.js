@@ -281,7 +281,7 @@ window.GAME = {
   title: 'Opération Néon',
   subtitle: 'Sécurité, données et réseau',
   duration: 15,
-  portal: { tab: 'num', order: 3, topics: 'Matériel · mots de passe · arnaques · HTTPS · binaire · réseau',
+  portal: { tab: 'num', order: 3, plus: 'Version soignée', film: 'cinematiques/num-neon.html', topics: 'Matériel · mots de passe · arnaques · HTTPS · binaire · réseau',
     blurb: 'Nouveau style « aventure » : cinématiques, chrono et Top 5. Le virus GL1TCH a éteint la ville de Néo-Byte : 6 pare-feux à rallumer avec Kibi, le chat-hologramme.',
     thumb: `<rect x="-60" y="-45" width="120" height="90" fill="#12052e"/><circle cx="0" cy="18" r="34" fill="${MG}" opacity=".8"/><circle cx="0" cy="12" r="30" fill="${YL}" opacity=".55"/><rect x="-60" y="18" width="120" height="27" fill="#0a0220"/><g stroke="${MG}" stroke-width="1.2" opacity=".8"><path d="M-60 24 H60 M-60 32 H60 M-60 43 H60 M0 18 V45 M-14 18 L-40 45 M14 18 L40 45"/></g><g transform="translate(-24 -38) scale(.42)">${PIX(KIBI_ROWS, { O: MG, L: '#ffb3ec', X: '#7d4dff', H: '#a98bff', E: CY, P: '#06021a', N: MG, M: '#06021a' }, 8)}</g>` },
   pitch: 'Le virus GL1TCH a pris le contrôle de Néo-Byte : les néons s\'éteignent un à un ! Avec Kibi, le chat-hologramme, monte jusqu\'au serveur central, ouvre les 6 pare-feux et tape le code d\'arrêt avant la panne totale.',

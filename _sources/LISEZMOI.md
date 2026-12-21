@@ -86,7 +86,7 @@ cinématiques animées, chrono, Top 5, univers graphique propre à chaque jeu.
 
 ## Les versions soignées : plus travaillées que les autres
 
-Les versions courtes (10 min), puis les jeux de 15 min, ont reçu plus de soin :
+Tous les jeux de 10 min et de 15 min ont reçu plus de soin (et seulement eux) :
 nouveau décor, nouvelle interface et cinématiques animées.
 Sur le portail, leur carte porte la mention **✨ Version soignée** et un lien vers leurs cinématiques.
 Une note l'explique aussi en haut de l'onglet Mélange.
@@ -96,12 +96,12 @@ Une note l'explique aussi en haut de l'onglet Mélange.
 | **Le robot trieur · version courte** (`games/mix-tri-10min.js`) | Fait : 7 cinématiques, décor du centre de tri, barre « pupitre », plan en tapis roulant, Tritou sur son socle. |
 | **Le plan de l'inventeuse** (`games/fmtt-dessin-technique.js`, 15 min) | Fait : 8 cinématiques (le coffre de Mamie Ada, les 5 plans, le cadenas, la fusée), décor de l'atelier aux plans bleus. |
 | **La foire aux mécanismes** (`games/fmtt-mecanismes.js`, 15 min) | Fait : 8 cinématiques (la foire qui s'éteint, les 5 manèges, l'enseigne), décor de fête foraine au crépuscule, guirlande d'ampoules sous la barre du haut. |
-| **Plume et la fancy-fair** (`games/num-communication.js`, 15 min) | À faire, sur le même modèle. |
-| **Le grand bazar de Clé-Mentine** (`games/num-donnees.js`, 15 min) | À faire, sur le même modèle. |
+| **Plume et la fancy-fair** (`games/num-communication.js`, 15 min) | Fait : 8 cinématiques (le courrier en papier qui ne suffit plus, les 5 messages, la boîte aux lettres magique, les envois de la fancy-fair), décor de la cour de l'école au petit matin, fanions sous la barre du haut. |
+| **Le grand bazar de Clé-Mentine** (`games/num-donnees.js`, 15 min) | Fait : 8 cinématiques (la chute de la clé, les 5 épreuves, le coffre-fort, la mémoire rangée), décor de circuit imprimé avec des 0 et des 1, lueur qui défile sous la barre du haut. |
+| **La Manufacture des automates** et **Opération Néon** (`aventures/`, 15 min) | Faits dès le départ dans le style « aventure » (cinématiques et univers propres) ; leur carte a maintenant la mention et le lien. |
 | **L'atelier en panne · version courte** (`atelier.py`, partie 10 min, et `atelier10/`) | Fait : 7 cinématiques, décor de l'atelier (panneau à outils, lampes, bande jaune et noire), barre « tableau électrique », batteries qui s'allument, Boulon sur son socle. |
 
-Les autres jeux (dont les versions 25 min) n'ont pas changé. La Manufacture des automates et Opération Néon (15 min, dossier `aventures/`)
-ont déjà leurs cinématiques et leur univers ; leur carte n'a pas encore la mention ni le lien « Voir les cinématiques ».
+Les versions longues (Robot trieur 25 min, Atelier en panne 30 min) **ne sont pas retravaillées** : c'est voulu.
 
 Comment ça marche, pour reprendre ce travail :
 
@@ -118,7 +118,8 @@ Comment ça marche, pour reprendre ce travail :
   - Les cinématiques ne se jouent jamais en mode prof.
 - **Fabrication** : `node build.js` ajoute le lecteur dans tout jeu qui utilise `CINE`.
   Il fabrique aussi `../cinematiques/<nom>.html`, la page pour regarder les cinématiques sans jouer.
-- **Jeux de 15 min** : tout est ajouté à la fin du fichier du jeu, dans un bloc `if(CN){…}` qui complète `window.GAME`
+- **Jeux de 15 min** : tout est ajouté à la fin du fichier du jeu, dans un bloc `if(CN){…}` qui complète l'objet du jeu
+  (`window.GAME` dans les jeux FMTT ; dans les jeux numériques, l'objet s'appelle `G0` et il est renvoyé après le bloc)
   (scènes, `look`, `decor`, `css`, mention du portail). Le style commun vient de `CINE.skin('classe', couleurs)` (dans `cine/cine.js`) ;
   chaque jeu ne donne que ses couleurs et quelques lignes en plus. Les cinématiques posent le défi de l'épreuve sans donner la réponse.
 - **Portail** : dans `portal`, mettre `plus: 'Version soignée'` (la mention) et `film: 'cinematiques/<nom>.html'` (le lien).
