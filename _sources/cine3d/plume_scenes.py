@@ -264,7 +264,7 @@ def victoire():
     P.ailes(252, .5, 0); P.ailes(258, 2.3, 0); P.ailes(268, 1.8, 0); P.ailes(278, 2.4, 0); P.ailes(288, 1.9, 0); P.ailes(298, 2.3, 0); P.regard(246, 0, 0)
     E = [Petit((-1.75, -1.15, 0), .3, '#ff8a1e', '#3a55c8', '#f3c08c', '#6e3f1a', 'court', nom='E1'), Petit((1.7, -1.2, 0), -.3, '#20c997', '#5f3dc4', '#8d5a3a', '#2a1a12', 'boucles', nom='E2'), Petit((2.65, -1.0, 0), -.4, '#f06595', '#364fc7', '#f7d0a4', '#e0a040', 'long', lunettes=True, nom='E3'), Petit((-2.75, -.95, 0), .4, '#4dabf7', '#495057', '#d9a06c', '#3b2314', 'chignon', nom='E4')]
     for i, e in enumerate(E):
-        e.bouche(1, 'sourire'); e.yeux_(1); e.sourcils(1, .01); e.regard(1, 0, .6); e.pose_tete(1, -.12, 0, 0); vie(e, fin, i * 2); show(e.root, 151, None); e.bouche(1, 'sourire'); x, y, _ = e.root.location; rz = e.root.rotation_euler[2]
+        e.yeux_(1); e.sourcils(1, .01); e.regard(1, 0, .6); e.pose_tete(1, -.12, 0, 0); vie(e, fin, i * 2); show(e.root, 151, None); e.bouche(151, 'sourire'); x, y, _ = e.root.location; rz = e.root.rotation_euler[2]
         for f in range(158 + i * 4, 292, 19): e.saute(f, f + 13, (x, y, 0), rz, 1, .2, rz)
         e.bras_pose(151, (2.3, .2, .4), (2.3, .2, .4)); [e.bras_pose(f, (2.6 if n % 2 else 2.0, .2, .3), (2.0 if n % 2 else 2.6, .2, .3)) for n, f in enumerate(range(162 + i * 4, 300, 12))]
     confettis(170, fin, ((-3.4, 3.4), (-3.4, .4), (3.2, 3.9)), 170)
