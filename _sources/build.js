@@ -16,7 +16,10 @@ const js=fs.readFileSync(path.join(SRC,'engine.js'),'utf8');
 const cineJs=fs.readFileSync(path.join(SRC,'cine','cine.js'),'utf8'),cineCss=fs.readFileSync(path.join(SRC,'cine','cine.css'),'utf8');
 const FILMDIR=path.join(SRC,'..','cinematiques');fs.mkdirSync(FILMDIR,{recursive:true});
 /* Vidéos 3D annoncées par un jeu mais pas encore fabriquées : simple rappel, le dessin est montré à la place */
-const videos=(nom,scenes)=>{const v=scenes.filter(s=>s&&s.video).map(s=>path.basename(s.video.src)),m=v.filter(f=>!fs.existsSync(path.join(FILMDIR,'video',f)));if(v.length)console.log('   vidéos 3D',nom,`: ${v.length-m.length} / ${v.length}`+(m.length?' — pas encore : '+m.join(', '):''))};
+/* Jeux dont TOUTES les cinématiques sont en vidéo 3D : eux seuls portent la mention « Vidéos retravaillées » sur le portail */
+const COMPLET=new Set();
+const videos=(nom,scenes)=>{const v=scenes.filter(s=>s&&s.video).map(s=>path.basename(s.video.src)),m=v.filter(f=>!fs.existsSync(path.join(FILMDIR,'video',f)));if(v.length)console.log('   vidéos 3D',nom,`: ${v.length-m.length} / ${v.length}`+(m.length?' — pas encore : '+m.join(', '):''));
+  if(scenes.length&&!m.length&&scenes.every(s=>s&&s.video))COMPLET.add(nom)};
 /* Polices intégrées dans chaque page (alphabet latin), pour que tout marche aussi sans internet */
 const FONTS=(()=>{const L=JSON.parse(fs.readFileSync(path.join(SRC,'fonts','fonts.json'),'utf8')),by={};
   for(const f of L){const k=f.family+'|'+f.file;(by[k]=by[k]||{...f,w:[]}).w.push(+f.weight)}
@@ -173,8 +176,9 @@ for(const c of cards.filter(c=>c.store&&c.store.startsWith('atelier'))){const f=
   if(GFONTS.test(h))h=h.replace(GFONTS,()=>FONTS);else console.warn('POLICES : lien Google Fonts absent dans',c.file);
   fs.writeFileSync(f,h)}
 /* Cinématiques de « L'atelier en panne » (atelier10/cine.js) : ../cinematiques/melange-atelier-en-panne-10min.html et -25-30min.html */
-{const f=path.join(SRC,'atelier10','cine.js');if(fs.existsSync(f)){const atJs=fs.readFileSync(f,'utf8');
+{const f=path.join(SRC,'atelier10','cine.js');if(fs.existsSync(f)){const atJs=fs.readFileSync(f,'utf8'),sb={window:{},console};vm.createContext(sb);vm.runInContext(cineJs,sb);vm.runInContext(atJs,sb);
  for(const [glob,name,sous] of [['ATELIER10','melange-atelier-en-panne-10min','version courte · 10 min'],['ATELIER30','melange-atelier-en-panne-25-30min','version complète · 25-30 min']]){
+  {const A=sb.window[glob];videos(name,[A.intro.scene,...A.order.map(ai=>A.steps[ai].scene),A.final.scene,A.final.winScene])}
   fs.writeFileSync(path.join(FILMDIR,name+'.html'),`<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -210,6 +214,7 @@ const norm=s=>s.replace(/[’']/g,"'");
 for(const [id,m] of Object.entries(PROG.MAP)){const c=cards.find(x=>x.id===id);if(!c){console.warn('PROGRAMME : jeu inconnu',id);continue}
   for(const [it,st] of Object.entries(m)){if(!PROG.items.some(x=>x.id===it))console.warn('PROGRAMME : attendu inconnu',it,'dans',id);
     for(const s of st)if(!c.steps.some(x=>norm(x)===norm(s)))console.warn('PROGRAMME : épreuve introuvable «'+s+'» dans',id)}}
+for(const c of cards){if(COMPLET.has(c.id))c.plus='Vidéos retravaillées';else delete c.plus}
 for(const c of cards)if(!PROG.MAP[c.id])console.warn('PROGRAMME : aucun lien pour',c.id);
 fs.writeFileSync(path.join(SRC,'..','index.html'),tpl.replace('/*CARDS*/[]',JSON.stringify(cards,null,1)).replace('/*PROG*/null',JSON.stringify(PROG)).replace('/*QRJS*/',fs.readFileSync(path.join(SRC,'qr.js'),'utf8').replace(/^if\(typeof module.*$/m,'')).replace('/*FONTS*/',()=>FONTS));
 console.log('OK index.html ('+cards.length+' jeux)');

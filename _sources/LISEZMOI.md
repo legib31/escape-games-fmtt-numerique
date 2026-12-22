@@ -88,8 +88,8 @@ cinématiques animées, chrono, Top 5, univers graphique propre à chaque jeu.
 
 Tous les jeux ont reçu plus de soin : d'abord les jeux de 10 min et de 15 min, puis les versions longues (25-30 min).
 Au menu : nouveau décor, nouvelle interface et cinématiques animées.
-Sur le portail, leur carte porte la mention **✨ Version soignée** et un lien vers leurs cinématiques.
-Une note l'explique aussi en haut de l'onglet Mélange.
+Sur le portail, leur carte porte un lien vers leurs cinématiques. La mention **✨ Vidéos retravaillées** n'apparaît que sur les jeux
+dont toutes les cinématiques sont en vidéo 3D : `build.js` la pose tout seul quand la dernière vidéo du jeu est là. Une note l'explique en haut de l'onglet.
 
 | Jeu | État |
 |---|---|
@@ -128,7 +128,7 @@ Comment ça marche, pour reprendre ce travail :
 - **Code partagé entre deux jeux** : une ligne seule `/* @inclure dossier/fichier.js */` dans un jeu est remplacée par ce fichier
   au moment de la fabrication (`build.js`). Les deux robots trieurs incluent ainsi `commun/tri-soigne.js` (dessins, scènes communes, décor, style) ;
   une modification de ce fichier change donc les deux versions.
-- **Portail** : dans `portal`, mettre `plus: 'Version soignée'` (la mention) et `film: 'cinematiques/<nom>.html'` (le lien).
+- **Portail** : dans `portal`, mettre `film: 'cinematiques/<nom>.html'` (le lien). La mention est automatique, un `plus:` écrit dans un jeu est ignoré.
   Pour l'atelier, ces deux champs vont dans `portail/atelier-10.json` et `portail/atelier-25.json`.
 - **Cas de L'atelier en panne**, qui n'utilise pas `engine.js` :
   - `atelier10/cine.js` : les scènes, le décor et `look`, avec les mêmes champs que ci-dessus (`intro`, `steps`, `final`).

@@ -218,7 +218,7 @@ function draw(){
    else out.push(card(c,T))}
   document.getElementById('panel').style.setProperty('--tc',T.color);
   document.getElementById('panel').innerHTML=`<div class="bar"><div><h2>${T.title}</h2><p>${T.text}</p></div><div class="flt" role="group" aria-label="Filtrer par durée"><b>Durée</b>${DUR.map(([k,l])=>`<button aria-pressed="${k===dur}" data-d="${k}">${l}</button>`).join('')}</div></div>
-  ${list.some(c=>c.plus)?`<p class="soinnote"><span aria-hidden="true">✨</span><span><b>Version soignée</b> : les jeux marqués ainsi ont un nouveau décor, une nouvelle interface et des cinématiques animées.</span></p>`:''}
+  ${list.some(c=>c.plus)?`<p class="soinnote"><span aria-hidden="true">✨</span><span><b>Vidéos retravaillées</b> : dans les jeux marqués ainsi, toutes les cinématiques sont en vidéo 3D.</span></p>`:''}
   <div class="grid">${out.join('')||'<p class="empty">Aucun jeu de cette durée dans cette catégorie.</p>'}</div>`;
   document.querySelectorAll('.flt button').forEach(b=>b.onclick=()=>{dur=b.dataset.d;draw()});
 }
