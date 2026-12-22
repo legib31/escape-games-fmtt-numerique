@@ -33,6 +33,16 @@ html.cine-on,html.cine-on body{overflow:hidden}
 .cn-skip:hover,.cn-skip:focus-visible{background:rgba(255,255,255,.3);outline:2px solid #fff;outline-offset:2px}
 @media (orientation:portrait){.cn-stage{width:100vw}.cn-skip{position:fixed;top:16px;right:16px;transform:none;font-size:15px;padding:9px 16px}}
 
+/* Cinématique en vidéo : plein cadre, le bandeau du bas n'arrive qu'avec le titre */
+.cn-art>video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.cn-stage.vid::before,.cn-stage.vid .cn-vig{display:none}
+.cn-stage.vid::after{height:26%;background:linear-gradient(transparent,rgba(0,0,0,.82) 62%);transform:none;animation:cnFond .8s ease-out var(--tt) both}
+@keyframes cnFond{from{opacity:0}}
+.cn-stage.vid .cn-skip{background:rgba(0,0,0,.5)}.cn-stage.vid .cn-skip:hover,.cn-stage.vid .cn-skip:focus-visible{background:rgba(0,0,0,.75)}
+.cn-stage.attend::after,.cn-stage.attend *{animation-play-state:paused!important}
+.cn-load{position:absolute;inset:0;margin:0;display:grid;place-items:center;color:#fff;font:800 max(15px,2cqw) Nunito,sans-serif;opacity:0;animation:cnFondu .4s .5s both}
+@keyframes cnFondu{to{opacity:.85}}
+
 /* Petites animations réutilisables dans les scènes (délai : --d, durée : --dd).
    Attention : une animation CSS remplace l'attribut transform du même élément.
    Toujours imbriquer : <g transform="translate(…)"><g class="pop">…</g></g> */
@@ -99,6 +109,7 @@ html.cine-on,html.cine-on body{overflow:hidden}
 #film .fm-card:hover,#film .fm-card:focus-visible{border-color:var(--hl,#ffd400);transform:translateY(-2px);outline:none}
 #film .fm-thumb{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}
 #film .fm-thumb svg{position:absolute;inset:0;width:100%;height:100%}
+#film .fm-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #film .fm-play{position:absolute;inset:0;display:grid;place-items:center}
 #film .fm-play span{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#fff;font-size:20px;padding-left:4px}
 #film .fm-card small{font:900 11px Nunito,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--hl,#ffd400)}
@@ -285,6 +296,7 @@ body.tri10 .dip{box-shadow:inset 0 0 0 8px #fff,inset 0 0 0 11px #12b886}
 
    Une scène : { svg:'<svg viewBox="0 0 960 540">…</svg>' (ou une fonction qui le renvoie), dur: ms,
                  title: ms où le titre apparaît, sfx:[[ms,'nom'],…] }
+   Facultatif : video:{ src, dur, title, poster } = la même scène en vidéo 3D (voir cine3d/), le dessin reste en secours.
    CINE.play(scène, 'Lieu', 'Titre') → Promise (résolue à la fin, ou quand on clique « Passer »).
    Le jeu peut brancher : CINE.muted = () => true/false (bouton Son du jeu).
    Les animations des dessins sont dans cine.css (.pop, .draw, .fadein, .mv, .fall, .wob, .flash, .out…). */
@@ -372,39 +384,91 @@ const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 
 const escH = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let busy = null;
 CINE.playing = () => !!busy;
+
+/* Cinématique en vidéo 3D (facultative) : scène.video = { src, dur: ms, title: ms, poster }.
+   Le dessin (svg) reste obligatoire : il prend le relais si la vidéo manque ou met trop de temps à arriver. */
+const ATTENTE = 6000, films = {};
+CINE.preload = sc => {
+  const V = sc && sc.video;
+  if (!V || reduced()) return null;
+  if (films[V.src]) return films[V.src];
+  const v = document.createElement('video');
+  v.preload = 'auto'; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+  v.addEventListener('error', () => { delete films[V.src]; }, { once: true });
+  v.src = V.src; v.load();
+  return films[V.src] = v;
+};
+const prete = v => new Promise(res => {
+  if (!v || v.error) return res(false);
+  if (v.readyState >= 4) return res(true);
+  const fin = ok => { clearTimeout(t); v.removeEventListener('canplaythrough', oui); v.removeEventListener('error', non); res(ok); };
+  const oui = () => fin(true), non = () => fin(false), t = setTimeout(non, ATTENTE);
+  v.addEventListener('canplaythrough', oui); v.addEventListener('error', non);
+});
+
 CINE.play = function (sc, where, title) {
   if (!sc || reduced()) return Promise.resolve();
   if (busy) return busy;
-  const dur = sc.dur || 5500;
-  const svg = typeof sc.svg === 'function' ? sc.svg() : sc.svg;
   try { speechSynthesis.cancel(); } catch (e) {}
   const back = document.activeElement;
   const ov = document.createElement('div');
   ov.id = 'cinema'; ov.className = 'cine';
   ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', (where ? where + ' — ' : '') + (title || 'Cinématique'));
-  ov.innerHTML = `<div class="cn-stage" style="--dur:${dur}ms;--tt:${sc.title || dur - 1600}ms">
-      <div class="cn-art">${svg}</div><div class="cn-vig"></div>
+  const SKIP = `<button type="button" class="cn-skip">Passer ${ARROW}</button>`;
+  const ecran = (html, cls = '', css = '') => {
+    ov.innerHTML = `<div class="cn-stage ${cls}" style="${css}">${html}${SKIP}</div>`;
+    try { ov.querySelector('.cn-skip').focus({ preventScroll: true }); } catch (e) {}
+  };
+  const scene = (art, dur, tt, cls) => ecran(`
+      <div class="cn-art">${art}</div><div class="cn-vig"></div>
       <div class="cn-title">${where ? `<small>${escH(where)}</small>` : ''}<b>${escH(title || '')}</b></div>
-      <div class="cn-bar" aria-hidden="true"><i></i></div>
-      <button type="button" class="cn-skip">Passer ${ARROW}</button>
-    </div>`;
+      <div class="cn-bar" aria-hidden="true"><i></i></div>`, cls, `--dur:${dur}ms;--tt:${tt}ms`);
   document.body.append(ov);
   document.documentElement.classList.add('cine-on');
-  const timers = (sc.sfx || []).map(([t, n]) => setTimeout(() => sfx[n] && sfx[n](), t));
-  const skip = ov.querySelector('.cn-skip');
-  try { skip.focus({ preventScroll: true }); } catch (e) {}
+  let timers = [], film = null;
+  const plusTard = (f, t) => timers.push(setTimeout(f, t));
   busy = new Promise(res => {
     let done = false;
     const end = () => {
       if (done) return; done = true; timers.forEach(clearTimeout);
       removeEventListener('keydown', key, true);
       ov.classList.add('out');
-      setTimeout(() => { ov.remove(); document.documentElement.classList.remove('cine-on'); busy = null; try { back && back.focus && back.focus({ preventScroll: true }); } catch (e) {} res(); }, 420);
+      const v = film, v0 = v && v.volume;
+      if (v) [.6, .3, .1].forEach((k, i) => setTimeout(() => { v.volume = v0 * k; }, i * 120));
+      setTimeout(() => {
+        if (v) { v.pause(); v.volume = v0; v.onended = v.onwaiting = v.onplaying = null; }
+        ov.remove(); document.documentElement.classList.remove('cine-on'); busy = null; try { back && back.focus && back.focus({ preventScroll: true }); } catch (e) {} res(); }, 420);
     };
     const key = e => { if (['Escape', 'Enter', ' ', 'ArrowRight'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); end(); } };
     addEventListener('keydown', key, true);
     ov.addEventListener('click', end);
-    setTimeout(end, dur);
+    const dessin = () => {
+      const dur = sc.dur || 5500;
+      scene(typeof sc.svg === 'function' ? sc.svg() : sc.svg, dur, sc.title || dur - 1600);
+      (sc.sfx || []).forEach(([t, n]) => plusTard(() => sfx[n] && sfx[n](), t));
+      plusTard(end, dur);
+    };
+    const video = async () => {
+      const V = sc.video, v = CINE.preload(sc);
+      if (v.readyState < 4) ecran('<p class="cn-load">La cinématique arrive…</p>');
+      const ok = await prete(v);
+      if (done) return;
+      if (!ok) return dessin();
+      scene('', V.dur, V.title || V.dur - 3500, 'vid');
+      const st = ov.querySelector('.cn-stage');
+      ov.querySelector('.cn-art').append(v);
+      try { v.currentTime = 0; } catch (e) {}
+      v.muted = !!CINE.muted();
+      try { await v.play(); }
+      catch (e) { v.muted = true; try { await v.play(); } catch (e2) { return done || dessin(); } }      /* son refusé par le navigateur : on joue sans */
+      if (done) return v.pause();
+      film = v;
+      let bloque = 0;
+      v.onwaiting = () => { st.classList.add('attend'); clearTimeout(bloque); plusTard(end, 5000); bloque = timers[timers.length - 1]; };      /* réseau trop lent : on passe au jeu */
+      v.onplaying = () => { st.classList.remove('attend'); clearTimeout(bloque); };
+      v.onended = () => plusTard(end, 900);      /* la dernière image reste un instant */
+    };
+    if (sc.video) video().catch(() => done || dessin()); else dessin();
   });
   return busy;
 };
@@ -428,7 +492,7 @@ CINE.film = function (list, o = {}) {
     <p class="fm-sub">${list.length} cinématiques, dans l'ordre du jeu. Monte le son !</p>
     <button type="button" class="fm-all">▶ Tout regarder à la suite</button>
     <div class="fm-grid">${list.map((x, i) => `<button type="button" class="fm-card" data-i="${i}">
-      <div class="fm-thumb cine">${typeof x.sc.svg === 'function' ? x.sc.svg() : x.sc.svg}<div class="fm-play"><span>▶</span></div></div>
+      <div class="fm-thumb cine">${typeof x.sc.svg === 'function' ? x.sc.svg() : x.sc.svg}${x.sc.video && x.sc.video.poster ? `<img src="${x.sc.video.poster}" alt="" onerror="this.remove()">` : ''}<div class="fm-play"><span>▶</span></div></div>
       <small>${escH(x.label || '')}${x.where ? ' · ' + escH(x.where) : ''}</small><b>${escH(x.title || '')}</b></button>`).join('')}</div>
     <p class="fm-note">Un clic sur la cinématique passe à la suivante. Touche Échap : retour à ce menu.</p>
     ${o.back ? `<p class="fm-links"><a href="${o.back}">Jouer au jeu →</a> · <a href="../index.html">Tous les escape games</a></p>` : ''}</div>`;

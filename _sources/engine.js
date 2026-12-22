@@ -106,6 +106,7 @@ function shakeEl(el){if(!el)return;el.classList.remove('wrongfx');void el.getBou
 async function home(){
   const my=newScn();onDrop=()=>{};clearInterval(S.timer);S.t0=0;S.found=[];penReset();$('#clock').textContent='00:00';bat();
   const I=G.intro,kinds=[...new Set(G.steps.map(s=>KINDS[s.kind]).filter(Boolean))];
+  if(CN&&CN.preload&&!S.prof&&!S.seen.intro)CN.preload(I.scene);/* vidéo d'introduction (s'il y en a une) : elle se charge pendant que l'élève lit l'accueil */
   stage.innerHTML=`<section class="scene dev home"><div class="homeh"><div class="homeart"><svg viewBox="-60 -45 120 90" aria-hidden="true">${I.icon||G.portal?.thumb||G.steps[0].icon||''}</svg></div>
    <div><span class="kind urg">${I.kicker||'Message urgent'}</span><h2>${I.title}</h2><div class="hchips">${G.duration?`<span class="dur">⏱ Durée estimée : ${G.duration}</span>`:''}<span>${N} épreuves</span>${kinds.map(k=>`<span>${k}</span>`).join('')}</div></div></div>
   <div class="devb"><p class="story">${I.text}</p>

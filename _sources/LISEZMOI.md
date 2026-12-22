@@ -109,6 +109,9 @@ Comment ça marche, pour reprendre ce travail :
   - Scène 960 × 540 en SVG. Le contenu important reste entre y = 80 et y = 460 (bandes noires du cinéma).
   - Une animation CSS remplace l'attribut `transform` du même élément : écrire `<g transform="…"><g class="pop">…</g></g>`.
   - Outils de dessin : `CINE.h`. Sons : `sfx: [[ms, 'nom'], …]` (liste des noms dans `cine.js`).
+  - **Cinématique en vidéo 3D** : ajouter `video:{src, dur, title, poster}` à une scène. Le dessin SVG reste obligatoire : il prend le relais si la vidéo manque, ou n'arrive pas en 6 secondes. Pour l'instant : l'introduction du Robot trieur 10 min.
+  - **Fabriquer une vidéo** (dossier `cine3d/`, avec Blender 4.5 et FFmpeg) : `blender -b --python-exit-code 3 -P intro_tri10.py -- <dossier images> 1-480 1280 40` (environ 45 min), puis `python intro_tri10_son.py son.wav`, puis `sh monter.sh <dossier images> son.wav sortie.mp4`.
+  - Le tapis roulant du Robot trieur suit une liste, `FILE` dans `intro_tri10.py` : chaque objet arrivé au bout est pris par le bras avant l'arrivée du suivant. Après un changement, lancer `blender -b -P verif_tri10.py` : il doit afficher `PROBLEMES 0`.
 - **Ce que le moteur accepte en plus** (`engine.js`, sans effet sur les jeux qui ne s'en servent pas) :
   - `intro.scene`, `steps[k].scene` et `final.scene` : la cinématique se joue la première fois, et le chrono s'arrête pendant ce temps.
   - `final.winScene` : la cinématique de victoire, juste avant le diplôme.

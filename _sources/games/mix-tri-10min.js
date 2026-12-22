@@ -383,7 +383,7 @@ window.GAME={
  look:'x10 tri10',
  decor:DECOR,
  guide:GUIDE,
- intro:{kicker:'Alerte au centre de tri',place:'Centre de tri · 7 h 58',scene:SC_INTRO,title:'Le robot trieur s\'est déréglé !',icon:IC.intro,
+ intro:{kicker:'Alerte au centre de tri',place:'Centre de tri · 7 h 58',scene:{...SC_INTRO,video:{src:'../cinematiques/video/mix-tri-10min-intro.mp4',poster:'../cinematiques/video/mix-tri-10min-intro.jpg',dur:20000,title:17500}},title:'Le robot trieur s\'est déréglé !',icon:IC.intro,
   text:"Au centre de tri, ROBO-TRI, le grand bras trieur piloté par une intelligence artificielle, fait n'importe quoi : il jette les canettes avec le papier et les bouteilles en plastique avec le verre ! Aide Tritou à reconnaître les matériaux et à ré-entraîner l'IA.",
   lines:[["Bip… bip… Ouf, te voilà ! Je suis Tritou, le petit robot de maintenance du centre de tri.",'wow'],
    ["Notre grand robot trieur, ROBO-TRI, est piloté par une IA. Mais quelqu'un a mélangé ses données : il trie tout de travers !",'sad'],

@@ -23,6 +23,16 @@ html.cine-on,html.cine-on body{overflow:hidden}
 .cn-skip:hover,.cn-skip:focus-visible{background:rgba(255,255,255,.3);outline:2px solid #fff;outline-offset:2px}
 @media (orientation:portrait){.cn-stage{width:100vw}.cn-skip{position:fixed;top:16px;right:16px;transform:none;font-size:15px;padding:9px 16px}}
 
+/* Cinématique en vidéo : plein cadre, le bandeau du bas n'arrive qu'avec le titre */
+.cn-art>video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.cn-stage.vid::before,.cn-stage.vid .cn-vig{display:none}
+.cn-stage.vid::after{height:26%;background:linear-gradient(transparent,rgba(0,0,0,.82) 62%);transform:none;animation:cnFond .8s ease-out var(--tt) both}
+@keyframes cnFond{from{opacity:0}}
+.cn-stage.vid .cn-skip{background:rgba(0,0,0,.5)}.cn-stage.vid .cn-skip:hover,.cn-stage.vid .cn-skip:focus-visible{background:rgba(0,0,0,.75)}
+.cn-stage.attend::after,.cn-stage.attend *{animation-play-state:paused!important}
+.cn-load{position:absolute;inset:0;margin:0;display:grid;place-items:center;color:#fff;font:800 max(15px,2cqw) Nunito,sans-serif;opacity:0;animation:cnFondu .4s .5s both}
+@keyframes cnFondu{to{opacity:.85}}
+
 /* Petites animations réutilisables dans les scènes (délai : --d, durée : --dd).
    Attention : une animation CSS remplace l'attribut transform du même élément.
    Toujours imbriquer : <g transform="translate(…)"><g class="pop">…</g></g> */
@@ -89,6 +99,7 @@ html.cine-on,html.cine-on body{overflow:hidden}
 #film .fm-card:hover,#film .fm-card:focus-visible{border-color:var(--hl,#ffd400);transform:translateY(-2px);outline:none}
 #film .fm-thumb{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}
 #film .fm-thumb svg{position:absolute;inset:0;width:100%;height:100%}
+#film .fm-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #film .fm-play{position:absolute;inset:0;display:grid;place-items:center}
 #film .fm-play span{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#fff;font-size:20px;padding-left:4px}
 #film .fm-card small{font:900 11px Nunito,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--hl,#ffd400)}
