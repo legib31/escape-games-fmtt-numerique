@@ -323,6 +323,10 @@ const sfx = CINE.sfx = {
 /* ---------- Lecteur ---------- */
 const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const escH = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/* const VID = CINE.video('nom-du-jeu') ; VID(SC_X, 'x', 9.5) = la scène SC_X avec sa vidéo 3D (fabriquée dans _sources/cine3d) :
+   ../cinematiques/video/nom-du-jeu-x.mp4 et .jpg, 9,5 s, titre affiché 2,5 s avant la fin. */
+CINE.video = jeu => (sc, nom, s) => ({ ...sc, video: { src: `../cinematiques/video/${jeu}-${nom}.mp4`, poster: `../cinematiques/video/${jeu}-${nom}.jpg`, dur: s * 1000, title: s * 1000 - 2500 } });
+
 let busy = null;
 CINE.playing = () => !!busy;
 
@@ -1032,10 +1036,11 @@ G.css=(G.css||'')+CN.skin('plume15',{bg:'#1e1438',top:['#5f3dc4','#2b1a5a'],deep
   head:['#6f42c1','#2b1a5a'],board:['#f8f0fc','#ede3ff'],road:'#5f3dc4',done:'#40c057',light:'#f3f0ff',edge:'#d0bfff'})
  +`body.plume15 .top::after{content:"";position:absolute;left:0;right:0;bottom:-16px;height:18px;background:url("${FANIONS}") 0 0/60px 18px repeat-x;pointer-events:none}`;
 Object.assign(G.portal,{plus:'Version soignée',film:'cinematiques/num-communication.html'});
-Object.assign(G.intro,{scene:SC_INTRO,place:'Le pigeonnier de l’école · 8 h 15'});
+const VID=window.CINE.video('num-communication');
+Object.assign(G.intro,{scene:VID(SC_INTRO,'intro',12.5),place:'Le pigeonnier de l’école · 8 h 15'});
 const LIEU=['Le guichet des outils','La loupe de Plume','L’affiche de la fancy-fair','La boîte de réception','Le groupe de classe'];
-[SC_OUTIL,SC_LOUPE,SC_CC,SC_REP,SC_GROUPE].forEach((sc,i)=>Object.assign(G.steps[i],{scene:sc,place:`Épreuve ${i+1} · ${LIEU[i]}`}));
-Object.assign(G.final,{scene:SC_FINAL,place:'Dernière étape',winScene:SC_WIN,winPlace:'École · jour de la fancy-fair',winTitle:'Tous les messages sont partis !'});
+[VID(SC_OUTIL,'outil',9.5),VID(SC_LOUPE,'loupe',9.5),VID(SC_CC,'cc',9.5),VID(SC_REP,'repondre',9.5),VID(SC_GROUPE,'groupe',9.5)].forEach((sc,i)=>Object.assign(G.steps[i],{scene:sc,place:`Épreuve ${i+1} · ${LIEU[i]}`}));
+Object.assign(G.final,{scene:VID(SC_FINAL,'final',8.5),place:'Dernière étape',winScene:VID(SC_WIN,'victoire',12.5),winPlace:'École · jour de la fancy-fair',winTitle:'Tous les messages sont partis !'});
 }
 return G0;
 })();
