@@ -15,6 +15,8 @@ const js=fs.readFileSync(path.join(SRC,'engine.js'),'utf8');
 /* Cinématiques des jeux « 10 min » (cine/) : ajoutées seulement aux jeux qui utilisent window.CINE */
 const cineJs=fs.readFileSync(path.join(SRC,'cine','cine.js'),'utf8'),cineCss=fs.readFileSync(path.join(SRC,'cine','cine.css'),'utf8');
 const FILMDIR=path.join(SRC,'..','cinematiques');fs.mkdirSync(FILMDIR,{recursive:true});
+/* Vidéos 3D annoncées par un jeu mais pas encore fabriquées : simple rappel, le dessin est montré à la place */
+const videos=(nom,scenes)=>{const v=scenes.filter(s=>s&&s.video).map(s=>path.basename(s.video.src)),m=v.filter(f=>!fs.existsSync(path.join(FILMDIR,'video',f)));if(v.length)console.log('   vidéos 3D',nom,`: ${v.length-m.length} / ${v.length}`+(m.length?' — pas encore : '+m.join(', '):''))};
 /* Polices intégrées dans chaque page (alphabet latin), pour que tout marche aussi sans internet */
 const FONTS=(()=>{const L=JSON.parse(fs.readFileSync(path.join(SRC,'fonts','fonts.json'),'utf8')),by={};
   for(const f of L){const k=f.family+'|'+f.file;(by[k]=by[k]||{...f,w:[]}).w.push(+f.weight)}
@@ -62,6 +64,7 @@ ${js}
 `;
   fs.writeFileSync(path.join(OUT,name+'.html'),html);
   console.log('OK',name+'.html',`(${G.steps.length} épreuves, ${Math.round(html.length/1024)} Ko)`);
+  videos(name,[(G.intro||{}).scene,...G.steps.map(s=>s.scene),(G.final||{}).scene,(G.final||{}).winScene]);
   /* Page des cinématiques du jeu, à regarder sans jouer : ../cinematiques/<nom>.html */
   if(usesCine){const th=G.theme||{};
     fs.writeFileSync(path.join(FILMDIR,name+'.html'),`<!DOCTYPE html>
@@ -153,6 +156,7 @@ ${extra}
     const html=page('');
     fs.writeFileSync(path.join(OUT,name+'.html'),html);
     console.log('OK',name+'.html',`(aventure, ${G.steps.length} verrous, ${Math.round(html.length/1024)} Ko)`);
+    videos(name,[...G.steps.map(s=>s.scene),(G.final||{}).scene]);
     /* Page pour regarder les cinématiques du jeu sans y jouer : ../cinematiques/<nom>.html */
     fs.writeFileSync(path.join(FILM,name+'.html'),page(avFilm));
     if(G.portal)cards.push({file:'jeux/'+name+'.html',title:G.title,duration:(G.duration||15)+' min',n:G.steps.length,guide:G.guide.name,steps:G.steps.map(x=>x.title),...G.portal,acc:(th.vars||{})['--acc']});

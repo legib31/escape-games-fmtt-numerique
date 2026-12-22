@@ -193,17 +193,20 @@ def cinema(s, glob):
 const CN=window.CINE,AT=window.""" + glob + r"""||{};if(CN)CN.muted=()=>!S.sound;
 if(AT.look)document.body.classList.add(...AT.look.split(' '));
 if(AT.decor)document.body.insertAdjacentHTML('afterbegin',`<div id="decor" aria-hidden="true">${AT.decor}</div>`);
-function cine(key,sc,where,title){if(!CN||!sc||S.prof||S.seen[key])return null;S.seen[key]=1;return CN.timed(d=>{if(S.t0)S.t0+=d},sc,where,title)}""")
+function cine(key,sc,where,title){if(!CN||!sc||S.prof||S.seen[key])return null;S.seen[key]=1;return CN.timed(d=>{if(S.t0)S.t0+=d},sc,where,title)}
+/* vidéo suivante chargée d'avance, s'il y en a une (sans effet pour les scènes dessinées) */
+function avance(sc,ms=4000){if(CN&&CN.preload&&sc&&!S.prof)setTimeout(()=>CN.preload(sc),ms)}
+avance((AT.intro||{}).scene,300);""")
     # introduction : après « C'est parti ! », avant le plan de l'atelier
     s = rep(s, "S.timer=setInterval(tick,500);Run.save();mapView()};",
-               "S.timer=setInterval(tick,500);Run.save();S.seen={};const I0=AT.intro||{},ci=cine('intro',I0.scene,I0.place,I0.title);if(ci)ci.then(()=>{if(S.t0&&!S.over)mapView()});else mapView()};")
+               "S.timer=setInterval(tick,500);Run.save();S.seen={};avance(((AT.steps||{})[(AT.order||[])[0]]||{}).scene);const I0=AT.intro||{},ci=cine('intro',I0.scene,I0.place,I0.title);if(ci)ci.then(()=>{if(S.t0&&!S.over)mapView()});else mapView()};")
     s = rep(s, "function resumeRun(R){PK=", "function resumeRun(R){S.seen={intro:1};PK=")
     # chaque épreuve : sa cinématique la première fois qu'on l'ouvre
     s = rep(s, "function go(i){(STEPS[i]||final)(i)}",
-               "function go(i){const ai=STEPS[i]?ALL.indexOf(STEPS[i]):-1,sc=(AT.steps||{})[ai];if(sc){const cs=cine('s'+ai,sc.scene,sc.place,sc.title);if(cs){cs.then(()=>go(i));return}}(STEPS[i]||final)(i)}")
+               "function go(i){const ai=STEPS[i]?ALL.indexOf(STEPS[i]):-1,sc=(AT.steps||{})[ai];if(sc){const cs=cine('s'+ai,sc.scene,sc.place,sc.title);if(cs){cs.then(()=>go(i));return}}const os=AT.order||[],no=os[os.indexOf(ai)+1];if(ai>=0)avance(no===undefined?(AT.final||{}).scene:(AT.steps[no]||{}).scene);(STEPS[i]||final)(i)}")
     # mot secret : cinématique de la boîte à outils, puis cinématique de victoire avant le diplôme
     s = rep(s, "function final(){\n  const my=newScn();",
-               "function final(){\n  const F0=AT.final||{},cf=cine('final',F0.scene,F0.place,F0.title);if(cf){cf.then(final);return}\n  const my=newScn();")
+               "function final(){\n  const F0=AT.final||{},cf=cine('final',F0.scene,F0.place,F0.title);if(cf){cf.then(final);return}avance(F0.winScene);\n  const my=newScn();")
     s = rep(s, "$('#shk').setAttribute('transform','translate(0 -22)');await sleep(700);",
                "$('#shk').setAttribute('transform','translate(0 -22)');await sleep(700);if(CN&&AT.final&&AT.final.winScene&&!S.prof)await CN.play(AT.final.winScene,AT.final.winPlace,AT.final.winTitle);")
     return s

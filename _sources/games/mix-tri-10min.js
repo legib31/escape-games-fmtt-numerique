@@ -351,6 +351,7 @@ function ficheStep(keys){
 /* @inclure commun/tri-soigne.js */
 
 /* 5. Le redémarrage — le pupitre attend le code */
+const VID=window.CINE.video('mix-tri-10min');
 const SC_CODE=(()=>{const p='t5',L=['I','E','T','R'],from=[[-260,-180,-40],[200,-220,30],[-200,220,-25],[240,200,35]];
  return {dur:6000,title:4400,sfx:[[300,'beep'],[600,'beep'],[900,'beep'],[1300,'pop'],[1500,'pop'],[1700,'pop'],[1900,'pop'],[2600,'ping']],svg:`${SVG0}${HALL(p)}
  <rect width="960" height="540" fill="#000" opacity=".25"/>
@@ -383,7 +384,7 @@ window.GAME={
  look:'x10 tri10',
  decor:DECOR,
  guide:GUIDE,
- intro:{kicker:'Alerte au centre de tri',place:'Centre de tri · 7 h 58',scene:{...SC_INTRO,video:{src:'../cinematiques/video/mix-tri-10min-intro.mp4',poster:'../cinematiques/video/mix-tri-10min-intro.jpg',dur:20000,title:17500}},title:'Le robot trieur s\'est déréglé !',icon:IC.intro,
+ intro:{kicker:'Alerte au centre de tri',place:'Centre de tri · 7 h 58',scene:VID(SC_INTRO,'intro',20),title:'Le robot trieur s\'est déréglé !',icon:IC.intro,
   text:"Au centre de tri, ROBO-TRI, le grand bras trieur piloté par une intelligence artificielle, fait n'importe quoi : il jette les canettes avec le papier et les bouteilles en plastique avec le verre ! Aide Tritou à reconnaître les matériaux et à ré-entraîner l'IA.",
   lines:[["Bip… bip… Ouf, te voilà ! Je suis Tritou, le petit robot de maintenance du centre de tri.",'wow'],
    ["Notre grand robot trieur, ROBO-TRI, est piloté par une IA. Mais quelqu'un a mélangé ses données : il trie tout de travers !",'sad'],
@@ -393,7 +394,7 @@ window.GAME={
   firstSay:"C'est parti, {nom} ! On commence par les métaux : clique sur la première épreuve."},
  steps:[
   Object.assign(magnetStep({items:['canette','conserve','clou','cuivre','trombone'],
-   say:"ROBO-TRI a mélangé tous les objets en métal ! Teste-les sur le banc d'essai, sous l'aimant, puis range-les dans le bon bac."}),{scene:SC_AIMANT,place:'Épreuve 1 · FMTT'}),
+   say:"ROBO-TRI a mélangé tous les objets en métal ! Teste-les sur le banc d'essai, sous l'aimant, puis range-les dans le bon bac."}),{scene:VID(SC_AIMANT,'aimant',9),place:'Épreuve 1 · FMTT'}),
   Object.assign(biasStep({err:{k:'petV',ia:'VERRE',pc:92},
    train:[{lab:'VERRE',ks:['bvin','bvin','bvin']},{lab:'PLASTIQUE',ks:['pet','pet','pet']}],
    note:"Bizarre : tous ses exemples de VERRE sont des bouteilles vertes, et tous ses exemples de PLASTIQUE sont transparents…",
@@ -402,8 +403,8 @@ window.GAME={
     {k:'bocal',t:'Bocal en verre transparent',lab:'VERRE',good:true,ok:"Bien ! L'IA verra que le verre n'est pas toujours vert."},
     {k:'bvin',t:'Bouteille de vin en verre',lab:'VERRE',good:false,trap:'renforce le biais « vert = verre »',why:"L'IA a déjà 3 bouteilles vertes en verre. Une de plus renforcerait son erreur : « vert = verre » !"},
     {k:'petV',t:'Bouteille de limonade en plastique',lab:'VERRE',good:false,trap:'fausse étiquette',why:"Attention, l'étiquette est fausse : cette bouteille est en plastique ! Avec une mauvaise étiquette, l'IA apprendrait une erreur."}],
-   tests:[{k:'petV',t:'Bouteille verte en plastique',lab:'PLASTIQUE',pc:95},{k:'bverre',t:'Bouteille de jus en verre',lab:'VERRE',pc:90}]}),{scene:SC_BIAIS,place:'Épreuve 2 · Numérique'}),
-  Object.assign(ficheStep(['verre','acier','alu','bois']),{scene:SC_FICHES,place:'Épreuve 3 · FMTT'}),
+   tests:[{k:'petV',t:'Bouteille verte en plastique',lab:'PLASTIQUE',pc:95},{k:'bverre',t:'Bouteille de jus en verre',lab:'VERRE',pc:90}]}),{scene:VID(SC_BIAIS,'biais',10),place:'Épreuve 2 · Numérique'}),
+  Object.assign(ficheStep(['verre','acier','alu','bois']),{scene:VID(SC_FICHES,'fiches',9),place:'Épreuve 3 · FMTT'}),
   Object.assign(treeStep({
    mission:"Construis l'arbre de décision de ROBO-TRI : place 2 questions, puis teste-le.",
    say:"Pour trier, ROBO-TRI pose des questions oui/non sur les propriétés des objets. Place les bonnes questions dans son arbre, puis teste-le !",
@@ -413,10 +414,10 @@ window.GAME={
     {id:'rouge',t:'Est-il rouge ?',decoy:"La couleur ne dit pas de quoi un objet est fait : une canette, un pot ou un carton peuvent tous être rouges ! Choisis des questions sur les PROPRIÉTÉS du matériau."}],
    nodes:[{yes:{leaf:'ACIER'},no:{node:1}},{yes:{leaf:'VERRE'},no:{leaf:'PAPIER-CARTON'}}],
    tests:[{k:'conserve',t:'La boîte de conserve',p:{aimant:1},bac:'ACIER'},{k:'bocal',t:'Le bocal en verre',p:{transp:1},bac:'VERRE'},{k:'carton',t:'La boîte en carton',p:{},bac:'PAPIER-CARTON'}],
-   orderMsg:"Regarde chaque question : l'objet qui répond « oui » part dans le bac au bout de la flèche « oui ». Quelle question donne « oui » seulement pour ce matériau-là ?"}),{scene:SC_ARBRE,place:'Épreuve 4 · Numérique'})
+   orderMsg:"Regarde chaque question : l'objet qui répond « oui » part dans le bac au bout de la flèche « oui ». Quelle question donne « oui » seulement pour ce matériau-là ?"}),{scene:VID(SC_ARBRE,'arbre',10),place:'Épreuve 4 · Numérique'})
  ],
  final:{word:'TRIE',scramble:'IETR',name:'Le redémarrage',title:'Le code de redémarrage',icon:IC.final,
-  scene:SC_CODE,place:'Dernière étape',winScene:SC_WIN,winPlace:'Centre de tri · 8 h 10',winTitle:'ROBO-TRI est réparé !',
+  scene:VID(SC_CODE,'code',8.5),place:'Dernière étape',winScene:VID(SC_WIN,'victoire',11),winPlace:'Centre de tri · 8 h 10',winTitle:'ROBO-TRI est réparé !',
   mission:'Remets les 4 lettres dans l\'ordre : c\'est l\'ordre qui redémarre ROBO-TRI !',
   hint:"C'est ce que fait ROBO-TRI toute la journée : « Le robot … les déchets. »",
   say:"Tu as les 4 lettres ! Remets-les dans l'ordre pour redémarrer ROBO-TRI.",

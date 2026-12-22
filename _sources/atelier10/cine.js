@@ -497,4 +497,8 @@ window.ATELIER30={
   10:{scene:SC_THERMO,place:'Thermostat de Boulon · Numérique',title:'Le thermostat de Boulon'}}),
  final:Object.assign({},A10.final,{scene:boxScene(11),winPlace:'Atelier de Boulon · 16 h 28'})
 };
+/* Vidéos 3D (_sources/cine3d) : version courte seulement, la version complète garde les dessins */
+{const V=window.CINE.video('atelier-10min'),v=(o,nom,s)=>({...o,scene:V(o.scene,nom,s)}),S=A10.steps;
+ window.ATELIER10={...A10,intro:v(A10.intro,'intro',13.5),steps:{0:v(S[0],'secu',9),1:v(S[1],'mdp',9),7:v(S[7],'msg',9.5),8:v(S[8],'circuit',9.5)},
+  final:{...v(A10.final,'boite',8.5),winScene:V(A10.final.winScene,'victoire',12)}}}
 })();
