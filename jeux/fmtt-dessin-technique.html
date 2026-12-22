@@ -542,6 +542,10 @@ const sfx = CINE.sfx = {
 /* ---------- Lecteur ---------- */
 const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const escH = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/* const VID = CINE.video('nom-du-jeu') ; VID(SC_X, 'x', 9.5) = la scène SC_X avec sa vidéo 3D (fabriquée dans _sources/cine3d) :
+   ../cinematiques/video/nom-du-jeu-x.mp4 et .jpg, 9,5 s, titre affiché 2,5 s avant la fin. */
+CINE.video = jeu => (sc, nom, s) => ({ ...sc, video: { src: `../cinematiques/video/${jeu}-${nom}.mp4`, poster: `../cinematiques/video/${jeu}-${nom}.jpg`, dur: s * 1000, title: s * 1000 - 2500 } });
+
 let busy = null;
 CINE.playing = () => !!busy;
 
@@ -1354,10 +1358,11 @@ G.css=(G.css||'')+CN.skin('plan15',{bg:'#0a2a42',top:['#14507a','#0a2a42'],deep:
   head:['#1c6ea4','#0a2a42'],board:['#eef6fc','#dcebf7'],road:'#1c6ea4',done:'#40c057',light:'#e7f5ff',edge:'#bcdcf2'})
  +`body.plan15 .devh,body.plan15 .hubh,body.plan15 .homeh{background-image:linear-gradient(rgba(208,235,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(208,235,255,.09) 1px,transparent 1px),radial-gradient(circle at 12% 0,#1c6ea4,#0a2a42 72%);background-size:22px 22px,22px 22px,auto}`;
 Object.assign(G.portal,{plus:'Version soignée',film:'cinematiques/fmtt-dessin-technique.html'});
-Object.assign(G.intro,{scene:SC_INTRO,place:'Atelier de Mamie Ada · 9 h 00'});
+const VID=window.CINE.video('fmtt-dessin-technique');
+Object.assign(G.intro,{scene:VID(SC_INTRO,'intro',12.5),place:'Atelier de Mamie Ada · 9 h 00'});
 const LIEU=['Le tableau des traits','La table à dessin','Le plan de l’atelier','La pièce cotée','Le bureau de Léo'];
-[SC_TRAITS,SC_VUES,SC_ECHELLE,SC_COTES,SC_ERREURS].forEach((sc,i)=>Object.assign(G.steps[i],{scene:sc,place:`Épreuve ${i+1} · ${LIEU[i]}`}));
-Object.assign(G.final,{scene:SC_FINAL,place:'Dernière étape',winScene:SC_WIN,winPlace:'Atelier de Mamie Ada · 16 h 00',winTitle:'Le coffre est ouvert !'});
+[VID(SC_TRAITS,'traits',9.5),VID(SC_VUES,'vues',9.5),VID(SC_ECHELLE,'echelle',9.5),VID(SC_COTES,'cotes',9),VID(SC_ERREURS,'erreurs',9.5)].forEach((sc,i)=>Object.assign(G.steps[i],{scene:sc,place:`Épreuve ${i+1} · ${LIEU[i]}`}));
+Object.assign(G.final,{scene:VID(SC_FINAL,'final',8.5),place:'Dernière étape',winScene:VID(SC_WIN,'victoire',12.5),winPlace:'Atelier de Mamie Ada · 16 h 00',winTitle:'Le coffre est ouvert !'});
 }
 })();
 
@@ -1423,6 +1428,8 @@ if(G.decor)document.body.insertAdjacentHTML('afterbegin',`<div id="decor" aria-h
 /* Cinématiques (facultatives : G.intro.scene, step.scene, G.final.scene, G.final.winScene) — voir cine/cine.js.
    Jouées une seule fois par partie, jamais en mode prof ; le chrono est en pause pendant la scène. */
 const CN=window.CINE;if(CN)CN.muted=()=>!S.sound;
+/* vidéo suivante chargée d'avance, pendant que l'élève travaille : pas d'attente entre deux épreuves (sans effet pour les scènes dessinées) */
+function avance(...l){if(CN&&CN.preload&&!S.prof)setTimeout(()=>l.forEach(sc=>sc&&CN.preload(sc)),4000)}
 function cine(key,sc,where,title){if(!CN||!sc||S.prof||S.seen[key])return null;S.seen[key]=1;return CN.timed(d=>{if(S.t0)S.t0+=d},sc,where,title)}
 $('#home').onclick=()=>Run.save();$('#home').title='Retour à l’accueil des escape games (ta partie est gardée : tu pourras la reprendre)';
 
@@ -1492,7 +1499,7 @@ async function home(){
   $('#fnt').onclick=()=>{SET.font=!SET.font;saveSet();document.body.classList.toggle('lisible',SET.font);$('#fnt').textContent='Police plus facile à lire : '+(SET.font?'oui':'non')};
   const start=()=>{const n1=$('#nm').value.trim(),n2=$('#nm2').value.trim();if(!n1){shakeEl($('#nm'));$('#nm').focus();return}if(duo&&!n2){shakeEl($('#nm2'));$('#nm2').focus();return}
     S.duo=duo;S.name=duo?n1+' & '+n2:n1;S.found=[];S.seen={};bat();penReset();S.over=false;S.t0=Date.now();clearInterval(S.timer);S.timer=setInterval(tick,500);Run.save();sfx.ok();
-    const ci=cine('intro',I.scene,I.place||I.kicker,I.title);if(ci)ci.then(()=>hub(true));else hub(true)};
+    avance(G.steps[0].scene);const ci=cine('intro',I.scene,I.place||I.kicker,I.title);if(ci)ci.then(()=>hub(true));else hub(true)};
   $('#start').onclick=start;['#nm','#nm2'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();start()}}));
   setTimeout(()=>{if(my===SCN)$('#nm').focus({preventScroll:true})},50);
   for(const [t,m] of I.lines){if(my!==SCN)return;await say(t,m);if(my!==SCN)return;await sleep(SET.voice?Math.max(1600,t.length*55):1800)}
@@ -1542,7 +1549,7 @@ const LOCK=`<circle r="40" fill="#fff4c2"/><path d="M-16 -4 V-16 a16 16 0 0 1 32
 /* Épreuve */
 function go(k){if(k>=N)return final();const st=G.steps[k];
   const cs=cine(k,st.scene,st.place||`Épreuve ${k+1} / ${N}`,st.title||st.name);if(cs){cs.then(()=>go(k));return}
-  const my=newScn();onDrop=()=>{};picked=null;S.err=0;S.hints=0;S.st=Date.now();window.scrollTo({top:0,behavior:'smooth'});
+  const my=newScn();onDrop=()=>{};picked=null;S.err=0;S.hints=0;S.st=Date.now();window.scrollTo({top:0,behavior:'smooth'});avance(k+1<N?!S.seen[k+1]&&G.steps[k+1].scene:!S.seen.final&&G.final.scene);
   stage.innerHTML=frame(st.icon,`Épreuve ${k+1} / ${N} · ${KINDS[st.kind]||''}`,st.kind||'m',st.title||st.name,
    `${profNav(k)}<div class="mission"><b>MISSION</b><p>${st.mission}</p></div>${corrBox(k)}${st.fig?`<div class="fig">${st.fig}</div>`:''}<div id="play"></div><div class="row" id="foot"><button class="btn sec" id="hint">💡 Un indice ? (+20 s)</button></div>`,true,progBar(k));
   $('#toHub').onclick=()=>hub();bindNav(k);
@@ -1637,7 +1644,7 @@ const TYPES={
 /* ---- Code final ---- */
 function final(){
   const cf=cine('final',G.final.scene,G.final.place||'Dernière étape',G.final.title||'Le code final');if(cf){cf.then(final);return}
-  const my=newScn();onDrop=()=>{};window.scrollTo({top:0,behavior:'smooth'});
+  const my=newScn();onDrop=()=>{};window.scrollTo({top:0,behavior:'smooth'});avance(G.final.winScene);
   const W=WORD,L=W.length,tiles=[...DIG],slot=Array(L).fill(null),lock=Array(L).fill(false);let done=false,h=0;const F=G.final;
   stage.innerHTML=frame(F.icon||LOCK,'Dernière étape','m',F.title||'Le code final',`${profNav(N)}<div class="mission"><b>MISSION</b><p>${F.mission||`Remets les ${L} lettres gagnées dans le bon ordre pour former le mot secret !`}</p></div>${corrBox(N)}
    <div style="text-align:center"><p style="font-weight:900;margin:6px 0 4px">Le mot secret :</p><div class="wsl" id="wsl"></div><div class="wtl" id="wtl"></div>

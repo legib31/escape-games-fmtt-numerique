@@ -607,9 +607,10 @@ G.css=(G.css||'')+CN.skin('plan15',{bg:'#0a2a42',top:['#14507a','#0a2a42'],deep:
   head:['#1c6ea4','#0a2a42'],board:['#eef6fc','#dcebf7'],road:'#1c6ea4',done:'#40c057',light:'#e7f5ff',edge:'#bcdcf2'})
  +`body.plan15 .devh,body.plan15 .hubh,body.plan15 .homeh{background-image:linear-gradient(rgba(208,235,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(208,235,255,.09) 1px,transparent 1px),radial-gradient(circle at 12% 0,#1c6ea4,#0a2a42 72%);background-size:22px 22px,22px 22px,auto}`;
 Object.assign(G.portal,{plus:'Version soignée',film:'cinematiques/fmtt-dessin-technique.html'});
-Object.assign(G.intro,{scene:SC_INTRO,place:'Atelier de Mamie Ada · 9 h 00'});
+const VID=window.CINE.video('fmtt-dessin-technique');
+Object.assign(G.intro,{scene:VID(SC_INTRO,'intro',12.5),place:'Atelier de Mamie Ada · 9 h 00'});
 const LIEU=['Le tableau des traits','La table à dessin','Le plan de l’atelier','La pièce cotée','Le bureau de Léo'];
-[SC_TRAITS,SC_VUES,SC_ECHELLE,SC_COTES,SC_ERREURS].forEach((sc,i)=>Object.assign(G.steps[i],{scene:sc,place:`Épreuve ${i+1} · ${LIEU[i]}`}));
-Object.assign(G.final,{scene:SC_FINAL,place:'Dernière étape',winScene:SC_WIN,winPlace:'Atelier de Mamie Ada · 16 h 00',winTitle:'Le coffre est ouvert !'});
+[VID(SC_TRAITS,'traits',9.5),VID(SC_VUES,'vues',9.5),VID(SC_ECHELLE,'echelle',9.5),VID(SC_COTES,'cotes',9),VID(SC_ERREURS,'erreurs',9.5)].forEach((sc,i)=>Object.assign(G.steps[i],{scene:sc,place:`Épreuve ${i+1} · ${LIEU[i]}`}));
+Object.assign(G.final,{scene:VID(SC_FINAL,'final',8.5),place:'Dernière étape',winScene:VID(SC_WIN,'victoire',12.5),winPlace:'Atelier de Mamie Ada · 16 h 00',winTitle:'Le coffre est ouvert !'});
 }
 })();

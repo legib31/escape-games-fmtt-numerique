@@ -544,6 +544,7 @@ def setup(w=1280, h=720, engine='CYCLES', samples=48, look='AgX - Medium High Co
         c.volume_bounces = 0
         c.caustics_reflective = c.caustics_refractive = False
         c.sample_clamp_indirect = 4
+        c.use_light_tree = not __import__('os').environ.get('SANS_ARBRE')      # SANS_ARBRE=1 : un tiers plus rapide, même image (vérifié sur le Plan et Plume ; à comparer avant sur les scènes à nombreuses petites lumières)
         r.use_persistent_data = True
     else:
         try:
