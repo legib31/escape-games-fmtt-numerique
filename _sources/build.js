@@ -17,8 +17,9 @@ const cineJs=fs.readFileSync(path.join(SRC,'cine','cine.js'),'utf8'),cineCss=fs.
 const FILMDIR=path.join(SRC,'..','cinematiques');fs.mkdirSync(FILMDIR,{recursive:true});
 /* Vidéos 3D annoncées par un jeu mais pas encore fabriquées : simple rappel, le dessin est montré à la place */
 /* Jeux dont TOUTES les cinématiques sont en vidéo 3D : eux seuls portent la mention « Vidéos retravaillées » sur le portail */
-const COMPLET=new Set();
+const COMPLET=new Set(),AVANCE={};      /* AVANCE[jeu] = {faites,total,reste} : sert à la page d'accueil GitHub (README.md) */
 const videos=(nom,scenes)=>{const v=scenes.filter(s=>s&&s.video).map(s=>path.basename(s.video.src)),m=v.filter(f=>!fs.existsSync(path.join(FILMDIR,'video',f)));if(v.length)console.log('   vidéos 3D',nom,`: ${v.length-m.length} / ${v.length}`+(m.length?' — pas encore : '+m.join(', '):''));
+  AVANCE[nom]={faites:v.length-m.length,total:scenes.filter(Boolean).length,reste:m.map(f=>f.slice(nom.length+1).replace(/\.mp4$/,''))};
   if(scenes.length&&!m.length&&scenes.every(s=>s&&s.video))COMPLET.add(nom)};
 /* Polices intégrées dans chaque page (alphabet latin), pour que tout marche aussi sans internet */
 const FONTS=(()=>{const L=JSON.parse(fs.readFileSync(path.join(SRC,'fonts','fonts.json'),'utf8')),by={};
@@ -218,3 +219,28 @@ for(const c of cards){if(COMPLET.has(c.id))c.plus='Vidéos retravaillées';else 
 for(const c of cards)if(!PROG.MAP[c.id])console.warn('PROGRAMME : aucun lien pour',c.id);
 fs.writeFileSync(path.join(SRC,'..','index.html'),tpl.replace('/*CARDS*/[]',JSON.stringify(cards,null,1)).replace('/*PROG*/null',JSON.stringify(PROG)).replace('/*QRJS*/',fs.readFileSync(path.join(SRC,'qr.js'),'utf8').replace(/^if\(typeof module.*$/m,'')).replace('/*FONTS*/',()=>FONTS));
 console.log('OK index.html ('+cards.length+' jeux)');
+/* Page d'accueil du projet sur GitHub (../README.md) : ce qui est retravaillé, en cours ou pas encore, compté d'après les vidéos présentes.
+   Ne pas la modifier à la main : elle est refaite à chaque construction. */
+{const SITE='https://legib31.github.io/escape-games-fmtt-numerique/',SECT={fmtt:'FMTT',num:'Numérique',mix:'Mélange'};
+ const NOTE={'num-donnees':'mentine_scenes.py','fmtt-manufacture':'manu_scenes.py','num-neon':'neon_scenes.py'};      /* scènes 3D déjà écrites, à calculer */
+ const NOMS={'fmtt-mecanismes':{sens:'les engrenages du manège',vitesse:'le train fou',poulie:'poulies et courroie',levier:'le levier',cremaillere:'pignon et crémaillère',final:'la grande enseigne',intro:'l’introduction',victoire:'la victoire'}};
+ const L=cards.map(c=>{const a=AVANCE[c.id]||{faites:0,total:0,reste:[]};return {...c,a,e:COMPLET.has(c.id)?0:a.faites?1:2,min:parseInt(c.duration)}}).sort((x,y)=>x.min-y.min||x.tab.localeCompare(y.tab)||(x.order||50)-(y.order||50));
+ const reste=c=>c.e===0?'Rien, tout est fait':c.e===1?'À faire : '+c.a.reste.map(r=>(NOMS[c.id]||{})[r]||r).join(', '):NOTE[c.id]&&fs.existsSync(path.join(SRC,'cine3d',NOTE[c.id]))?'Scènes 3D écrites, vidéos à calculer':'Pas commencé';
+ const tab=e=>'| Durée | Section | Jeu | Vidéos 3D | Reste à faire |\n|---|---|---|---|---|\n'+L.filter(c=>c.e===e).map(c=>`| ${c.duration} | ${SECT[c.tab]||''} | [**${c.title}**](${SITE}${c.file}) | [${c.a.faites} sur ${c.a.total}](${SITE}${c.film}) | ${reste(c)} |`).join('\n');
+ const n=e=>L.filter(c=>c.e===e).length,bloc=(e,t)=>n(e)?`### ${t} (${n(e)})\n\n${tab(e)}\n\n`:'';
+ fs.writeFileSync(path.join(SRC,'..','README.md'),`# Escape games FMTT et numérique
+
+**[▶ Ouvrir le site pour jouer](${SITE})**
+
+## Où en sont les vidéos 3D ?
+
+| ✅ Retravaillés | 🟠 En cours | ⚪ Pas encore retravaillés |
+|:---:|:---:|:---:|
+| **${n(0)}** jeux | **${n(1)}** jeu${n(1)>1?'x':''} | **${n(2)}** jeu${n(2)>1?'x':''} |
+
+${bloc(0,'✅ Retravaillés : toutes les cinématiques sont en vidéo 3D')}${bloc(1,'🟠 En cours')}${bloc(2,'⚪ Pas encore retravaillés')}Tous les jeux fonctionnent. Quand une vidéo 3D n’existe pas encore, le jeu montre sa cinématique dessinée à la place.
+
+---
+
+<sub>Page refaite par \`node build.js\` (dossier \`_sources\`), ne pas la modifier à la main. Mode d’emploi : [LISEZMOI](_sources/LISEZMOI.md).</sub>
+`);console.log('OK README.md :',n(0),'retravaillés,',n(1),'en cours,',n(2),'pas encore')}

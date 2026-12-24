@@ -345,7 +345,7 @@ function startGame() {
 }
 let lastSec = null;
 function tick() {
-  if (!S.running) return;
+  if (!S.running || $('#travel.cine')) return;      /* chrono en pause pendant une cinématique */
   const rem = DUR - elapsed(), span = $('.timer span', hud), box = $('.timer', hud);
   if (rem >= 0) span.textContent = mmss(rem); else span.textContent = '+' + mmss(-rem);
   box.classList.toggle('hurry', rem < 120 && rem >= 0);
@@ -377,6 +377,7 @@ let curNav = null; // navigation « question par question » du verrou affiché 
 function renderStep(i) {
   curNav = null;
   S.idx = i; const st = G.steps[i]; S.hintSeen[i] = S.hintSeen[i] || 0;
+  setTimeout(() => preloadVideo(sceneOf(i + 1)), 4000);      /* la vidéo suivante se charge pendant l'épreuve */
   const hints = [].concat(st.hint || []);
   const el = mount(h(`<section class="step panel enter" data-type="${st.type}">
     <div class="step-top"><span class="chip">Verrou ${i + 1} / ${N}</span>${st.place ? `<span class="place">${st.place}</span>` : ''}</div>
@@ -467,7 +468,7 @@ function travel(k, force) {
   const title = st ? st.title : ((G.final && G.final.title) || 'Le coffre final');
   const sc = st ? st.scene : G.final && G.final.scene;
   if (!force && (reduced || S.prof)) return Promise.resolve();
-  if (sc) return cinematic(sc, where, title);
+  if (sc) { const t = Date.now(); return cinematic(sc, where, title).then(() => { if (S.running) S.t0 += Date.now() - t; }); }      /* le chrono ne compte pas la cinématique */
   if (!T || k === 0) return Promise.resolve();
   const ov = h(`<div id="travel" role="status" aria-live="polite"><div class="tr-stage" style="${T.ground ? `--ground:${T.ground}` : ''}">
     <div class="tr-label"><small>En route vers</small><b>${where}</b><span>${title}</span></div>
@@ -485,8 +486,67 @@ function travel(k, force) {
 /* ---------- Cinématique d'arrivée dans une salle ----------
    scene = { svg:'<svg viewBox="0 0 960 540">…</svg>' (animé en CSS par le jeu), dur: ms, title: ms où le titre apparaît,
              cls:'classe du décor', sfx:[[ms, 'rumble'|'stone'|'chime'|'fire'|'rise'|'flap'|'bubble'|'ping'|'good'|'unlock'], …] }
-   Bandes noires de cinéma, titre de la salle en bas, « Passer » ou un clic pour passer. */
+   Bandes noires de cinéma, titre de la salle en bas, « Passer » ou un clic pour passer.
+   Facultatif : video:{ src, dur, title, poster } = la même scène en vidéo 3D (voir cine3d/). Le dessin (svg) reste obligatoire :
+   il prend le relais si la vidéo manque ou met trop de temps à arriver. */
+const films = {};
+function preloadVideo(sc) {
+  const V = sc && sc.video;
+  if (!V || reduced || S.prof) return null;
+  if (films[V.src]) return films[V.src];
+  const v = document.createElement('video');
+  v.preload = 'auto'; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+  v.addEventListener('error', () => { delete films[V.src]; }, { once: true });
+  v.src = V.src; v.load();
+  return films[V.src] = v;
+}
+const sceneOf = k => G.steps[k] ? G.steps[k].scene : G.final && G.final.scene;
+const videoReady = v => new Promise(res => {
+  if (!v || v.error) return res(false);
+  if (v.readyState >= 4) return res(true);
+  const fin = ok => { clearTimeout(t); v.removeEventListener('canplaythrough', oui); v.removeEventListener('error', non); res(ok); };
+  const oui = () => fin(true), non = () => fin(false), t = setTimeout(non, 6000);
+  v.addEventListener('canplaythrough', oui); v.addEventListener('error', non);
+});
 function cinematic(sc, where, title) {
+  if (sc.video) return cineVideo(sc, where, title).then(ok => ok ? undefined : cineDessin(sc, where, title));
+  return cineDessin(sc, where, title);
+}
+/* Vidéo : rend « true » quand elle a été vue ou passée, « false » si elle n'a pas pu être lue (le dessin prend alors le relais). */
+async function cineVideo(sc, where, title) {
+  const V = sc.video, v = preloadVideo(sc) || (films[V.src] = Object.assign(document.createElement('video'), { src: V.src, preload: 'auto', playsInline: true }));
+  const ov = h(`<div id="travel" class="cine ${sc.cls || ''}" role="status" aria-live="polite" aria-label="${where} — ${title}">
+    <div class="cn-stage vid"><p class="cn-load">La cinématique arrive…</p><button type="button" class="cn-skip">Passer ${I.arrow}</button></div></div>`);
+  document.body.append(ov);
+  let done = false, bloque = 0, fini;
+  const vue = new Promise(res => { fini = res; });
+  const end = () => {
+    if (done) return; done = true; clearTimeout(bloque);
+    const v0 = v.volume; [.6, .3, .1].forEach((k, i) => setTimeout(() => { v.volume = v0 * k; }, i * 120));
+    ov.classList.add('out');
+    setTimeout(() => { v.pause(); v.volume = v0; v.onended = v.onwaiting = v.onplaying = null; ov.remove(); fini(true); }, 450);
+  };
+  const rate = () => { if (done) return; done = true; clearTimeout(bloque); v.pause(); ov.remove(); fini(false); };
+  ov.addEventListener('click', end);
+  videoReady(v).then(async ok => {
+    if (done) return;
+    if (!ok) return rate();
+    const st = $('.cn-stage', ov);
+    st.style.setProperty('--tt', (V.title || V.dur - 3500) + 'ms');
+    $('.cn-load', ov).outerHTML = `<div class="cn-art"></div><div class="cn-title"><small>${where}</small><b>${title}</b></div>`;
+    $('.cn-art', ov).append(v);
+    try { v.currentTime = 0; } catch (e) {}
+    v.muted = muted;
+    v.onwaiting = () => { st.classList.add('attend'); clearTimeout(bloque); bloque = setTimeout(end, 5000); };
+    v.onplaying = () => { st.classList.remove('attend'); clearTimeout(bloque); };
+    v.onended = () => { bloque = setTimeout(end, 900); };
+    try { await v.play(); }
+    catch (e) { v.muted = true; try { await v.play(); } catch (e2) { return rate(); } }
+    if (done) v.pause();
+  }).catch(rate);
+  return vue;
+}
+function cineDessin(sc, where, title) {
   const dur = sc.dur || 5000;
   const ov = h(`<div id="travel" class="cine ${sc.cls || ''}" role="status" aria-live="polite" aria-label="${where} — ${title}">
     <div class="cn-stage" style="--dur:${dur}ms;--tt:${sc.title || dur - 1500}ms">

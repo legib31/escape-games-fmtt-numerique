@@ -342,6 +342,7 @@ const CIRCUIT = `<svg viewBox="0 0 640 360" style="max-width:640px;width:100%;co
   <g font-family="system-ui,'Segoe UI',sans-serif" font-weight="800" font-size="15"><rect x="150" y="196" width="126" height="28" rx="14" fill="${GN}" fill-opacity=".18" stroke="${GN}" stroke-width="2"/><text x="213" y="215" text-anchor="middle" fill="${GN}">pile chargée ✓</text>
     <rect x="257" y="112" width="126" height="28" rx="14" fill="${GN}" fill-opacity=".18" stroke="${GN}" stroke-width="2"/><text x="320" y="131" text-anchor="middle" fill="${GN}">lampe testée ✓</text></g></svg>`;
 
+const VID = window.EG.video('fmtt-manufacture');
 window.GAME = {
   id: 'fmtt-manufacture',
   chapter: 1, chapterLabel: 'FMTT', level: '1re secondaire', brand: 'Escape game FMTT',
@@ -377,7 +378,7 @@ window.GAME = {
   },
   steps: [
     {
-      title: 'Le vestiaire de sécurité', place: 'Atelier 1 · La perceuse à colonne', type: 'sort', code: 3, scene: SC0,
+      title: 'Le vestiaire de sécurité', place: 'Atelier 1 · La perceuse à colonne', type: 'sort', code: 3, scene: VID(SC0, 'perceuse', 9.5),
       story: 'Tu as vu ? La perceuse s\'est mise en route toute seule ! Avant de toucher à une machine, on se protège : lunettes, cheveux attachés, blouse fermée… mais pas de gants près d\'une pièce qui tourne, car ils peuvent être happés. Le chef d\'atelier a laissé ses consignes en vrac.',
       mission: 'Tu dois percer une plaque de métal à la <b>perceuse à colonne</b>. Classe chaque action : <b>je le fais</b> ou <b>je ne le fais pas</b>.',
       bins: [
@@ -399,7 +400,7 @@ window.GAME = {
       win: 'Poste sécurisé ! Lunettes, cheveux attachés, pièce dans l\'étau… et jamais de gants près d\'une machine qui tourne.',
     },
     {
-      title: 'Le magasin des métaux', place: 'Atelier 2 · La réserve', type: 'match', code: 8, scene: SC1,
+      title: 'Le magasin des métaux', place: 'Atelier 2 · La réserve', type: 'match', code: 8, scene: VID(SC1, 'metaux', 9.5),
       story: 'Tu as vu ? L\'aimant n\'a attrapé que deux lingots : le fer et l\'acier. Les autres métaux ne sont pas attirés. Dans la secousse, toutes les étiquettes sont tombées : il faut retrouver le nom de chaque métal grâce à sa fiche.',
       mission: 'Associe chaque <b>métal</b> à sa <b>fiche</b> : couleur, propriétés et utilisation.',
       pairs: [
@@ -415,7 +416,7 @@ window.GAME = {
       win: 'Toutes les étiquettes sont recollées ! Attirés par l\'aimant : le fer et l\'acier. Le cuivre conduit l\'électricité, l\'aluminium est léger.',
     },
     {
-      title: 'Le panneau à outils', place: 'Atelier 3 · Le grand établi', type: 'sort', code: 5, scene: SC2, binCols: 3,
+      title: 'Le panneau à outils', place: 'Atelier 3 · Le grand établi', type: 'sort', code: 5, scene: VID(SC2, 'outils', 9.5), binCols: 3,
       story: 'Tu as vu ? Tout le panneau à outils s\'est décroché ! Sur ce panneau, chaque outil a sa zone : les outils pour mesurer et tracer, ceux pour assembler, et ceux pour transformer la matière.',
       mission: 'Range chaque outil dans la bonne zone : <b>mesurer et tracer</b>, <b>assembler</b> ou <b>transformer</b> la matière (couper, percer, limer…).',
       bins: [
@@ -441,7 +442,7 @@ window.GAME = {
       win: 'Panneau rangé ! Mesurer et tracer, assembler, transformer : chaque outil a son rôle.',
     },
     {
-      title: 'La salle des rouages', place: 'Salle des machines · Les rouages', type: 'qcm', code: 1, scene: SC3,
+      title: 'La salle des rouages', place: 'Salle des machines · Les rouages', type: 'qcm', code: 1, scene: VID(SC3, 'rouages', 9.5),
       story: 'Tu as vu ? Deux roues dentées qui s\'engrènent tournent en sens contraire, et la petite roue de 12 dents tourne deux fois plus vite que la grande de 24 dents. Les rouages de l\'horloge géante sont bloqués : à toi de prévoir leurs mouvements.',
       mission: 'Réponds aux <b>4 questions</b> sur les mécanismes : observe bien chaque schéma.',
       qs: [
@@ -467,7 +468,7 @@ window.GAME = {
       win: 'Les rouages repartent ! Deux roues dentées tournent en sens contraire, et la petite tourne plus vite que la grande.',
     },
     {
-      title: 'Le tableau électrique', place: 'Salle des machines · Le poste électrique', type: 'match', code: 7, scene: SC4,
+      title: 'Le tableau électrique', place: 'Salle des machines · Le poste électrique', type: 'match', code: 7, scene: VID(SC4, 'tableau', 9.5),
       story: 'Tu as vu ? Sur le tableau, chaque composant est dessiné par un symbole : c\'est le langage des électriciens, le même partout dans le monde. Mais avec l\'étincelle, les étiquettes ont fondu…',
       mission: 'Associe chaque <b>composant</b> à son <b>symbole</b>.',
       pairs: [
@@ -483,7 +484,7 @@ window.GAME = {
       win: 'Tableau réétiqueté ! Avec les symboles, tout le monde peut lire un schéma électrique.',
     },
     {
-      title: 'Le circuit en panne', place: 'Salle des machines · Le banc d\'essai', type: 'hotspot', code: 6, scene: SC5, need: 2,
+      title: 'Le circuit en panne', place: 'Salle des machines · Le banc d\'essai', type: 'hotspot', code: 6, scene: VID(SC5, 'panne', 9.5), need: 2,
       story: 'Tu as vu ? Le courant part de la pile… et s\'arrête : la lampe de contrôle reste éteinte. Il y a <b>deux pannes</b> dans ce circuit. Un bon technicien vérifie chaque élément, un par un.',
       mission: 'Observe le schéma et clique sur les <b>2 endroits</b> qui empêchent la lampe de s\'allumer.',
       svg: CIRCUIT,
@@ -502,7 +503,7 @@ window.GAME = {
     },
   ],
   final: {
-    title: 'La vanne maîtresse', scene: SC6,
+    title: 'La vanne maîtresse', scene: VID(SC6, 'vanne', 9.5),
     story: 'Tu y es, {nom} ! La chaudière siffle et l\'aiguille est dans le rouge. Vite, tape le code de la vanne maîtresse !',
     mission: 'Tape le code de la vanne : les <b>6 chiffres</b> récupérés, dans l\'ordre des verrous (du verrou 1 au verrou 6).',
     success: 'Pression maîtrisée, {nom} !',

@@ -215,6 +215,10 @@ const sfx = CINE.sfx = {
 /* ---------- Lecteur ---------- */
 const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const escH = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/* const VID = CINE.video('nom-du-jeu') ; VID(SC_X, 'x', 9.5) = la scène SC_X avec sa vidéo 3D (fabriquée dans _sources/cine3d) :
+   ../cinematiques/video/nom-du-jeu-x.mp4 et .jpg, 9,5 s, titre affiché 2,5 s avant la fin. */
+CINE.video = jeu => (sc, nom, s) => ({ ...sc, video: { src: `../cinematiques/video/${jeu}-${nom}.mp4`, poster: `../cinematiques/video/${jeu}-${nom}.jpg`, dur: s * 1000, title: s * 1000 - 2500 } });
+
 let busy = null;
 CINE.playing = () => !!busy;
 
@@ -917,6 +921,10 @@ window.ATELIER30={
   10:{scene:SC_THERMO,place:'Thermostat de Boulon · Numérique',title:'Le thermostat de Boulon'}}),
  final:Object.assign({},A10.final,{scene:boxScene(11),winPlace:'Atelier de Boulon · 16 h 28'})
 };
+/* Vidéos 3D (_sources/cine3d) : version courte seulement, la version complète garde les dessins */
+{const V=window.CINE.video('atelier-10min'),v=(o,nom,s)=>({...o,scene:V(o.scene,nom,s)}),S=A10.steps;
+ window.ATELIER10={...A10,intro:v(A10.intro,'intro',13.5),steps:{0:v(S[0],'secu',9),1:v(S[1],'mdp',9),7:v(S[7],'msg',9.5),8:v(S[8],'circuit',9.5)},
+  final:{...v(A10.final,'boite',8.5),winScene:V(A10.final.winScene,'victoire',12)}}}
 })();
 
 </script>

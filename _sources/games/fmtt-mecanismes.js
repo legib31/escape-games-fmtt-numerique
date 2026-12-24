@@ -609,9 +609,10 @@ G.css=(G.css||'')+CN.skin('foire15',{bg:'#2a1033',top:['#8a3410','#3d1426'],deep
   head:['#c2410c','#3d1426'],board:['#fff4e6','#ffe8cc'],road:'#7c2d12',done:'#40c057',light:'#fff4e6',edge:'#ffd8a8'})
  +`body.foire15 .top::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:14px;background:radial-gradient(circle,#ffe066 0 4px,transparent 5px) 0 0/34px 14px repeat-x;filter:drop-shadow(0 0 4px #ffd43b);pointer-events:none}`;
 Object.assign(G.portal,{plus:'Version soignée',film:'cinematiques/fmtt-mecanismes.html'});
-Object.assign(G.intro,{scene:SC_INTRO,place:'Fête foraine · 19 h 58'});
+const VID=window.CINE.video('fmtt-mecanismes');
+Object.assign(G.intro,{scene:VID(SC_INTRO,'intro',12.5),place:'Fête foraine · 19 h 58'});
 const LIEU=['Le carrousel','Le train fou','La grande roue','Le coffre du forain','Le train de la montagne'];
-[SC_SENS,SC_VITESSE,SC_POULIE,SC_LEVIER,SC_CREM].forEach((sc,i)=>Object.assign(G.steps[i],{scene:sc,place:`Épreuve ${i+1} · ${LIEU[i]}`}));
-Object.assign(G.final,{scene:SC_FINAL,place:'Dernière étape',winScene:SC_WIN,winPlace:'Fête foraine · 20 h 10',winTitle:'La foire est ouverte !'});
+[VID(SC_SENS,'sens',9.5),VID(SC_VITESSE,'vitesse',9.5),VID(SC_POULIE,'poulie',9.5),VID(SC_LEVIER,'levier',9.5),VID(SC_CREM,'cremaillere',10)].forEach((sc,i)=>Object.assign(G.steps[i],{scene:sc,place:`Épreuve ${i+1} · ${LIEU[i]}`}));
+Object.assign(G.final,{scene:VID(SC_FINAL,'final',8.5),place:'Dernière étape',winScene:VID(SC_WIN,'victoire',12.5),winPlace:'Fête foraine · 20 h 10',winTitle:'La foire est ouverte !'});
 }
 })();

@@ -501,6 +501,10 @@ const sfx = CINE.sfx = {
 /* ---------- Lecteur ---------- */
 const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const escH = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/* const VID = CINE.video('nom-du-jeu') ; VID(SC_X, 'x', 9.5) = la scène SC_X avec sa vidéo 3D (fabriquée dans _sources/cine3d) :
+   ../cinematiques/video/nom-du-jeu-x.mp4 et .jpg, 9,5 s, titre affiché 2,5 s avant la fin. */
+CINE.video = jeu => (sc, nom, s) => ({ ...sc, video: { src: `../cinematiques/video/${jeu}-${nom}.mp4`, poster: `../cinematiques/video/${jeu}-${nom}.jpg`, dur: s * 1000, title: s * 1000 - 2500 } });
+
 let busy = null;
 CINE.playing = () => !!busy;
 
@@ -1203,6 +1207,10 @@ window.ATELIER30={
   10:{scene:SC_THERMO,place:'Thermostat de Boulon · Numérique',title:'Le thermostat de Boulon'}}),
  final:Object.assign({},A10.final,{scene:boxScene(11),winPlace:'Atelier de Boulon · 16 h 28'})
 };
+/* Vidéos 3D (_sources/cine3d) : version courte seulement, la version complète garde les dessins */
+{const V=window.CINE.video('atelier-10min'),v=(o,nom,s)=>({...o,scene:V(o.scene,nom,s)}),S=A10.steps;
+ window.ATELIER10={...A10,intro:v(A10.intro,'intro',13.5),steps:{0:v(S[0],'secu',9),1:v(S[1],'mdp',9),7:v(S[7],'msg',9.5),8:v(S[8],'circuit',9.5)},
+  final:{...v(A10.final,'boite',8.5),winScene:V(A10.final.winScene,'victoire',12)}}}
 })();
 
 </script>
@@ -1236,6 +1244,9 @@ const CN=window.CINE,AT=window.ATELIER30||{};if(CN)CN.muted=()=>!S.sound;
 if(AT.look)document.body.classList.add(...AT.look.split(' '));
 if(AT.decor)document.body.insertAdjacentHTML('afterbegin',`<div id="decor" aria-hidden="true">${AT.decor}</div>`);
 function cine(key,sc,where,title){if(!CN||!sc||S.prof||S.seen[key])return null;S.seen[key]=1;return CN.timed(d=>{if(S.t0)S.t0+=d},sc,where,title)}
+/* vidéo suivante chargée d'avance, s'il y en a une (sans effet pour les scènes dessinées) */
+function avance(sc,ms=4000){if(CN&&CN.preload&&sc&&!S.prof)setTimeout(()=>CN.preload(sc),ms)}
+avance((AT.intro||{}).scene,300);
 
 /* Sons */
 let AC=null;
@@ -1330,7 +1341,7 @@ async function win(k,t){
   const my=SCN;if(S.found[k])return;S.found[k]=true;Run.save();if(!S.prof)Store.add('stats',{p:PK,m:SET.express?'x':'c',s:NAMES[ALL.indexOf(STEPS[k])],e:S.err,h:S.hints,t:Math.round((Date.now()-S.st)/1000),d:today()});sfx.ok();letterFly(k);anim('jump');say(`${t} Tu as rechargé une batterie : lettre ${DIG[k]} !${allDone()?' Toutes mes batteries sont pleines : va ouvrir ma boîte à outils rouge !':' Retourne dans l\'atelier pour la suite.'}`,'happy');
   await sleep(600);if(my!==SCN)return;const r=document.createElement('div');r.className='row';r.innerHTML=S.prof?`<button class="btn go" id="next">${k<STEPS.length-1?'Épreuve suivante':'Vers le cadenas final'} →</button><button class="btn sec" id="nmap">Voir l'atelier</button>`:`<button class="btn go" id="next">← Retour à l'atelier</button>`;($('#ov .devb')||$('#ov .scene'))?.append(r);$('#next').onclick=()=>S.prof?go(k+1):mapView();if($('#nmap'))$('#nmap').onclick=mapView;
 }
-function go(i){const ai=STEPS[i]?ALL.indexOf(STEPS[i]):-1,sc=(AT.steps||{})[ai];if(sc){const cs=cine('s'+ai,sc.scene,sc.place,sc.title);if(cs){cs.then(()=>go(i));return}}(STEPS[i]||final)(i)}
+function go(i){const ai=STEPS[i]?ALL.indexOf(STEPS[i]):-1,sc=(AT.steps||{})[ai];if(sc){const cs=cine('s'+ai,sc.scene,sc.place,sc.title);if(cs){cs.then(()=>go(i));return}}const os=AT.order||[],no=os[os.indexOf(ai)+1];if(ai>=0)avance(no===undefined?(AT.final||{}).scene:(AT.steps[no]||{}).scene);(STEPS[i]||final)(i)}
 
 /* Accueil */
 async function home(){
@@ -1352,7 +1363,7 @@ async function home(){
   let duo=false;const dm=()=>{$$('.mdb').forEach(b=>b.classList.toggle('on',(b.dataset.d==='1')===duo));$('#nm2').hidden=!duo;$('#nm2').required=duo;$('#nm').placeholder=duo?'Prénom du joueur 1':'Ton prénom (ou un pseudo)'};dm();
   $$('.mdb').forEach(b=>b.onclick=()=>{duo=b.dataset.d==='1';sfx.click();dm();(duo?$('#nm2'):$('#nm')).focus()});
   $('#fnt').onclick=()=>{SET.font=!SET.font;saveSet();document.body.classList.toggle('lisible',SET.font);$('#fnt').textContent='Police plus facile à lire : '+(SET.font?'oui':'non')};
-  $('#f').onsubmit=e=>{e.preventDefault();C=PARC[PK];setMode();prepRun();S.found=[];bat();$('#pc').textContent='Parcours '+PK+(SET.express?' express':'');S.duo=duo;const n1=$('#nm').value.trim()||'apprenti',n2=$('#nm2').value.trim()||'coéquipier';S.name=duo?n1+' & '+n2:n1;penReset();S.over=false;S.t0=Date.now();S.ax=500;S.ay=615;clearInterval(S.timer);S.timer=setInterval(tick,500);Run.save();S.seen={};const I0=AT.intro||{},ci=cine('intro',I0.scene,I0.place,I0.title);if(ci)ci.then(()=>{if(S.t0&&!S.over)mapView()});else mapView()};
+  $('#f').onsubmit=e=>{e.preventDefault();C=PARC[PK];setMode();prepRun();S.found=[];bat();$('#pc').textContent='Parcours '+PK+(SET.express?' express':'');S.duo=duo;const n1=$('#nm').value.trim()||'apprenti',n2=$('#nm2').value.trim()||'coéquipier';S.name=duo?n1+' & '+n2:n1;penReset();S.over=false;S.t0=Date.now();S.ax=500;S.ay=615;clearInterval(S.timer);S.timer=setInterval(tick,500);Run.save();S.seen={};avance(((AT.steps||{})[(AT.order||[])[0]]||{}).scene);const I0=AT.intro||{},ci=cine('intro',I0.scene,I0.place,I0.title);if(ci)ci.then(()=>{if(S.t0&&!S.over)mapView()});else mapView()};
   const lines=[['Bzzzt… Krrr… Il y a quelqu\'un ?','sad'],['Ah, enfin ! Je suis Boulon, le robot de l\'atelier. Mon ventilateur s\'est arrêté… je surchauffe !','sad'],[`Dans mon atelier, ${STEPS.length} énigmes vous attendent, en technique et en numérique. Chaque énigme recharge une de mes batteries et te donne une lettre.`,'ok'],['Avec toutes les lettres, tu trouveras le mot secret qui ouvre ma boîte à outils. Écris ton prénom et c\'est parti !','wow']];
   for(const [t,m] of lines){if(my!==SCN)return;await say(t,m);if(my!==SCN)return;await sleep(SET.voice?Math.max(1600,t.length*55):1700)}
 }
@@ -1999,7 +2010,7 @@ const PARC={
 
 /* Mot secret final */
 function final(){
-  const F0=AT.final||{},cf=cine('final',F0.scene,F0.place,F0.title);if(cf){cf.then(final);return}
+  const F0=AT.final||{},cf=cine('final',F0.scene,F0.place,F0.title);if(cf){cf.then(final);return}avance(F0.winScene);
   const my=newScn();onDrop=()=>{};window.scrollTo({top:0,behavior:'smooth'});
   const W=S.word,N=W.length,tiles=DIG.map(l=>l),slot=Array(N).fill(null),lock=Array(N).fill(false);let done=false,h=0;
   openOv(`<section class="scene dev"><div class="devh"><div class="devi"><svg viewBox="-112 -84 224 172" aria-hidden="true">${ST.f.d()}</svg></div><div class="devt"><span class="kind f">Dernière étape</span><h2>La boîte à outils de Boulon</h2></div><button class="btn sec" id="toMap">← Retour à l'atelier</button></div>

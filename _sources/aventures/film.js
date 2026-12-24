@@ -24,6 +24,7 @@
     #film .fm-card:hover,#film .fm-card:focus-visible{border-color:var(--acc);transform:translateY(-2px);outline:none}
     #film .fm-thumb{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000}
     #film .fm-thumb svg{position:absolute;inset:0;width:100%;height:100%}
+    #film .fm-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     #film .fm-thumb *{animation-play-state:paused!important}
     #film .fm-play{position:absolute;inset:0;display:grid;place-items:center}
     #film .fm-play span{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.55);color:#fff;font-size:20px;padding-left:4px}
@@ -39,7 +40,7 @@
     <p class="fm-sub">${list.length} cinématiques, dans l'ordre du jeu. Monte le son !</p>
     <button type="button" class="fm-all">▶ Tout regarder à la suite</button>
     <div class="fm-grid">${list.map((x, i) => `<button type="button" class="fm-card" data-i="${i}">
-      <div class="fm-thumb cine">${x.sc.svg}<div class="fm-play"><span>▶</span></div></div>
+      <div class="fm-thumb cine">${x.sc.svg}${x.sc.video && x.sc.video.poster ? `<img src="${x.sc.video.poster}" alt="" onerror="this.remove()">` : ''}<div class="fm-play"><span>▶</span></div></div>
       <small>${x.label} · ${x.where}</small><b>${x.title}</b></button>`).join('')}</div>
     <p class="fm-note">Un clic sur la cinématique passe à la suivante. Touche Échap : retour à ce menu.</p></div>`;
   document.body.append(menu);

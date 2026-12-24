@@ -12,6 +12,8 @@ node build.js
 
 Chaque fichier `games/<nom>.js` devient `../jeux/<nom>.html` (un seul fichier autonome :
 moteur + jeu). Le portail `../index.html` est régénéré avec la liste des jeux.
+La page d'accueil GitHub `../README.md` est refaite aussi : elle met en avant les jeux aux vidéos retravaillées, en cours ou pas encore
+(compté d'après les vidéos présentes dans `../cinematiques/video/`). Ne pas la modifier à la main.
 Les jeux écrits à la main (L'atelier en panne) sont décrits dans `portail/*.json`.
 `node build.js` lance aussi `python atelier.py`, qui refabrique les deux versions de L'atelier en panne
 à partir de l'original `Atelier en panne (2).html` (jamais modifié).

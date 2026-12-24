@@ -530,10 +530,11 @@ G.css=(G.css||'')+CN.skin('cle15',{bg:'#04222b',top:['#0b7285','#063a44'],deep:'
 @keyframes cle15Scan{from{background-position:-60% 0}to{background-position:160% 0}}
 @media (prefers-reduced-motion:reduce){body.cle15 .top::after{animation:none;background-position:50% 0}}`;
 Object.assign(G.portal,{plus:'Version soignée',film:'cinematiques/num-donnees.html'});
-Object.assign(G.intro,{scene:SC_INTRO,place:'Salle d’informatique · 16 h 30'});
+const VID=window.CINE.video('num-donnees');
+Object.assign(G.intro,{scene:VID(SC_INTRO,'intro',12.5),place:'Salle d’informatique · 16 h 30'});
 const LIEU=['Le tapis des fichiers','La photo cassée','L’escalier des tailles','Le grand rangement','Les noms de fichiers'];
-[SC_TAPIS,SC_BITS,SC_TAILLES,SC_RANGE,SC_NOMS].forEach((sc,i)=>Object.assign(G.steps[i],{scene:sc,place:`Épreuve ${i+1} · ${LIEU[i]}`}));
-Object.assign(G.final,{scene:SC_FINAL,place:'Dernière étape',winScene:SC_WIN,winPlace:'Salle d’informatique · le lendemain',winTitle:'La mémoire est rangée !'});
+[VID(SC_TAPIS,'tapis',9.5),VID(SC_BITS,'bits',9.5),VID(SC_TAILLES,'tailles',9.5),VID(SC_RANGE,'rangement',9.5),VID(SC_NOMS,'noms',9.5)].forEach((sc,i)=>Object.assign(G.steps[i],{scene:sc,place:`Épreuve ${i+1} · ${LIEU[i]}`}));
+Object.assign(G.final,{scene:VID(SC_FINAL,'final',8.5),place:'Dernière étape',winScene:VID(SC_WIN,'victoire',12.5),winPlace:'Salle d’informatique · le lendemain',winTitle:'La mémoire est rangée !'});
 }
 return G0;
 })();

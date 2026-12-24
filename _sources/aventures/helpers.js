@@ -8,6 +8,10 @@ const f = n => +(+n).toFixed(2);
 const fmt = v => (v < 0 ? '−' + Math.abs(v) : String(v)).replace('.', ',');
 EG.fmt = fmt;
 
+/* const VID = EG.video('nom-du-jeu') ; VID(SC_X, 'x', 9.5) = la scène SC_X avec sa vidéo 3D (fabriquée dans _sources/cine3d) :
+   ../cinematiques/video/nom-du-jeu-x.mp4 et .jpg, 9,5 s, titre affiché 2,5 s avant la fin. */
+EG.video = jeu => (sc, nom, s) => ({ ...sc, video: { src: `../cinematiques/video/${jeu}-${nom}.mp4`, poster: `../cinematiques/video/${jeu}-${nom}.jpg`, dur: s * 1000, title: s * 1000 - 2500 } });
+
 /* Fraction en ligne (HTML) : EG.frac(3,4) */
 EG.frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
 
